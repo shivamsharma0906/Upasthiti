@@ -413,5 +413,882 @@
     "disclaimer": "Practice evaluation only \u2014 does not affect official institutional grades.",
     "submitted_at": "2026-12-13T06:47:36.405221+00:00",
     "user_id": "stu-quiz"
+  },
+  "attq-7493983e75": {
+    "attempt_id": "attq-7493983e75",
+    "quiz_id": "quiz-abdd619dc075",
+    "subject": "Operating Systems",
+    "objective_correct": 1,
+    "objective_total": 5,
+    "score_pct": 20.0,
+    "topic_breakdown": [
+      {
+        "topic": "Deadlock",
+        "correct": 1,
+        "total": 1,
+        "accuracy_pct": 100.0
+      },
+      {
+        "topic": "Scheduling",
+        "correct": 0,
+        "total": 1,
+        "accuracy_pct": 0.0
+      },
+      {
+        "topic": "Operating Systems",
+        "correct": 0,
+        "total": 3,
+        "accuracy_pct": 0.0
+      }
+    ],
+    "results": [
+      {
+        "question_id": "q-1",
+        "question": "Which condition is mandatory for Deadlock?",
+        "question_type": "multiple_choice",
+        "topic": "Deadlock",
+        "user_answer": "Circular Wait",
+        "correct_answer": "Circular Wait",
+        "is_correct": true,
+        "explanation": "Coffman lists Circular Wait as one of four deadlock conditions."
+      },
+      {
+        "question_id": "q-2",
+        "question": "Which CPU scheduling algorithm uses a time quantum?",
+        "question_type": "multiple_choice",
+        "topic": "Scheduling",
+        "user_answer": "Not answered",
+        "correct_answer": "Round Robin",
+        "is_correct": false,
+        "explanation": "Round Robin rotates processes every time quantum."
+      },
+      {
+        "question_id": "q-3",
+        "question": "Which concept matches this description from Operating Systems? \"** Non-preemptive scheduling where processes run strictly in arrival order.\"",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "FCFS (First-Come, First-Served)",
+        "is_correct": false,
+        "explanation": "FCFS (First-Come, First-Served): ** Non-preemptive scheduling where processes run strictly in arrival order."
+      },
+      {
+        "question_id": "q-4",
+        "question": "Which concept matches this description from Operating Systems? \"** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential ave\"",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "SJF (Shortest Job First)",
+        "is_correct": false,
+        "explanation": "SJF (Shortest Job First): ** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential averaging)."
+      },
+      {
+        "question_id": "q-5",
+        "question": "Which concept matches this description from Operating Systems? \"** Preemptive scheduling designed for time-sharing systems.\"",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "Round Robin (RR)",
+        "is_correct": false,
+        "explanation": "Round Robin (RR): ** Preemptive scheduling designed for time-sharing systems."
+      }
+    ],
+    "disclaimer": "Practice evaluation only \u2014 does not affect official institutional grades.",
+    "submitted_at": "2026-12-13T18:06:09.070347+00:00",
+    "user_id": "stu-quiz"
+  },
+  "attq-f9dd4d2165": {
+    "attempt_id": "attq-f9dd4d2165",
+    "quiz_id": "quiz-b2433f52f734",
+    "subject": "Operating Systems",
+    "objective_correct": 1,
+    "objective_total": 5,
+    "score_pct": 20.0,
+    "topic_breakdown": [
+      {
+        "topic": "Deadlock",
+        "correct": 1,
+        "total": 1,
+        "accuracy_pct": 100.0
+      },
+      {
+        "topic": "Scheduling",
+        "correct": 0,
+        "total": 1,
+        "accuracy_pct": 0.0
+      },
+      {
+        "topic": "Operating Systems",
+        "correct": 0,
+        "total": 3,
+        "accuracy_pct": 0.0
+      }
+    ],
+    "results": [
+      {
+        "question_id": "q-1",
+        "question": "Which condition is mandatory for Deadlock?",
+        "question_type": "multiple_choice",
+        "topic": "Deadlock",
+        "user_answer": "Circular Wait",
+        "correct_answer": "Circular Wait",
+        "is_correct": true,
+        "explanation": "Coffman lists Circular Wait as one of four deadlock conditions."
+      },
+      {
+        "question_id": "q-2",
+        "question": "Which CPU scheduling algorithm uses a time quantum?",
+        "question_type": "multiple_choice",
+        "topic": "Scheduling",
+        "user_answer": "Not answered",
+        "correct_answer": "Round Robin",
+        "is_correct": false,
+        "explanation": "Round Robin rotates processes every time quantum."
+      },
+      {
+        "question_id": "q-3",
+        "question": "Which concept matches this description from Operating Systems? \"** Non-preemptive scheduling where processes run strictly in arrival order.\"",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "FCFS (First-Come, First-Served)",
+        "is_correct": false,
+        "explanation": "FCFS (First-Come, First-Served): ** Non-preemptive scheduling where processes run strictly in arrival order."
+      },
+      {
+        "question_id": "q-4",
+        "question": "Which concept matches this description from Operating Systems? \"** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential ave\"",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "SJF (Shortest Job First)",
+        "is_correct": false,
+        "explanation": "SJF (Shortest Job First): ** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential averaging)."
+      },
+      {
+        "question_id": "q-5",
+        "question": "Which concept matches this description from Operating Systems? \"** Preemptive scheduling designed for time-sharing systems.\"",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "Round Robin (RR)",
+        "is_correct": false,
+        "explanation": "Round Robin (RR): ** Preemptive scheduling designed for time-sharing systems."
+      }
+    ],
+    "disclaimer": "Practice evaluation only \u2014 does not affect official institutional grades.",
+    "submitted_at": "2026-12-13T18:18:48.804204+00:00",
+    "user_id": "stu-quiz"
+  },
+  "attq-608737b127": {
+    "attempt_id": "attq-608737b127",
+    "quiz_id": "quiz-5c755075b3de",
+    "subject": "Operating Systems",
+    "objective_correct": 1,
+    "objective_total": 5,
+    "score_pct": 20.0,
+    "topic_breakdown": [
+      {
+        "topic": "Deadlock",
+        "correct": 1,
+        "total": 1,
+        "accuracy_pct": 100.0
+      },
+      {
+        "topic": "Scheduling",
+        "correct": 0,
+        "total": 1,
+        "accuracy_pct": 0.0
+      },
+      {
+        "topic": "Operating Systems",
+        "correct": 0,
+        "total": 3,
+        "accuracy_pct": 0.0
+      }
+    ],
+    "results": [
+      {
+        "question_id": "q-1",
+        "question": "Which condition is mandatory for Deadlock?",
+        "question_type": "multiple_choice",
+        "topic": "Deadlock",
+        "user_answer": "Circular Wait",
+        "correct_answer": "Circular Wait",
+        "is_correct": true,
+        "explanation": "Coffman lists Circular Wait as one of four deadlock conditions."
+      },
+      {
+        "question_id": "q-2",
+        "question": "Which CPU scheduling algorithm uses a time quantum?",
+        "question_type": "multiple_choice",
+        "topic": "Scheduling",
+        "user_answer": "Not answered",
+        "correct_answer": "Round Robin",
+        "is_correct": false,
+        "explanation": "Round Robin rotates processes every time quantum."
+      },
+      {
+        "question_id": "q-3",
+        "question": "Which concept matches this description from Operating Systems? \"Core principle 1 regarding Operating Systems verification.\"",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "Operating Systems",
+        "is_correct": false,
+        "explanation": "Operating Systems: Core principle 1 regarding Operating Systems verification."
+      },
+      {
+        "question_id": "q-4",
+        "question": "Which concept matches this description from Operating Systems? \"Core principle 2 focusing on time and space complexity trade-offs.\"",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "Operating Systems",
+        "is_correct": false,
+        "explanation": "Operating Systems: Core principle 2 focusing on time and space complexity trade-offs."
+      },
+      {
+        "question_id": "q-5",
+        "question": "Which concept matches this description from Operating Systems? \"Core principle 3 comparing standard theoretical guarantees.\"",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "Operating Systems",
+        "is_correct": false,
+        "explanation": "Operating Systems: Core principle 3 comparing standard theoretical guarantees."
+      }
+    ],
+    "disclaimer": "Practice evaluation only \u2014 does not affect official institutional grades.",
+    "submitted_at": "2026-12-13T18:37:49.528320+00:00",
+    "user_id": "stu-quiz"
+  },
+  "attq-a2e9bfa2af": {
+    "attempt_id": "attq-a2e9bfa2af",
+    "quiz_id": "quiz-0149a5697f28",
+    "subject": "Operating Systems",
+    "objective_correct": 1,
+    "objective_total": 5,
+    "score_pct": 20.0,
+    "topic_breakdown": [
+      {
+        "topic": "Deadlock",
+        "correct": 1,
+        "total": 1,
+        "accuracy_pct": 100.0
+      },
+      {
+        "topic": "Scheduling",
+        "correct": 0,
+        "total": 1,
+        "accuracy_pct": 0.0
+      },
+      {
+        "topic": "Operating Systems",
+        "correct": 0,
+        "total": 3,
+        "accuracy_pct": 0.0
+      }
+    ],
+    "results": [
+      {
+        "question_id": "q-1",
+        "question": "Which condition is mandatory for Deadlock?",
+        "question_type": "multiple_choice",
+        "topic": "Deadlock",
+        "user_answer": "Circular Wait",
+        "correct_answer": "Circular Wait",
+        "is_correct": true,
+        "explanation": "Coffman lists Circular Wait as one of four deadlock conditions."
+      },
+      {
+        "question_id": "q-2",
+        "question": "Which CPU scheduling algorithm uses a time quantum?",
+        "question_type": "multiple_choice",
+        "topic": "Scheduling",
+        "user_answer": "Not answered",
+        "correct_answer": "Round Robin",
+        "is_correct": false,
+        "explanation": "Round Robin rotates processes every time quantum."
+      },
+      {
+        "question_id": "q-3",
+        "question": "Which concept matches this description from Operating Systems? \"** Non-preemptive scheduling where processes run strictly in arrival order.\"",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "FCFS (First-Come, First-Served)",
+        "is_correct": false,
+        "explanation": "FCFS (First-Come, First-Served): ** Non-preemptive scheduling where processes run strictly in arrival order."
+      },
+      {
+        "question_id": "q-4",
+        "question": "Which concept matches this description from Operating Systems? \"** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential ave\"",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "SJF (Shortest Job First)",
+        "is_correct": false,
+        "explanation": "SJF (Shortest Job First): ** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential averaging)."
+      },
+      {
+        "question_id": "q-5",
+        "question": "Which concept matches this description from Operating Systems? \"** Preemptive scheduling designed for time-sharing systems.\"",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "Round Robin (RR)",
+        "is_correct": false,
+        "explanation": "Round Robin (RR): ** Preemptive scheduling designed for time-sharing systems."
+      }
+    ],
+    "disclaimer": "Practice evaluation only \u2014 does not affect official institutional grades.",
+    "submitted_at": "2026-12-13T18:38:22.832633+00:00",
+    "user_id": "stu-quiz"
+  },
+  "attq-2fe55f77ee": {
+    "attempt_id": "attq-2fe55f77ee",
+    "quiz_id": "quiz-3096c4b02097",
+    "subject": "Operating Systems",
+    "objective_correct": 1,
+    "objective_total": 5,
+    "score_pct": 20.0,
+    "topic_breakdown": [
+      {
+        "topic": "Deadlock",
+        "correct": 1,
+        "total": 1,
+        "accuracy_pct": 100.0
+      },
+      {
+        "topic": "Scheduling",
+        "correct": 0,
+        "total": 1,
+        "accuracy_pct": 0.0
+      },
+      {
+        "topic": "Operating Systems",
+        "correct": 0,
+        "total": 3,
+        "accuracy_pct": 0.0
+      }
+    ],
+    "results": [
+      {
+        "question_id": "q-1",
+        "question": "Which condition is mandatory for Deadlock?",
+        "question_type": "multiple_choice",
+        "topic": "Deadlock",
+        "user_answer": "Circular Wait",
+        "correct_answer": "Circular Wait",
+        "is_correct": true,
+        "explanation": "Coffman lists Circular Wait as one of four deadlock conditions."
+      },
+      {
+        "question_id": "q-2",
+        "question": "Which CPU scheduling algorithm uses a time quantum?",
+        "question_type": "multiple_choice",
+        "topic": "Scheduling",
+        "user_answer": "Not answered",
+        "correct_answer": "Round Robin",
+        "is_correct": false,
+        "explanation": "Round Robin rotates processes every time quantum."
+      },
+      {
+        "question_id": "q-3",
+        "question": "Which concept matches this description from Operating Systems? \"** Non-preemptive scheduling where processes run strictly in arrival order.\"",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "FCFS (First-Come, First-Served)",
+        "is_correct": false,
+        "explanation": "FCFS (First-Come, First-Served): ** Non-preemptive scheduling where processes run strictly in arrival order."
+      },
+      {
+        "question_id": "q-4",
+        "question": "Which concept matches this description from Operating Systems? \"** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential ave\"",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "SJF (Shortest Job First)",
+        "is_correct": false,
+        "explanation": "SJF (Shortest Job First): ** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential averaging)."
+      },
+      {
+        "question_id": "q-5",
+        "question": "Which concept matches this description from Operating Systems? \"** Preemptive scheduling designed for time-sharing systems.\"",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "Round Robin (RR)",
+        "is_correct": false,
+        "explanation": "Round Robin (RR): ** Preemptive scheduling designed for time-sharing systems."
+      }
+    ],
+    "disclaimer": "Practice evaluation only \u2014 does not affect official institutional grades.",
+    "submitted_at": "2026-12-13T18:50:27.092303+00:00",
+    "user_id": "stu-quiz"
+  },
+  "attq-274f7d46bb": {
+    "attempt_id": "attq-274f7d46bb",
+    "quiz_id": "quiz-4f8bb17b3142",
+    "subject": "Operating Systems",
+    "objective_correct": 1,
+    "objective_total": 5,
+    "score_pct": 20.0,
+    "topic_breakdown": [
+      {
+        "topic": "Deadlock",
+        "correct": 1,
+        "total": 1,
+        "accuracy_pct": 100.0
+      },
+      {
+        "topic": "Scheduling",
+        "correct": 0,
+        "total": 1,
+        "accuracy_pct": 0.0
+      },
+      {
+        "topic": "Operating Systems",
+        "correct": 0,
+        "total": 3,
+        "accuracy_pct": 0.0
+      }
+    ],
+    "results": [
+      {
+        "question_id": "q-1",
+        "question": "Which condition is mandatory for Deadlock?",
+        "question_type": "multiple_choice",
+        "topic": "Deadlock",
+        "user_answer": "Circular Wait",
+        "correct_answer": "Circular Wait",
+        "is_correct": true,
+        "explanation": "Coffman lists Circular Wait as one of four deadlock conditions."
+      },
+      {
+        "question_id": "q-2",
+        "question": "Which CPU scheduling algorithm uses a time quantum?",
+        "question_type": "multiple_choice",
+        "topic": "Scheduling",
+        "user_answer": "Not answered",
+        "correct_answer": "Round Robin",
+        "is_correct": false,
+        "explanation": "Round Robin rotates processes every time quantum."
+      },
+      {
+        "question_id": "q-3",
+        "question": "[Beginner] In Operating Systems, which concept is defined as: \"Non-preemptive scheduling where processes run strictly in arrival order.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "FCFS (First-Come, First-Served)",
+        "is_correct": false,
+        "explanation": "FCFS (First-Come, First-Served): Non-preemptive scheduling where processes run strictly in arrival order."
+      },
+      {
+        "question_id": "q-4",
+        "question": "[Beginner] In Operating Systems, which concept is defined as: \"Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential a\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "SJF (Shortest Job First)",
+        "is_correct": false,
+        "explanation": "SJF (Shortest Job First): Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential averaging)."
+      },
+      {
+        "question_id": "q-5",
+        "question": "[Beginner] In Operating Systems, which concept is defined as: \"Preemptive scheduling designed for time-sharing systems.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "Round Robin (RR)",
+        "is_correct": false,
+        "explanation": "Round Robin (RR): Preemptive scheduling designed for time-sharing systems."
+      }
+    ],
+    "disclaimer": "Practice evaluation only \u2014 does not affect official institutional grades.",
+    "submitted_at": "2026-12-13T19:02:13.595051+00:00",
+    "user_id": "stu-quiz"
+  },
+  "attq-40e503e4ad": {
+    "attempt_id": "attq-40e503e4ad",
+    "quiz_id": "quiz-227d4efab2ca",
+    "subject": "Operating Systems",
+    "objective_correct": 1,
+    "objective_total": 5,
+    "score_pct": 20.0,
+    "topic_breakdown": [
+      {
+        "topic": "Deadlock",
+        "correct": 1,
+        "total": 1,
+        "accuracy_pct": 100.0
+      },
+      {
+        "topic": "Scheduling",
+        "correct": 0,
+        "total": 1,
+        "accuracy_pct": 0.0
+      },
+      {
+        "topic": "Operating Systems",
+        "correct": 0,
+        "total": 3,
+        "accuracy_pct": 0.0
+      }
+    ],
+    "results": [
+      {
+        "question_id": "q-1",
+        "question": "Which condition is mandatory for Deadlock?",
+        "question_type": "multiple_choice",
+        "topic": "Deadlock",
+        "user_answer": "Circular Wait",
+        "correct_answer": "Circular Wait",
+        "is_correct": true,
+        "explanation": "Coffman lists Circular Wait as one of four deadlock conditions."
+      },
+      {
+        "question_id": "q-2",
+        "question": "Which CPU scheduling algorithm uses a time quantum?",
+        "question_type": "multiple_choice",
+        "topic": "Scheduling",
+        "user_answer": "Not answered",
+        "correct_answer": "Round Robin",
+        "is_correct": false,
+        "explanation": "Round Robin rotates processes every time quantum."
+      },
+      {
+        "question_id": "q-3",
+        "question": "[Beginner] In Operating Systems, which concept is defined as: \"Non-preemptive scheduling where processes run strictly in arrival order.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "FCFS (First-Come, First-Served)",
+        "is_correct": false,
+        "explanation": "FCFS (First-Come, First-Served): Non-preemptive scheduling where processes run strictly in arrival order."
+      },
+      {
+        "question_id": "q-4",
+        "question": "[Beginner] In Operating Systems, which concept is defined as: \"Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential a\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "SJF (Shortest Job First)",
+        "is_correct": false,
+        "explanation": "SJF (Shortest Job First): Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential averaging)."
+      },
+      {
+        "question_id": "q-5",
+        "question": "[Beginner] In Operating Systems, which concept is defined as: \"Preemptive scheduling designed for time-sharing systems.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "Round Robin (RR)",
+        "is_correct": false,
+        "explanation": "Round Robin (RR): Preemptive scheduling designed for time-sharing systems."
+      }
+    ],
+    "disclaimer": "Practice evaluation only \u2014 does not affect official institutional grades.",
+    "submitted_at": "2026-12-13T19:04:25.975371+00:00",
+    "user_id": "stu-quiz"
+  },
+  "attq-e66b13c32f": {
+    "attempt_id": "attq-e66b13c32f",
+    "quiz_id": "quiz-e55eab58d3be",
+    "subject": "Operating Systems",
+    "objective_correct": 2,
+    "objective_total": 5,
+    "score_pct": 40.0,
+    "topic_breakdown": [
+      {
+        "topic": "Operating Systems",
+        "correct": 2,
+        "total": 5,
+        "accuracy_pct": 40.0
+      }
+    ],
+    "results": [
+      {
+        "question_id": "q-1",
+        "question": "In Operating Systems, which concept is defined as: \"New, Ready, Running, Waiting (Blocked), and Terminated.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Process States",
+        "correct_answer": "Process States",
+        "is_correct": true,
+        "explanation": "Process States: New, Ready, Running, Waiting (Blocked), and Terminated."
+      },
+      {
+        "question_id": "q-2",
+        "question": "In Operating Systems, which concept is defined as: \"CPU Utilization, Throughput, Turnaround Time ($TAT = CT - AT$), Waiting Time ($WT = TAT - BT$), and Response Time.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Process States",
+        "correct_answer": "CPU Scheduling Metrics",
+        "is_correct": false,
+        "explanation": "CPU Scheduling Metrics: CPU Utilization, Throughput, Turnaround Time ($TAT = CT - AT$), Waiting Time ($WT = TAT - BT$), and Response Time."
+      },
+      {
+        "question_id": "q-3",
+        "question": "In Operating Systems, which concept is defined as: \"Core theory, mathematical abstractions, and system invariants.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "CPU Scheduling Metrics",
+        "correct_answer": "Foundational Principles of Operating Systems Laboratory (CS505L)",
+        "is_correct": false,
+        "explanation": "Foundational Principles of Operating Systems Laboratory (CS505L): Core theory, mathematical abstractions, and system invariants."
+      },
+      {
+        "question_id": "q-4",
+        "question": "In Operating Systems, which concept is defined as: \"Step-by-step analysis techniques used in Computer Science and Engineering curricula.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Foundational Principles of Operating Systems Laboratory (CS505L)",
+        "correct_answer": "Applied Engineering Workflow",
+        "is_correct": false,
+        "explanation": "Applied Engineering Workflow: Step-by-step analysis techniques used in Computer Science and Engineering curricula."
+      },
+      {
+        "question_id": "q-5",
+        "question": "In Operating Systems, which concept is defined as: \"Performance bottlenecks, error bounds, and standardized testing checklists.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Design Guidelines",
+        "correct_answer": "Design Guidelines",
+        "is_correct": true,
+        "explanation": "Design Guidelines: Performance bottlenecks, error bounds, and standardized testing checklists."
+      }
+    ],
+    "disclaimer": "Practice evaluation only \u2014 does not affect official institutional grades.",
+    "submitted_at": "2026-12-13T19:05:31.818745+00:00",
+    "user_id": "student-aarav-id"
+  },
+  "attq-ccea1d5cc3": {
+    "attempt_id": "attq-ccea1d5cc3",
+    "quiz_id": "quiz-bb3df844f6f2",
+    "subject": "Operating Systems",
+    "objective_correct": 2,
+    "objective_total": 5,
+    "score_pct": 40.0,
+    "topic_breakdown": [
+      {
+        "topic": "Operating Systems",
+        "correct": 2,
+        "total": 5,
+        "accuracy_pct": 40.0
+      }
+    ],
+    "results": [
+      {
+        "question_id": "q-1",
+        "question": "In Operating Systems, which concept is defined as: \"New, Ready, Running, Waiting (Blocked), and Terminated.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Process States",
+        "correct_answer": "Process States",
+        "is_correct": true,
+        "explanation": "Process States: New, Ready, Running, Waiting (Blocked), and Terminated."
+      },
+      {
+        "question_id": "q-2",
+        "question": "In Operating Systems, which concept is defined as: \"CPU Utilization, Throughput, Turnaround Time ($TAT = CT - AT$), Waiting Time ($WT = TAT - BT$), and Response Time.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Process States",
+        "correct_answer": "CPU Scheduling Metrics",
+        "is_correct": false,
+        "explanation": "CPU Scheduling Metrics: CPU Utilization, Throughput, Turnaround Time ($TAT = CT - AT$), Waiting Time ($WT = TAT - BT$), and Response Time."
+      },
+      {
+        "question_id": "q-3",
+        "question": "In Operating Systems, which concept is defined as: \"Core theory, mathematical abstractions, and system invariants.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "CPU Scheduling Metrics",
+        "correct_answer": "Foundational Principles of Operating Systems Laboratory (CS505L)",
+        "is_correct": false,
+        "explanation": "Foundational Principles of Operating Systems Laboratory (CS505L): Core theory, mathematical abstractions, and system invariants."
+      },
+      {
+        "question_id": "q-4",
+        "question": "In Operating Systems, which concept is defined as: \"Step-by-step analysis techniques used in Computer Science and Engineering curricula.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Foundational Principles of Operating Systems Laboratory (CS505L)",
+        "correct_answer": "Applied Engineering Workflow",
+        "is_correct": false,
+        "explanation": "Applied Engineering Workflow: Step-by-step analysis techniques used in Computer Science and Engineering curricula."
+      },
+      {
+        "question_id": "q-5",
+        "question": "In Operating Systems, which concept is defined as: \"Performance bottlenecks, error bounds, and standardized testing checklists.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Design Guidelines",
+        "correct_answer": "Design Guidelines",
+        "is_correct": true,
+        "explanation": "Design Guidelines: Performance bottlenecks, error bounds, and standardized testing checklists."
+      }
+    ],
+    "disclaimer": "Practice evaluation only \u2014 does not affect official institutional grades.",
+    "submitted_at": "2026-12-13T19:06:29.308213+00:00",
+    "user_id": "student-aarav-id"
+  },
+  "attq-59875ed2bd": {
+    "attempt_id": "attq-59875ed2bd",
+    "quiz_id": "quiz-fd358eb162ea",
+    "subject": "Operating Systems",
+    "objective_correct": 2,
+    "objective_total": 5,
+    "score_pct": 40.0,
+    "topic_breakdown": [
+      {
+        "topic": "Operating Systems",
+        "correct": 2,
+        "total": 5,
+        "accuracy_pct": 40.0
+      }
+    ],
+    "results": [
+      {
+        "question_id": "q-1",
+        "question": "In Operating Systems, which concept is defined as: \"New, Ready, Running, Waiting (Blocked), and Terminated.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Process States",
+        "correct_answer": "Process States",
+        "is_correct": true,
+        "explanation": "Process States: New, Ready, Running, Waiting (Blocked), and Terminated."
+      },
+      {
+        "question_id": "q-2",
+        "question": "In Operating Systems, which concept is defined as: \"CPU Utilization, Throughput, Turnaround Time ($TAT = CT - AT$), Waiting Time ($WT = TAT - BT$), and Response Time.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Process States",
+        "correct_answer": "CPU Scheduling Metrics",
+        "is_correct": false,
+        "explanation": "CPU Scheduling Metrics: CPU Utilization, Throughput, Turnaround Time ($TAT = CT - AT$), Waiting Time ($WT = TAT - BT$), and Response Time."
+      },
+      {
+        "question_id": "q-3",
+        "question": "In Operating Systems, which concept is defined as: \"Core theory, mathematical abstractions, and system invariants.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "CPU Scheduling Metrics",
+        "correct_answer": "Foundational Principles of Operating Systems Laboratory (CS505L)",
+        "is_correct": false,
+        "explanation": "Foundational Principles of Operating Systems Laboratory (CS505L): Core theory, mathematical abstractions, and system invariants."
+      },
+      {
+        "question_id": "q-4",
+        "question": "In Operating Systems, which concept is defined as: \"Step-by-step analysis techniques used in Computer Science and Engineering curricula.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Foundational Principles of Operating Systems Laboratory (CS505L)",
+        "correct_answer": "Applied Engineering Workflow",
+        "is_correct": false,
+        "explanation": "Applied Engineering Workflow: Step-by-step analysis techniques used in Computer Science and Engineering curricula."
+      },
+      {
+        "question_id": "q-5",
+        "question": "In Operating Systems, which concept is defined as: \"Performance bottlenecks, error bounds, and standardized testing checklists.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Design Guidelines",
+        "correct_answer": "Design Guidelines",
+        "is_correct": true,
+        "explanation": "Design Guidelines: Performance bottlenecks, error bounds, and standardized testing checklists."
+      }
+    ],
+    "disclaimer": "Practice evaluation only \u2014 does not affect official institutional grades.",
+    "submitted_at": "2026-12-13T19:07:17.856536+00:00",
+    "user_id": "student-aarav-id"
+  },
+  "attq-724e32d22b": {
+    "attempt_id": "attq-724e32d22b",
+    "quiz_id": "quiz-e9d850bbf65a",
+    "subject": "Operating Systems",
+    "objective_correct": 1,
+    "objective_total": 5,
+    "score_pct": 20.0,
+    "topic_breakdown": [
+      {
+        "topic": "Deadlock",
+        "correct": 1,
+        "total": 1,
+        "accuracy_pct": 100.0
+      },
+      {
+        "topic": "Scheduling",
+        "correct": 0,
+        "total": 1,
+        "accuracy_pct": 0.0
+      },
+      {
+        "topic": "Operating Systems",
+        "correct": 0,
+        "total": 3,
+        "accuracy_pct": 0.0
+      }
+    ],
+    "results": [
+      {
+        "question_id": "q-1",
+        "question": "Which condition is mandatory for Deadlock?",
+        "question_type": "multiple_choice",
+        "topic": "Deadlock",
+        "user_answer": "Circular Wait",
+        "correct_answer": "Circular Wait",
+        "is_correct": true,
+        "explanation": "Coffman lists Circular Wait as one of four deadlock conditions."
+      },
+      {
+        "question_id": "q-2",
+        "question": "Which CPU scheduling algorithm uses a time quantum?",
+        "question_type": "multiple_choice",
+        "topic": "Scheduling",
+        "user_answer": "Not answered",
+        "correct_answer": "Round Robin",
+        "is_correct": false,
+        "explanation": "Round Robin rotates processes every time quantum."
+      },
+      {
+        "question_id": "q-3",
+        "question": "[Beginner] In Operating Systems, which concept is defined as: \"Non-preemptive scheduling where processes run strictly in arrival order.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "FCFS (First-Come, First-Served)",
+        "is_correct": false,
+        "explanation": "FCFS (First-Come, First-Served): Non-preemptive scheduling where processes run strictly in arrival order."
+      },
+      {
+        "question_id": "q-4",
+        "question": "[Beginner] In Operating Systems, which concept is defined as: \"Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential a\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "SJF (Shortest Job First)",
+        "is_correct": false,
+        "explanation": "SJF (Shortest Job First): Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential averaging)."
+      },
+      {
+        "question_id": "q-5",
+        "question": "[Beginner] In Operating Systems, which concept is defined as: \"Preemptive scheduling designed for time-sharing systems.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "Round Robin (RR)",
+        "is_correct": false,
+        "explanation": "Round Robin (RR): Preemptive scheduling designed for time-sharing systems."
+      }
+    ],
+    "disclaimer": "Practice evaluation only \u2014 does not affect official institutional grades.",
+    "submitted_at": "2026-12-13T19:39:55.381693+00:00",
+    "user_id": "stu-quiz"
   }
 }

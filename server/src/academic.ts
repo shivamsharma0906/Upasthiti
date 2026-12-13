@@ -34,11 +34,60 @@ export function sectionsMatch(a = "", b = ""): boolean {
   return sa === sb;
 }
 
+export function normalizeDepartmentCode(value = ""): string {
+  const n = normAlphaNum(value);
+  if (!n) return "";
+  if (
+    n === "aiml" ||
+    n === "cseaiml" ||
+    n === "computerscienceandengineeringaiml" ||
+    n === "computerscienceengineeringaiml" ||
+    n === "artificialintelligenceandmachinelearning" ||
+    n === "artificialintelligencemachinelearning" ||
+    n === "csewithaiml"
+  ) {
+    return "aiml";
+  }
+  if (
+    n === "cse" ||
+    n === "computerscienceandengineering" ||
+    n === "computerscienceengineering"
+  ) {
+    return "cse";
+  }
+  if (n === "it" || n === "informationtechnology") {
+    return "it";
+  }
+  if (
+    n === "ece" ||
+    n === "electronicsandcommunicationengineering" ||
+    n === "electronicscommunicationengineering"
+  ) {
+    return "ece";
+  }
+  if (n === "me" || n === "mechanicalengineering") {
+    return "me";
+  }
+  if (n === "ce" || n === "civilengineering") {
+    return "ce";
+  }
+  if (n === "ee" || n === "electricalengineering") {
+    return "ee";
+  }
+  return n;
+}
+
 export function departmentsMatch(a = "", b = ""): boolean {
-  const na = normAlphaNum(a);
-  const nb = normAlphaNum(b);
+  const na = normalizeDepartmentCode(a);
+  const nb = normalizeDepartmentCode(b);
   if (!na || !nb) return false;
   return na === nb;
+}
+
+export function isAttendanceCreditStatus(status?: string): boolean {
+  if (!status) return true;
+  const s = status.toLowerCase();
+  return s === "present" || s === "late" || s === "excused" || s === "approved_leave";
 }
 
 export function programsMatch(studentProgram = "", targetProgram = "", studentDept = "", targetDept = ""): boolean {

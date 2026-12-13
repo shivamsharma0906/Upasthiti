@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import os
 import threading
+from collections import OrderedDict
 from typing import Optional
 
 import numpy as np
@@ -11,14 +12,17 @@ from app.core.config import get_settings
 from app.core.logging import logger
 
 FALLBACK_HASH_DIM = 384
+MAX_QUERY_EMBED_CACHE = 256
 
 
 class EmbeddingService:
-    """Lazy-loaded CPU SentenceTransformer encoder with L2 cosine normalization."""
+    """Lazy-loaded CPU SentenceTransformer encoder with bounded query cache and L2 cosine normalization."""
 
     def __init__(self) -> None:
         self._model = None
         self._lock = threading.Lock()
+        self._cache_lock = threading.Lock()
+        self._query_cache: OrderedDict[str, np.ndarray] = OrderedDict()
         self._dimension: int = 384
         self._using_fallback_hash: bool = False
 
@@ -87,25 +91,44 @@ class EmbeddingService:
     def encode(self, texts: list[str], batch_size: int = 32) -> np.ndarray:
         if not texts:
             return np.zeros((0, self._dimension), dtype="float32")
+        single_key: Optional[str] = texts[0] if len(texts) == 1 else None
+        if single_key is not None:
+            with self._cache_lock:
+                cached = self._query_cache.get(single_key)
+                if cached is not None:
+                    self._query_cache.move_to_end(single_key)
+                    return cached
+
         self._load_model()
         if self._using_fallback_hash:
-            return self._deterministic_test_vectors(texts, self._dimension)
-        assert self._model is not None
-        vecs = self._model.encode(
-            texts,
-            batch_size=batch_size,
-            show_progress_bar=False,
-            normalize_embeddings=True,
-            convert_to_numpy=True,
-        )
-        vecs = np.asarray(vecs, dtype="float32")
-        norms = np.linalg.norm(vecs, axis=1, keepdims=True)
-        norms[norms == 0] = 1.0
-        return vecs / norms
+            vecs = self._deterministic_test_vectors(texts, self._dimension)
+        else:
+            assert self._model is not None
+            vecs = self._model.encode(
+                texts,
+                batch_size=batch_size,
+                show_progress_bar=False,
+                normalize_embeddings=True,
+                convert_to_numpy=True,
+            )
+            vecs = np.asarray(vecs, dtype="float32")
+            norms = np.linalg.norm(vecs, axis=1, keepdims=True)
+            norms[norms == 0] = 1.0
+            vecs = vecs / norms
+
+        if single_key is not None:
+            with self._cache_lock:
+                self._query_cache[single_key] = vecs
+                self._query_cache.move_to_end(single_key)
+                while len(self._query_cache) > MAX_QUERY_EMBED_CACHE:
+                    self._query_cache.popitem(last=False)
+        return vecs
 
     def reset_for_tests(self) -> None:
         self._model = None
         self._using_fallback_hash = False
+        with self._cache_lock:
+            self._query_cache.clear()
 
 
 embedding_service = EmbeddingService()

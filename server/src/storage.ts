@@ -15,12 +15,40 @@ import {
   AttendanceCorrectionRecord,
   UserSettingsRecord,
   ClassRecord,
+  ExamRecord,
+  InstitutionConfig,
+  Role,
 } from "./types";
+import {
+  extractNumberToken,
+  isAttendanceCreditStatus,
+  normalizeDepartmentCode,
+  stripSectionPrefix,
+} from "./academic";
+
+const jsonArrayCache = new Map<string, { mtimeMs: number; size: number; data: unknown[] }>();
 
 export function getDataDir(): string {
-  return process.env.UPASTHITI_DATA_DIR
-    ? path.resolve(process.env.UPASTHITI_DATA_DIR)
-    : path.join(process.cwd(), "server", "data");
+  if (process.env.UPASTHITI_DATA_DIR) {
+    return path.resolve(process.env.UPASTHITI_DATA_DIR);
+  }
+  const syntheticDir = path.join(process.cwd(), "server", "data-synthetic");
+  if (process.env.UPASTHITI_SYNTHETIC_ENV === "true") {
+    return syntheticDir;
+  }
+  if (
+    process.env.NODE_ENV !== "production" &&
+    process.env.UPASTHITI_SYNTHETIC_ENV !== "false" &&
+    fs.existsSync(path.join(syntheticDir, "dataset-meta.json"))
+  ) {
+    return syntheticDir;
+  }
+  return path.join(process.cwd(), "server", "data");
+}
+
+export function isSyntheticEnvironmentActive(): boolean {
+  const dir = getDataDir();
+  return fs.existsSync(path.join(dir, "dataset-meta.json"));
 }
 
 function getFilePath(filename: string): string {
@@ -30,58 +58,58 @@ function getFilePath(filename: string): string {
 export const DEFAULT_FACULTY_CLASSES: ClassRecord[] = [
   {
     id: "cls-os-aiml-a",
-    facultyId: "teacher-demo-id",
-    facultyName: "Teacher Demo",
+    facultyId: "faculty-ananya-id",
+    facultyName: "Dr. Ananya Sen",
     subject: "Operating Systems",
-    subjectCode: "CS301",
-    program: "B.Tech Computer Science & Engineering",
-    department: "Computer Science & Engineering",
+    subjectCode: "CS501",
+    program: "B.Tech",
+    department: "Computer Science and Engineering (AI & ML)",
     year: "3rd Year",
     semester: "5th Semester",
-    section: "AIML-A",
-    academicSession: "2024-2025",
+    section: "Section A",
+    academicSession: "2026-2027",
     type: "theory",
-    room: "7009",
+    room: "Block A — 301",
     schedule: "Tuesday, Friday 14:00 - 15:40",
     day: "Tuesday",
     startTime: "14:00",
     endTime: "15:40",
     slots: [
-      { day: "Tuesday", startTime: "14:00", endTime: "15:40", room: "7009" },
-      { day: "Friday", startTime: "14:00", endTime: "15:40", room: "7009" },
+      { day: "Tuesday", startTime: "14:00", endTime: "15:40", room: "Block A — 301" },
+      { day: "Friday", startTime: "14:00", endTime: "15:40", room: "Block A — 301" },
     ],
     createdAt: 1727913600000,
   },
   {
-    id: "cls-oop-aiml-a",
-    facultyId: "teacher-demo-id",
-    facultyName: "Teacher Demo",
-    subject: "Object Oriented Programming",
-    subjectCode: "CS501",
-    program: "B.Tech Computer Science & Engineering",
-    department: "Computer Science & Engineering",
+    id: "cls-ml-aiml-a",
+    facultyId: "faculty-ananya-id",
+    facultyName: "Dr. Ananya Sen",
+    subject: "Machine Learning",
+    subjectCode: "AI501",
+    program: "B.Tech",
+    department: "Computer Science and Engineering (AI & ML)",
     year: "3rd Year",
     semester: "5th Semester",
-    section: "AIML-A",
-    academicSession: "2024-2025",
+    section: "Section A",
+    academicSession: "2026-2027",
     type: "theory",
-    room: "7009",
+    room: "Block A — 302",
     schedule: "Tuesday 15:40 - 17:20, Friday 11:30 - 13:10",
     day: "Tuesday",
     startTime: "15:40",
     endTime: "17:20",
     slots: [
-      { day: "Tuesday", startTime: "15:40", endTime: "17:20", room: "7009" },
-      { day: "Friday", startTime: "11:30", endTime: "13:10", room: "7009" },
+      { day: "Tuesday", startTime: "15:40", endTime: "17:20", room: "Block A — 302" },
+      { day: "Friday", startTime: "11:30", endTime: "13:10", room: "Block A — 302" },
     ],
     createdAt: 1727913600000,
   },
   {
-    id: "cls-ooplab-aiml-a",
-    facultyId: "teacher-demo-id",
-    facultyName: "Teacher Demo",
-    subject: "Object Oriented Programming Lab",
-    subjectCode: "CS501L",
+    id: "cls-mllab-aiml-a",
+    facultyId: "faculty-ananya-id",
+    facultyName: "Dr. Ananya Sen",
+    subject: "Machine Learning Laboratory",
+    subjectCode: "AI502L",
     program: "B.Tech Computer Science & Engineering",
     department: "Computer Science & Engineering",
     year: "3rd Year",
@@ -182,6 +210,12 @@ function ensureDataDir(): void {
 function readJsonArray<T>(filename: string, defaultSeed?: T[]): T[] {
   ensureDataDir();
   const filePath = getFilePath(filename);
+  const stat = fs.statSync(filePath);
+  const cached = jsonArrayCache.get(filePath);
+  if (cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) {
+    return cached.data.slice() as T[];
+  }
+
   const raw = fs.readFileSync(filePath, "utf8").trim();
   if (!raw) {
     if (defaultSeed && defaultSeed.length > 0) {
@@ -208,12 +242,255 @@ function readJsonArray<T>(filename: string, defaultSeed?: T[]): T[] {
     return [...defaultSeed];
   }
 
+  jsonArrayCache.set(filePath, { mtimeMs: stat.mtimeMs, size: stat.size, data: parsed });
   return parsed as T[];
 }
 
 function writeJsonArray<T>(filename: string, items: T[]): void {
   ensureDataDir();
-  atomicWriteSync(getFilePath(filename), JSON.stringify(items, null, 2));
+  const filePath = getFilePath(filename);
+  jsonArrayCache.delete(filePath);
+  storageIndexCache.delete(getDataDir());
+  const serialized = items.length > 500 ? JSON.stringify(items) : JSON.stringify(items, null, 2);
+  atomicWriteSync(filePath, serialized);
+}
+
+// ======================= REUSABLE O(1) STORAGE INDEXES =======================
+
+export function makeAcademicGroupKey(department = "", semester = "", section = ""): string {
+  return `${normalizeDepartmentCode(department)}|${extractNumberToken(semester) || ""}|${stripSectionPrefix(section)}`;
+}
+
+export interface StorageIndexes {
+  signature: string;
+  users: UserRecord[];
+  usersById: Map<string, UserRecord>;
+  usersByRole: Map<Role, UserRecord[]>;
+  studentsByGroup: Map<string, UserRecord[]>;
+  classes: ClassRecord[];
+  classesById: Map<string, ClassRecord>;
+  classesByFacultyId: Map<string, ClassRecord[]>;
+  sessions: SessionRecord[];
+  sessionsById: Map<string, SessionRecord>;
+  sessionsByTeacherId: Map<string, SessionRecord[]>;
+  sessionsByClassId: Map<string, SessionRecord[]>;
+  sessionsByGroup: Map<string, SessionRecord[]>;
+  attendance: AttendanceLogRecord[];
+  attendanceByStudentId: Map<string, AttendanceLogRecord[]>;
+  attendanceBySessionId: Map<string, AttendanceLogRecord[]>;
+  creditStudentIdsBySessionId: Map<string, Set<string>>;
+  submissionsByAssignmentId: Map<string, SubmissionRecord[]>;
+  submissionsByStudentId: Map<string, SubmissionRecord[]>;
+  notificationsByUserId: Map<string, NotificationRecord[]>;
+}
+
+const MAX_INDEXED_DIRS = 4;
+const storageIndexCache = new Map<string, StorageIndexes>();
+
+function getFilesSignature(dataDir: string, filenames: string[]): string {
+  return filenames
+    .map((f) => {
+      const p = path.join(dataDir, f);
+      if (!fs.existsSync(p)) return `${f}:0`;
+      const st = fs.statSync(p);
+      return `${f}:${st.mtimeMs}:${st.size}`;
+    })
+    .join("|");
+}
+
+export function getStorageIndexes(): StorageIndexes {
+  const dataDir = getDataDir();
+  ensureDataDir();
+  const sig = getFilesSignature(dataDir, [
+    "users.json",
+    "classes.json",
+    "sessions.json",
+    "attendance.json",
+    "submissions.json",
+    "notifications.json",
+  ]);
+
+  const existing = storageIndexCache.get(dataDir);
+  if (existing && existing.signature === sig) {
+    return existing;
+  }
+
+  // Bounded cache eviction
+  if (storageIndexCache.size >= MAX_INDEXED_DIRS && !storageIndexCache.has(dataDir)) {
+    const oldestKey = storageIndexCache.keys().next().value;
+    if (oldestKey) storageIndexCache.delete(oldestKey);
+  }
+
+  const users = readJsonArray<UserRecord>("users.json");
+  const classes = readJsonArray<ClassRecord>("classes.json", process.env.NODE_ENV !== "production" ? DEFAULT_FACULTY_CLASSES : undefined);
+  const sessions = readJsonArray<SessionRecord>("sessions.json");
+  const attendance = readJsonArray<AttendanceLogRecord>("attendance.json");
+  const submissions = readJsonArray<SubmissionRecord>("submissions.json");
+  const notifications = readJsonArray<NotificationRecord>("notifications.json");
+
+  const usersById = new Map<string, UserRecord>();
+  const usersByRole = new Map<Role, UserRecord[]>([
+    ["student", []],
+    ["teacher", []],
+    ["admin", []],
+  ]);
+  const studentsByGroup = new Map<string, UserRecord[]>();
+  for (const u of users) {
+    usersById.set(u.id, u);
+    const roleArr = usersByRole.get(u.role) || [];
+    roleArr.push(u);
+    usersByRole.set(u.role, roleArr);
+    if (u.role === "student" && u.department && u.semester && u.section) {
+      const gk = makeAcademicGroupKey(u.department, u.semester, u.section);
+      let gArr = studentsByGroup.get(gk);
+      if (!gArr) {
+        gArr = [];
+        studentsByGroup.set(gk, gArr);
+      }
+      gArr.push(u);
+    }
+  }
+
+  const classesById = new Map<string, ClassRecord>();
+  const classesByFacultyId = new Map<string, ClassRecord[]>();
+  for (const c of classes) {
+    classesById.set(c.id, c);
+    let fArr = classesByFacultyId.get(c.facultyId);
+    if (!fArr) {
+      fArr = [];
+      classesByFacultyId.set(c.facultyId, fArr);
+    }
+    fArr.push(c);
+  }
+
+  const sessionsById = new Map<string, SessionRecord>();
+  const sessionsByTeacherId = new Map<string, SessionRecord[]>();
+  const sessionsByClassId = new Map<string, SessionRecord[]>();
+  const sessionsByGroup = new Map<string, SessionRecord[]>();
+  for (const s of sessions) {
+    sessionsById.set(s.id, s);
+    let tArr = sessionsByTeacherId.get(s.teacherId);
+    if (!tArr) {
+      tArr = [];
+      sessionsByTeacherId.set(s.teacherId, tArr);
+    }
+    tArr.push(s);
+
+    if (s.classId) {
+      let cArr = sessionsByClassId.get(s.classId);
+      if (!cArr) {
+        cArr = [];
+        sessionsByClassId.set(s.classId, cArr);
+      }
+      cArr.push(s);
+    }
+
+    if (s.department && s.section) {
+      const gk = makeAcademicGroupKey(s.department, s.semester || "", s.section);
+      let sgArr = sessionsByGroup.get(gk);
+      if (!sgArr) {
+        sgArr = [];
+        sessionsByGroup.set(gk, sgArr);
+      }
+      sgArr.push(s);
+    }
+  }
+
+  // Build deduplicated student attendance & session credit maps in a single pass
+  const attendanceByStudentId = new Map<string, AttendanceLogRecord[]>();
+  const attendanceBySessionId = new Map<string, AttendanceLogRecord[]>();
+  const creditStudentIdsBySessionId = new Map<string, Set<string>>();
+  const studentSessionPos = new Map<string, Map<string, number>>();
+
+  for (const log of attendance) {
+    let sLogs = attendanceBySessionId.get(log.sessionId);
+    if (!sLogs) {
+      sLogs = [];
+      attendanceBySessionId.set(log.sessionId, sLogs);
+    }
+    sLogs.push(log);
+
+    if (isAttendanceCreditStatus(log.status)) {
+      let cSet = creditStudentIdsBySessionId.get(log.sessionId);
+      if (!cSet) {
+        cSet = new Set<string>();
+        creditStudentIdsBySessionId.set(log.sessionId, cSet);
+      }
+      cSet.add(log.studentId);
+    }
+
+    let stuLogs = attendanceByStudentId.get(log.studentId);
+    let posMap = studentSessionPos.get(log.studentId);
+    if (!stuLogs || !posMap) {
+      stuLogs = [];
+      posMap = new Map<string, number>();
+      attendanceByStudentId.set(log.studentId, stuLogs);
+      studentSessionPos.set(log.studentId, posMap);
+    }
+    const existingIdx = posMap.get(log.sessionId);
+    if (existingIdx === undefined) {
+      posMap.set(log.sessionId, stuLogs.length);
+      stuLogs.push(log);
+    } else if (!isAttendanceCreditStatus(stuLogs[existingIdx].status) && isAttendanceCreditStatus(log.status)) {
+      stuLogs[existingIdx] = log;
+    }
+  }
+
+  const submissionsByAssignmentId = new Map<string, SubmissionRecord[]>();
+  const submissionsByStudentId = new Map<string, SubmissionRecord[]>();
+  for (const sub of submissions) {
+    let aArr = submissionsByAssignmentId.get(sub.assignmentId);
+    if (!aArr) {
+      aArr = [];
+      submissionsByAssignmentId.set(sub.assignmentId, aArr);
+    }
+    aArr.push(sub);
+
+    let stArr = submissionsByStudentId.get(sub.studentId);
+    if (!stArr) {
+      stArr = [];
+      submissionsByStudentId.set(sub.studentId, stArr);
+    }
+    stArr.push(sub);
+  }
+
+  const notificationsByUserId = new Map<string, NotificationRecord[]>();
+  for (const n of notifications) {
+    let nArr = notificationsByUserId.get(n.userId);
+    if (!nArr) {
+      nArr = [];
+      notificationsByUserId.set(n.userId, nArr);
+    }
+    nArr.push(n);
+  }
+  for (const arr of notificationsByUserId.values()) {
+    arr.sort((a, b) => b.timestamp - a.timestamp);
+  }
+
+  const built: StorageIndexes = {
+    signature: sig,
+    users,
+    usersById,
+    usersByRole,
+    studentsByGroup,
+    classes,
+    classesById,
+    classesByFacultyId,
+    sessions,
+    sessionsById,
+    sessionsByTeacherId,
+    sessionsByClassId,
+    sessionsByGroup,
+    attendance,
+    attendanceByStudentId,
+    attendanceBySessionId,
+    creditStudentIdsBySessionId,
+    submissionsByAssignmentId,
+    submissionsByStudentId,
+    notificationsByUserId,
+  };
+  storageIndexCache.set(dataDir, built);
+  return built;
 }
 
 // Async lock queue to prevent concurrent read-modify-write race conditions
@@ -332,4 +609,27 @@ export function readSettings(): UserSettingsRecord[] {
 }
 export function writeSettings(settings: UserSettingsRecord[]): void {
   writeJsonArray("settings.json", settings);
+}
+
+export function readExams(): ExamRecord[] {
+  const filePath = getFilePath("exams.json");
+  if (!fs.existsSync(filePath)) return [];
+  return readJsonArray<ExamRecord>("exams.json");
+}
+export function writeExams(exams: ExamRecord[]): void {
+  writeJsonArray("exams.json", exams);
+}
+
+export function readInstitution(): InstitutionConfig | null {
+  const filePath = getFilePath("institution.json");
+  if (!fs.existsSync(filePath)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(filePath, "utf8")) as InstitutionConfig;
+  } catch {
+    return null;
+  }
+}
+export function writeInstitution(config: InstitutionConfig): void {
+  ensureDataDir();
+  atomicWriteSync(getFilePath("institution.json"), JSON.stringify(config, null, 2));
 }

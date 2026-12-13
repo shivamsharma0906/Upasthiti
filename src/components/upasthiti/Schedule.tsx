@@ -254,7 +254,7 @@ export const Schedule = () => {
     if (!selectedAssignment) {
       toast({
         title: "Assignment Required",
-        description: "No classes have been assigned to you yet. Please contact your administrator.",
+        description: "No classes have been assigned to your account. Please contact your academic coordinator.",
         variant: "destructive",
       });
       return;
@@ -420,7 +420,7 @@ export const Schedule = () => {
               <div className="p-6 text-center border border-dashed border-border rounded-lg space-y-2">
                 <BookOpen className="h-7 w-7 text-muted-foreground mx-auto" />
                 <p className="text-xs font-medium text-foreground">
-                  No classes have been assigned to you yet. Please contact your administrator.
+                  No classes have been assigned to your account. Please contact your academic coordinator.
                 </p>
                 <Button type="button" variant="outline" size="sm" onClick={() => setShowForm(false)}>
                   Close
@@ -783,7 +783,7 @@ export const Schedule = () => {
                   <Label htmlFor="studentId">Student Roll Number or Email</Label>
                   <Input
                     id="studentId"
-                    placeholder="e.g. 13030824051 or student@edu.com"
+                    placeholder="e.g. AIT-2024-AIML-001 or aarav.mukherjee24@students.ait.example"
                     value={manualStudentId}
                     onChange={(e) => setManualStudentId(e.target.value)}
                     required

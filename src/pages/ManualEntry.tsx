@@ -118,7 +118,7 @@ export default function ManualEntry() {
               <Input
                 id="manual-student-id"
                 type="text"
-                placeholder="e.g. 13030824051 or student@edu.com"
+                placeholder="e.g. AIT-2024-AIML-001 or aarav.mukherjee24@students.ait.example"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 required

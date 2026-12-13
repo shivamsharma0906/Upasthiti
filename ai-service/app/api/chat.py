@@ -9,7 +9,7 @@ from fastapi.responses import StreamingResponse
 from app.core.exceptions import AIServiceError, to_http_exception
 from app.core.security import VerifiedActor, enforce_request_identity, usage_guard, verify_internal_secret
 from app.schemas.chat import ChatRequest, ChatResponse, ConversationMutationRequest, FeedbackRequest
-from app.services.chat_service import handle_chat
+from app.services.chat_service import handle_chat, stream_chat_events
 from app.services.conversation_service import conversation_store
 
 router = APIRouter(dependencies=[Depends(verify_internal_secret)], tags=["chat"])
@@ -32,17 +32,8 @@ async def chat_stream_endpoint(req: ChatRequest, request: Request) -> StreamingR
 
     async def event_stream():
         try:
-            res = await handle_chat(req)
-            words = res.answer_markdown.split(" ")
-            buf: list[str] = []
-            for w in words:
-                buf.append(w)
-                if len(buf) >= 6:
-                    yield json.dumps({"type": "delta", "text": " ".join(buf) + " "}) + "\n"
-                    buf.clear()
-            if buf:
-                yield json.dumps({"type": "delta", "text": " ".join(buf)}) + "\n"
-            yield json.dumps({"type": "done", "payload": res.model_dump()}) + "\n"
+            async for evt in stream_chat_events(req):
+                yield json.dumps(evt) + "\n"
         except AIServiceError as err:
             yield json.dumps({"type": "error", "error": err.message, "code": err.code}) + "\n"
 
@@ -52,9 +43,10 @@ async def chat_stream_endpoint(req: ChatRequest, request: Request) -> StreamingR
 @router.get("/conversations")
 def list_conversations(
     search: str = Query(default=""),
+    limit: int = Query(default=30, ge=1, le=100),
     x_verified_user_id: str = Header(..., alias="X-Verified-User-Id"),
 ) -> dict:
-    return {"conversations": conversation_store.list_conversations(x_verified_user_id, search=search)}
+    return {"conversations": conversation_store.list_conversations(x_verified_user_id, search=search, limit=limit)}
 
 
 @router.get("/conversations/{conversation_id}")

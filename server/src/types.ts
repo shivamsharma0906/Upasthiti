@@ -10,15 +10,25 @@ export interface UserRecord {
   personalEmail?: string;
   phone?: string;
   rollNumber?: string;
+  registrationNumber?: string;
   department?: string;
+  departmentCode?: string;
   program?: string;
   year?: string;
   semester?: string;
   section?: string;
   academicSession?: string;
+  admissionYear?: number;
+  enrollmentStatus?: string;
+  advisorId?: string;
   employeeId?: string;
   designation?: string;
+  qualification?: string;
+  specialization?: string;
+  experienceYears?: number;
   joiningDate?: string;
+  officeHours?: string;
+  isSynthetic?: boolean;
   passwordChangedAt?: number;
   tokenVersion?: number;
 }
@@ -98,7 +108,15 @@ export interface AttendanceLogRecord {
   id: string;
   sessionId: string;
   studentId: string;
-  method: "manual" | "qr" | "face";
+  method: "manual" | "qr" | "face" | "synthetic_import";
+  status?: "present" | "absent" | "late" | "excused" | "pending_review";
+  subject?: string;
+  subjectCode?: string;
+  teacherId?: string;
+  department?: string;
+  section?: string;
+  date?: string;
+  isSynthetic?: boolean;
   timestamp: number;
 }
 
@@ -155,12 +173,25 @@ export interface NotificationRecord {
 export interface SubjectMarksRecord {
   subjectCode: string;
   subjectName: string;
+  credits?: number;
+  gradePoints?: number;
   internalMarks?: number;
   assignmentMarks?: number;
   examMarks?: number;
   totalMarks?: number;
   maxMarks?: number;
   grade?: string;
+  facultyFeedback?: string;
+  examDate?: string;
+  publishedDate?: string;
+  assessmentBreakdown?: {
+    ca1?: number;
+    ca2?: number;
+    ca3?: number;
+    ca4?: number;
+    practical?: number;
+    endSem?: number;
+  };
 }
 
 export interface PerformanceRecord {
@@ -171,6 +202,7 @@ export interface PerformanceRecord {
   cgpa?: number;
   sgpa?: number;
   subjects: SubjectMarksRecord[];
+  isSynthetic?: boolean;
   updatedAt: number;
 }
 
@@ -178,14 +210,19 @@ export interface AssignmentRecord {
   id: string;
   title: string;
   subject: string;
+  subjectCode?: string;
   description: string;
   faculty: string;
+  facultyId?: string;
+  department?: string;
   program: string;
   semester: string;
   section: string;
   createdDate: string;
   dueDate: string;
   points: number;
+  submissionInstructions?: string;
+  isSynthetic?: boolean;
 }
 
 export interface SubmissionRecord {
@@ -196,23 +233,32 @@ export interface SubmissionRecord {
   notes: string;
   fileUrl?: string;
   submittedAt: number;
-  status: 'submitted' | 'graded';
+  status: 'submitted' | 'graded' | 'late' | 'returned';
   grade?: string;
+  score?: number;
+  feedback?: string;
+  gradedAt?: number;
+  isSynthetic?: boolean;
 }
 
 export interface MaterialRecord {
   id: string;
   subject: string;
+  subjectCode?: string;
+  unit?: string;
   title: string;
   description: string;
   fileUrl: string;
   fileType: 'pdf' | 'video' | 'zip' | 'document' | 'link';
   fileSize?: string;
   faculty: string;
+  facultyId?: string;
+  department?: string;
   publicationDate: string;
   program: string;
   semester: string;
   section: string;
+  isSynthetic?: boolean;
 }
 
 export interface AnnouncementRecord {
@@ -270,6 +316,46 @@ export interface UserSettingsRecord {
   announcementAlerts: boolean;
   theme?: 'system' | 'light' | 'dark';
   updatedAt: number;
+}
+
+export interface ExamRecord {
+  id: string;
+  title: string;
+  examType: 'CA1' | 'CA2' | 'CA3' | 'CA4' | 'Practical' | 'Mid-Semester' | 'End-Semester';
+  subject: string;
+  subjectCode: string;
+  department: string;
+  program: string;
+  year: string;
+  semester: string;
+  section: string;
+  academicSession: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  room: string;
+  maxMarks: number;
+  facultyId?: string;
+  facultyName?: string;
+  isSynthetic?: boolean;
+}
+
+export interface InstitutionConfig {
+  id: string;
+  name: string;
+  shortName: string;
+  location: string;
+  academicSession: string;
+  timezone: string;
+  program: string;
+  durationYears: number;
+  totalSemesters: number;
+  minAttendancePercentage: number;
+  isSynthetic: boolean;
+  referenceDate: string;
+  departments: Array<{ code: string; name: string; sectionsPerYear: number }>;
+  classrooms: Array<{ id: string; name: string; type: 'lecture' | 'lab'; capacity: number; department?: string }>;
+  holidays: Array<{ date: string; name: string }>;
 }
 
 

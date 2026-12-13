@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { 
   QrCode, 
   AlertTriangle, 
@@ -54,11 +55,27 @@ interface SessionItem {
   endDate: string;
 }
 
+interface StudentDashboardPayload {
+  overallAttendance: {
+    attended: number;
+    total: number;
+    absent: number;
+    rate: number;
+    enrolledSessionsCount: number;
+  };
+  subjectAttendance: SubjectCardStat[];
+  recentAttendance: AttendanceLogItem[];
+  timetables: TimetableRecord[];
+  timetableMatched: boolean;
+}
+
 interface AttendanceLogItem {
   id: string;
   sessionId: string;
   studentId: string;
   method: string;
+  status?: string;
+  subject?: string;
   timestamp: number;
 }
 
@@ -75,12 +92,6 @@ export const StudentDashboard: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const [attendanceLogs, setAttendanceLogs] = useState<AttendanceLogItem[]>([]);
-  const [sessions, setSessions] = useState<SessionItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [apiError, setApiError] = useState<string | null>(null);
-  const [timetableError, setTimetableError] = useState<string | null>(null);
-  const [timetables, setTimetables] = useState<TimetableRecord[]>([]);
   const [currentMinutes, setCurrentMinutes] = useState(() => {
     const now = new Date();
     return now.getHours() * 60 + now.getMinutes();
@@ -94,39 +105,25 @@ export const StudentDashboard: React.FC = () => {
     return () => clearInterval(timer);
   }, []);
 
-  // Fetch real attendance, sessions, and timetable data with AbortController cleanup
-  useEffect(() => {
-    const controller = new AbortController();
-    const fetchData = async () => {
-      setIsLoading(true);
-      setApiError(null);
-      try {
-        const [attData, sessData, ttRes] = await Promise.all([
-          apiGet<{ attendance?: AttendanceLogItem[] }>('/attendance', { signal: controller.signal }),
-          apiGet<{ sessions?: SessionItem[] }>('/sessions', { signal: controller.signal }),
-          fetchTimetablesWithStatus({ signal: controller.signal, user }),
-        ]);
+  // Single lightweight summary query keyed by user.id with TanStack Query caching
+  const {
+    data: dashboardData,
+    isLoading,
+    error: queryError,
+  } = useQuery({
+    queryKey: ['student-dashboard', user?.id],
+    queryFn: ({ signal }) => apiGet<StudentDashboardPayload>('/student/dashboard', { signal }),
+    enabled: Boolean(user?.id),
+    staleTime: 30_000,
+    gcTime: 5 * 60_000,
+    retry: 1,
+  });
 
-        const allLogs = attData.attendance || [];
-        setAttendanceLogs(user?.id ? allLogs.filter((l) => l.studentId === user.id) : allLogs);
-        setSessions(sessData.sessions || []);
-        setTimetables(ttRes.timetables);
-        setTimetableError(ttRes.error);
-      } catch (err) {
-        if (err instanceof DOMException && err.name === 'AbortError') return;
-        setApiError(getErrorMessage(err, 'Failed to load real attendance data.'));
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
-    };
-
-    void fetchData();
-    return () => {
-      controller.abort();
-    };
-  }, [user]);
+  const apiError = queryError ? getErrorMessage(queryError, 'Failed to load real attendance data.') : null;
+  const timetableError = apiError;
+  const attendanceLogs = useMemo(() => dashboardData?.recentAttendance || [], [dashboardData?.recentAttendance]);
+  const timetables = useMemo(() => dashboardData?.timetables || [], [dashboardData?.timetables]);
+  const enrolledSessionsCount = dashboardData?.overallAttendance?.enrolledSessionsCount ?? 0;
 
   // Compute initials fallback
   const studentInitials = useMemo(() => {
@@ -136,48 +133,22 @@ export const StudentDashboard: React.FC = () => {
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }, [user?.name]);
 
-  // Derive subjects dynamically using unified attendance rules
   const subjects = useMemo<SubjectCardStat[]>(() => {
-    const validSessions = sessions.filter((s) => s.status !== 'cancelled');
-    if (validSessions.length === 0) return [];
+    return dashboardData?.subjectAttendance || [];
+  }, [dashboardData?.subjectAttendance]);
 
-    const subjectMap = new Map<string, SessionItem[]>();
-    validSessions.forEach((s) => {
-      const key = s.subject || 'General Session';
-      if (!subjectMap.has(key)) {
-        subjectMap.set(key, []);
-      }
-      subjectMap.get(key)!.push(s);
-    });
-
-    const result: SubjectCardStat[] = [];
-    subjectMap.forEach((subjSessions, key) => {
-      const calc = calculateAttendanceSummary({
-        sessions: subjSessions,
-        logs: attendanceLogs,
-        studentId: user?.id,
-      });
-      result.push({
-        subject: key,
-        code: subjSessions[0]?.subjectCode || subjSessions[0]?.department || 'ACAD',
-        attended: calc.attended,
-        total: calc.total,
-        faculty: 'Faculty Assigned',
-        room: 'Assigned Hall',
-      });
-    });
-
-    return result;
-  }, [sessions, attendanceLogs, user?.id]);
-
-  // Overall attendance calculations using unified authoritative rules
   const totals = useMemo(() => {
-    return calculateAttendanceSummary({
-      sessions,
-      logs: attendanceLogs,
-      studentId: user?.id,
-    });
-  }, [attendanceLogs, sessions, user?.id]);
+    const o = dashboardData?.overallAttendance;
+    if (!o) {
+      return { attended: 0, total: 0, absent: 0, rate: 0 };
+    }
+    return {
+      attended: o.attended,
+      total: o.total,
+      absent: o.absent,
+      rate: o.rate,
+    };
+  }, [dashboardData?.overallAttendance]);
 
   const hasAttendanceRecords = totals.total > 0 || attendanceLogs.length > 0;
   const overallStatus = getAttendanceStatus(totals.rate);
@@ -327,7 +298,7 @@ export const StudentDashboard: React.FC = () => {
               Enrolled Sessions
             </span>
             <div className="mt-1 text-xl sm:text-2xl font-bold font-heading tabular-nums text-foreground">
-              {isLoading ? '...' : apiError ? '--' : sessions.length}
+              {isLoading ? '...' : apiError ? '--' : enrolledSessionsCount}
             </div>
           </div>
         </div>
@@ -745,9 +716,9 @@ export const StudentDashboard: React.FC = () => {
           ) : (
             <div className="bg-card border border-border rounded-lg divide-y divide-border/70 shadow-xs">
               {attendanceLogs.slice(0, 5).map((log) => {
-                const matched = sessions.find((s) => s.id === log.sessionId);
                 const logDate = new Date(log.timestamp).toLocaleDateString([], { month: 'short', day: 'numeric' });
                 const logTime = new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const statusLabel = (log.status || 'present').replace('_', ' ');
 
                 return (
                   <div key={log.id} className="p-3.5 text-xs flex items-start gap-3">
@@ -756,14 +727,14 @@ export const StudentDashboard: React.FC = () => {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-foreground truncate">
-                        {matched?.subject || 'Lecture Session'}
+                        {log.subject || 'Lecture Session'}
                       </p>
                       <p className="text-muted-foreground text-[11px] mt-0.5">
                         {logDate}, {logTime} • {log.method.toUpperCase()} Verification
                       </p>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shrink-0 font-medium">
-                      Present
+                    <span className="text-[10px] font-mono capitalize px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shrink-0 font-medium">
+                      {statusLabel}
                     </span>
                   </div>
                 );

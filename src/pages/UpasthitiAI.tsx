@@ -77,6 +77,7 @@ import {
   AIQuizPayload,
   AIStudyPlanPayload,
   CitationItem,
+  QuizSubmitAttempt,
   StructuredCard,
   clearAiConversations,
   deleteAiConversation,
@@ -97,6 +98,41 @@ import {
   updateAiConversation,
   uploadAiDocument,
 } from '@/lib/aiApi';
+import { ApiError } from '@/lib/api';
+
+function formatActionableAiError(err: unknown, fallback: string): string {
+  if (err instanceof ApiError) {
+    if (err.code === 'AI_SERVICE_UNAVAILABLE') {
+      return 'Python FastAPI AI service is offline or timed out. Verify `npm run dev:all` is running on port 8000 and retry.';
+    }
+    if (err.code === 'AI_SERVICE_AUTH_MISMATCH') {
+      return 'Internal secret mismatch between Express and FastAPI (`AI_SERVICE_SECRET`).';
+    }
+    if (err.code === 'GEMINI_NOT_CONFIGURED') {
+      return 'External Gemini API key is not configured. Add `GEMINI_API_KEY` or use Local Hybrid RAG notes.';
+    }
+    if (err.code === 'QUOTA_EXHAUSTED') {
+      return 'Upasthiti AI has temporarily reached its usage limit. Please try again later.';
+    }
+    if (err.code === 'NO_RELEVANT_DOCUMENTS') {
+      return err.message;
+    }
+    if (err.isTimeout || err.errorKind === 'TIMEOUT') {
+      return 'Quiz generation timed out while loading retrieval or AI models. Your settings were kept — click Retry.';
+    }
+    if (err.isUnauthorized) {
+      return 'Your session expired. Please sign in again.';
+    }
+    if (err.errorKind === 'NETWORK_REFUSED') {
+      return 'Express backend server is unreachable or restarting. Verify port 5000 is running and retry.';
+    }
+    if (err.errorKind === 'SERVICE_UNAVAILABLE') {
+      return 'Service temporarily unavailable while connecting Express and FastAPI. Click Retry in a moment.';
+    }
+    return err.message || fallback;
+  }
+  return err instanceof Error && err.message ? err.message : fallback;
+}
 
 interface LocalMessage {
   message_id: string;
@@ -193,6 +229,200 @@ const PROMPT_CARDS = [
   },
 ];
 
+function getStreamingStatusLabel(prompt: string, hasSelectedDocs: boolean): string {
+  const ql = prompt.trim().toLowerCase();
+  if (/^(hi+|hello+|hey+|namaste|good\s*(morning|afternoon|evening)|thanks?|thank\s*you|bye+|who are you)[!.,\s]*$/.test(ql)) {
+    return 'Preparing instant response...';
+  }
+  if (!/\b(attendance|class|lecture|timetable|exam|quiz|notes)\b/.test(ql) && (/[\d+\-*/^%]/.test(ql) || /\b(percent|sqrt|square root)\b/.test(ql))) {
+    return 'Evaluating calculation...';
+  }
+  if (/\b(attendance|miss|bunk|chutti)\b/.test(ql)) {
+    return 'Calculating attendance...';
+  }
+  if (/\b(timetable|schedule|routine|next class|next lecture|upcoming class)\b/.test(ql)) {
+    return 'Checking schedule...';
+  }
+  if (/\b(assignment|deadline|exam|submission)\b/.test(ql)) {
+    return 'Checking coursework...';
+  }
+  if (/\b(quiz|mcq|viva)\b/.test(ql)) {
+    return 'Preparing your quiz...';
+  }
+  if (hasSelectedDocs || /\b(note|notes|document|pdf|summarize|deadlock|fcfs|sstf|normalization|acid)\b/.test(ql)) {
+    return 'Searching your notes...';
+  }
+  return 'Generating explanation...';
+}
+
+interface ChatMessageRowProps {
+  m: LocalMessage;
+  onEditResend: (text: string) => void;
+  onCopy: (text: string) => void;
+  onRegenerate: (messageId: string) => void;
+  onSaveNote: (m: LocalMessage) => void;
+  onFeedback: (m: LocalMessage, rating: 'helpful' | 'not_helpful') => void;
+  onSelectCitation: (c: CitationItem) => void;
+}
+
+const ChatMessageRow = React.memo<ChatMessageRowProps>(({
+  m,
+  onEditResend,
+  onCopy,
+  onRegenerate,
+  onSaveNote,
+  onFeedback,
+  onSelectCitation,
+}) => (
+  <div
+    className={cn(
+      'flex flex-col gap-2',
+      m.role === 'user' ? 'items-end' : 'items-start'
+    )}
+  >
+    {m.role === 'user' ? (
+      <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-primary text-primary-foreground px-4 py-2.5 text-sm shadow-xs">
+        <div className="whitespace-pre-wrap break-words">{m.content}</div>
+        <div className="mt-1.5 flex items-center justify-end gap-2 opacity-80 text-[10px]">
+          <button
+            type="button"
+            onClick={() => onEditResend(m.content)}
+            className="hover:underline flex items-center gap-1"
+          >
+            <Edit3 className="h-3 w-3" /> Edit & resend
+          </button>
+          <button
+            type="button"
+            onClick={() => onCopy(m.content)}
+            className="hover:underline"
+          >
+            Copy
+          </button>
+        </div>
+      </div>
+    ) : (
+      <div className="w-full space-y-3">
+        <div className="rounded-2xl rounded-tl-sm border border-border bg-card p-4 shadow-xs space-y-3">
+          <div className="flex items-center justify-between gap-2 flex-wrap text-[11px]">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {m.source_kind && (
+                <Badge variant="secondary" className="text-[10px]">
+                  {SOURCE_LABELS[m.source_kind]}
+                </Badge>
+              )}
+              {m.intent && (
+                <Badge variant="outline" className="text-[10px] font-mono">
+                  {m.intent}
+                </Badge>
+              )}
+              {m.data_mode === 'synthetic_demo' && (
+                <Badge variant="outline" className="text-[10px]">
+                  Synthetic Demo
+                </Badge>
+              )}
+            </div>
+            {typeof m.latency_ms === 'number' && (
+              <span className="font-mono text-muted-foreground text-[10px]">
+                {m.latency_ms} ms
+              </span>
+            )}
+          </div>
+
+          {m.warning && (
+            <div className="px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+              <span>{m.warning}</span>
+            </div>
+          )}
+
+          <SafeMarkdown content={m.content} />
+
+          {m.citations && m.citations.length > 0 && (
+            <div className="pt-2 border-t border-border/60 space-y-1.5">
+              <div className="text-[11px] font-semibold text-muted-foreground">
+                Verified Sources
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {m.citations.map((c) => (
+                  <button
+                    key={`${c.chunk_id}-${c.index}`}
+                    type="button"
+                    onClick={() => onSelectCitation(c)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-primary/25 bg-primary/5 hover:bg-primary/10 text-xs text-primary transition-colors"
+                  >
+                    <FileText className="h-3 w-3 shrink-0" />
+                    <span className="font-medium">
+                      [{c.index}] {c.filename}{c.page ? `, Page ${c.page}` : ''}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="pt-2 border-t border-border/60 flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-xs gap-1"
+                onClick={() => onCopy(m.content)}
+              >
+                <Copy className="h-3 w-3" /> Copy
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-xs gap-1"
+                onClick={() => onRegenerate(m.message_id)}
+              >
+                <RefreshCw className="h-3 w-3" /> Regenerate
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className={cn('h-7 px-2 text-xs gap-1', m.saved && 'text-primary')}
+                onClick={() => onSaveNote(m)}
+              >
+                <Bookmark className="h-3 w-3" /> {m.saved ? 'Saved' : 'Save'}
+              </Button>
+            </div>
+
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                className={cn('h-7 w-7', m.feedback === 'helpful' && 'text-emerald-600')}
+                onClick={() => onFeedback(m, 'helpful')}
+                aria-label="Helpful response"
+              >
+                <ThumbsUp className="h-3.5 w-3.5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className={cn('h-7 w-7', m.feedback === 'not_helpful' && 'text-rose-600')}
+                onClick={() => onFeedback(m, 'not_helpful')}
+                aria-label="Not helpful response"
+              >
+                <ThumbsDown className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {m.structured_cards && m.structured_cards.length > 0 && (
+          <ResultCards
+            cards={m.structured_cards}
+            onOpenCitation={onSelectCitation}
+          />
+        )}
+      </div>
+    )}
+  </div>
+));
+ChatMessageRow.displayName = 'ChatMessageRow';
+
 const DEFAULT_SUBJECTS = [
   'Operating Systems',
   'Database Management Systems',
@@ -243,9 +473,11 @@ export default function UpasthitiAI() {
     'simple' | 'detailed' | 'exam' | 'interview' | 'short_notes' | 'step_by_step' | 'viva'
   >('detailed');
   const [retrievalMode, setRetrievalMode] = useState<'hybrid' | 'semantic' | 'keyword'>('hybrid');
-  const [useSyntheticDemo, setUseSyntheticDemo] = useState(true);
+  const [useSyntheticDemo, setUseSyntheticDemo] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamingText, setStreamingText] = useState('');
+  const [streamingStatus, setStreamingStatus] = useState('Generating response...');
+  const sendingRef = useRef(false);
   const abortControllerRef = useRef<AbortController | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -270,8 +502,12 @@ export default function UpasthitiAI() {
   const [quizTimed, setQuizTimed] = useState<string>('');
   const [quizDocIds, setQuizDocIds] = useState<string[]>([]);
   const [generatingQuiz, setGeneratingQuiz] = useState(false);
+  const [quizError, setQuizError] = useState<string | null>(null);
   const [activeQuiz, setActiveQuiz] = useState<AIQuizPayload | null>(null);
   const [quizHistory, setQuizHistory] = useState<AIQuizPayload[]>([]);
+  const [quizAttempts, setQuizAttempts] = useState<QuizSubmitAttempt[]>([]);
+  const quizInFlightRef = useRef(false);
+  const quizAbortRef = useRef<AbortController | null>(null);
 
   // Study Planner Studio State
   const [planSubjects, setPlanSubjects] = useState<string[]>(['Operating Systems', 'Database Management Systems']);
@@ -292,54 +528,71 @@ export default function UpasthitiAI() {
   const [runningEval, setRunningEval] = useState(false);
   const [demoSummary, setDemoSummary] = useState<Record<string, unknown> | null>(null);
 
-  const loadBootstrap = useCallback(async () => {
-    const controller = new AbortController();
+  const loadBootstrap = useCallback(async (signal?: AbortSignal) => {
     setLoadingConvs(true);
     setLoadingDocs(true);
 
     try {
-      const h = await getAiHealth(controller.signal);
+      const h = await getAiHealth(signal);
+      if (signal?.aborted) return;
       setHealth(h);
-      setHealthError(h.ok ? null : h.error || 'AI service degraded.');
-    } catch (err) {
+      setHealthError(h.ok ? null : h.error || 'Upasthiti AI is temporarily unavailable. Please retry in a moment.');
+    } catch {
+      if (signal?.aborted) return;
       setHealth(null);
-      setHealthError(err instanceof Error ? err.message : 'Unable to reach Upasthiti AI service.');
+      setHealthError('Upasthiti AI is temporarily unavailable. Please retry in a moment.');
     }
 
     try {
-      const [convRes, docRes, quizRes, planRes] = await Promise.allSettled([
-        listAiConversations('', controller.signal),
-        listAiDocuments(controller.signal),
-        getAiQuizHistory(controller.signal),
-        listAiStudyPlans(controller.signal),
+      const [convRes, docRes, quizRes, planRes, summaryRes] = await Promise.allSettled([
+        listAiConversations('', signal),
+        listAiDocuments(signal),
+        getAiQuizHistory(signal),
+        listAiStudyPlans(signal),
+        getDemoDatasetSummary(signal),
       ]);
+      if (signal?.aborted) return;
 
       if (convRes.status === 'fulfilled') setConversations(convRes.value.conversations || []);
       if (docRes.status === 'fulfilled') setDocuments(docRes.value.documents || []);
       if (quizRes.status === 'fulfilled') {
         const list = quizRes.value.quizzes || [];
         setQuizHistory(list);
-        if (list.length > 0 && !activeQuiz) setActiveQuiz(list[0]);
+        setQuizAttempts(quizRes.value.attempts || []);
+        if (list.length > 0) setActiveQuiz((prev) => prev ?? list[0]);
       }
       if (planRes.status === 'fulfilled') {
         const list = planRes.value.plans || [];
         setStudyPlans(list);
-        if (list.length > 0 && !activePlan) setActivePlan(list[0]);
+        if (list.length > 0) setActivePlan((prev) => prev ?? list[0]);
+      }
+      if (summaryRes.status === 'fulfilled' && summaryRes.value) {
+        setDemoSummary(summaryRes.value);
       }
     } finally {
-      setLoadingConvs(false);
-      setLoadingDocs(false);
+      if (!signal?.aborted) {
+        setLoadingConvs(false);
+        setLoadingDocs(false);
+      }
     }
-
-    return () => controller.abort();
-  }, [activePlan, activeQuiz]);
-
-  useEffect(() => {
-    void loadBootstrap();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const didMountSearchRef = useRef(false);
   useEffect(() => {
+    const controller = new AbortController();
+    void loadBootstrap(controller.signal);
+    return () => {
+      controller.abort();
+      abortControllerRef.current?.abort();
+      quizAbortRef.current?.abort();
+    };
+  }, [loadBootstrap]);
+
+  useEffect(() => {
+    if (!didMountSearchRef.current) {
+      didMountSearchRef.current = true;
+      return;
+    }
     const t = setTimeout(() => {
       listAiConversations(convSearch)
         .then((res) => setConversations(res.conversations || []))
@@ -446,8 +699,9 @@ export default function UpasthitiAI() {
 
   const handleSendMessage = async (overridePrompt?: string) => {
     const text = (overridePrompt ?? composerText).trim();
-    if (!text || isStreaming) return;
+    if (!text || isStreaming || sendingRef.current) return;
 
+    sendingRef.current = true;
     if (!overridePrompt) setComposerText('');
     setActiveTab('chat');
 
@@ -461,12 +715,14 @@ export default function UpasthitiAI() {
 
     const controller = new AbortController();
     abortControllerRef.current = controller;
+    setStreamingStatus(getStreamingStatusLabel(text, selectedDocIds.length > 0));
     setIsStreaming(true);
     setStreamingText('');
 
+    const prevConvId = activeConvId;
     const payload = {
       message: text,
-      conversation_id: activeConvId,
+      conversation_id: prevConvId,
       document_ids: selectedDocIds,
       language,
       response_style: responseStyle,
@@ -505,9 +761,20 @@ export default function UpasthitiAI() {
         warning: response.warning,
       };
       setMessages((prev) => [...prev, assistantMsg]);
-      listAiConversations(convSearch)
-        .then((res) => setConversations(res.conversations || []))
-        .catch(() => undefined);
+      // Only fetch conversation list on newly created conversation; otherwise update timestamp locally
+      if (!prevConvId && !convSearch.trim()) {
+        const cleanTitle = text.length > 56 ? `${text.slice(0, 56)}...` : text;
+        const nowIso = new Date().toISOString();
+        setConversations((prev) => [
+          { conversation_id: response.conversation_id, title: cleanTitle, pinned: false, created_at: nowIso, updated_at: nowIso },
+          ...prev.filter((c) => c.conversation_id !== response.conversation_id),
+        ]);
+      } else if (prevConvId) {
+        const nowIso = new Date().toISOString();
+        setConversations((prev) =>
+          prev.map((c) => (c.conversation_id === prevConvId ? { ...c, updated_at: nowIso } : c))
+        );
+      }
     } catch (err) {
       if (controller.signal.aborted) {
         toast({ title: 'Generation stopped' });
@@ -526,6 +793,7 @@ export default function UpasthitiAI() {
         ]);
       }
     } finally {
+      sendingRef.current = false;
       setIsStreaming(false);
       setStreamingText('');
       abortControllerRef.current = null;
@@ -613,29 +881,58 @@ export default function UpasthitiAI() {
   };
 
   const handleGenerateQuiz = async () => {
+    if (quizInFlightRef.current) return;
+    const trimmedTimer = quizTimed.trim();
+    let parsedTimer: number | undefined;
+    if (trimmedTimer) {
+      const num = Number(trimmedTimer);
+      if (!Number.isInteger(num) || num < 1 || num > 120) {
+        const msg = 'Optional timer must be a whole number between 1 and 120 minutes.';
+        setQuizError(msg);
+        toast({ title: 'Invalid quiz configuration', description: msg, variant: 'destructive' });
+        return;
+      }
+      parsedTimer = num;
+    }
+
+    quizInFlightRef.current = true;
     setGeneratingQuiz(true);
+    setQuizError(null);
+    const controller = new AbortController();
+    quizAbortRef.current = controller;
+
     try {
-      const res = await generateAiQuiz({
-        subject: quizSubject,
-        topic: quizTopic.trim() || undefined,
-        document_ids: quizDocIds,
-        difficulty: quizDifficulty,
-        question_count: quizCount,
-        question_type: quizType,
-        language: quizLanguage,
-        timed_minutes: quizTimed ? Number(quizTimed) : undefined,
-      });
+      const res = await generateAiQuiz(
+        {
+          subject: quizSubject,
+          topic: quizTopic.trim() || undefined,
+          document_ids: quizDocIds,
+          difficulty: quizDifficulty,
+          question_count: quizCount,
+          question_type: quizType,
+          language: quizLanguage,
+          timed_minutes: parsedTimer,
+        },
+        controller.signal
+      );
       setActiveQuiz(res.quiz);
-      setQuizHistory((prev) => [res.quiz, ...prev]);
+      setQuizHistory((prev) => [res.quiz, ...prev.filter((q) => q.quiz_id !== res.quiz.quiz_id)]);
       toast({ title: `Generated ${res.quiz.question_count} ${res.quiz.difficulty} questions` });
     } catch (err) {
+      if (controller.signal.aborted) return;
+      const friendly = formatActionableAiError(err, 'Unable to generate quiz right now.');
+      setQuizError(friendly);
       toast({
         title: 'Quiz generation failed',
-        description: err instanceof Error ? err.message : 'Unable to generate quiz.',
+        description: friendly,
         variant: 'destructive',
       });
     } finally {
+      quizInFlightRef.current = false;
       setGeneratingQuiz(false);
+      if (quizAbortRef.current === controller) {
+        quizAbortRef.current = null;
+      }
     }
   };
 
@@ -913,7 +1210,12 @@ export default function UpasthitiAI() {
           />
         </div>
         <p className="text-muted-foreground leading-snug">
-          Isolated fictional Indian academic records (500 students). Safe for free-tier testing.
+          Isolated fictional Indian academic records (
+          {(() => {
+            const cnt = Number((demoSummary?.counts as Record<string, unknown> | undefined)?.students);
+            return cnt > 0 ? cnt.toLocaleString() : '1,000';
+          })()}{' '}
+          students). Safe for free-tier testing.
         </p>
       </div>
     </div>
@@ -979,9 +1281,19 @@ export default function UpasthitiAI() {
             </Tabs>
 
             {health?.ok ? (
-              <Badge variant="outline" className="text-[10px] font-mono hidden sm:inline-flex">
-                {health.gemini_configured ? health.model : 'Local Hybrid RAG Active'}
-              </Badge>
+              health.gemini_configured ? (
+                <Badge variant="outline" className="text-[10px] font-mono hidden sm:inline-flex">
+                  {health.model}
+                </Badge>
+              ) : health.features?.vector_index && health.features?.document_retrieval ? (
+                <Badge variant="outline" className="text-[10px] font-mono hidden sm:inline-flex">
+                  Local Hybrid RAG Active
+                </Badge>
+              ) : (
+                <Badge variant="secondary" className="text-[10px] font-mono hidden sm:inline-flex">
+                  RAG Retrieval Standby
+                </Badge>
+              )
             ) : (
               <Badge variant="destructive" className="text-[10px] gap-1">
                 <WifiOff className="h-3 w-3" />
@@ -998,8 +1310,8 @@ export default function UpasthitiAI() {
               <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
               {healthError} (Existing Upasthiti attendance & timetable pages continue to work normally.)
             </span>
-            <Button size="sm" variant="ghost" className="h-6 text-[11px]" onClick={() => void loadBootstrap()}>
-              Retry
+            <Button size="sm" variant="outline" className="h-7 text-[11px] shrink-0" onClick={() => void loadBootstrap()}>
+              Retry Connection
             </Button>
           </div>
         )}
@@ -1056,170 +1368,30 @@ export default function UpasthitiAI() {
               ) : (
                 <div className="max-w-3xl mx-auto space-y-5">
                   {messages.map((m) => (
-                    <div
+                    <ChatMessageRow
                       key={m.message_id}
-                      className={cn(
-                        'flex flex-col gap-2',
-                        m.role === 'user' ? 'items-end' : 'items-start'
-                      )}
-                    >
-                      {m.role === 'user' ? (
-                        <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-primary text-primary-foreground px-4 py-2.5 text-sm shadow-xs">
-                          <div className="whitespace-pre-wrap break-words">{m.content}</div>
-                          <div className="mt-1.5 flex items-center justify-end gap-2 opacity-80 text-[10px]">
-                            <button
-                              type="button"
-                              onClick={() => setComposerText(m.content)}
-                              className="hover:underline flex items-center gap-1"
-                            >
-                              <Edit3 className="h-3 w-3" /> Edit & resend
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                void navigator.clipboard.writeText(m.content);
-                                toast({ title: 'Copied question' });
-                              }}
-                              className="hover:underline"
-                            >
-                              Copy
-                            </button>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="w-full space-y-3">
-                          <div className="rounded-2xl rounded-tl-sm border border-border bg-card p-4 shadow-xs space-y-3">
-                            <div className="flex items-center justify-between gap-2 flex-wrap text-[11px]">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                {m.source_kind && (
-                                  <Badge variant="secondary" className="text-[10px]">
-                                    {SOURCE_LABELS[m.source_kind]}
-                                  </Badge>
-                                )}
-                                {m.intent && (
-                                  <Badge variant="outline" className="text-[10px] font-mono">
-                                    {m.intent}
-                                  </Badge>
-                                )}
-                                {m.data_mode === 'synthetic_demo' && (
-                                  <Badge variant="outline" className="text-[10px]">
-                                    Synthetic Demo
-                                  </Badge>
-                                )}
-                              </div>
-                              {typeof m.latency_ms === 'number' && (
-                                <span className="font-mono text-muted-foreground text-[10px]">
-                                  {m.latency_ms} ms
-                                </span>
-                              )}
-                            </div>
-
-                            {m.warning && (
-                              <div className="px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2">
-                                <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-                                <span>{m.warning}</span>
-                              </div>
-                            )}
-
-                            <SafeMarkdown content={m.content} />
-
-                            {m.citations && m.citations.length > 0 && (
-                              <div className="pt-2 border-t border-border/60 space-y-1.5">
-                                <div className="text-[11px] font-semibold text-muted-foreground">
-                                  Verified Sources
-                                </div>
-                                <div className="flex flex-wrap gap-2">
-                                  {m.citations.map((c) => (
-                                    <button
-                                      key={`${c.chunk_id}-${c.index}`}
-                                      type="button"
-                                      onClick={() => setActiveCitation(c)}
-                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-primary/25 bg-primary/5 hover:bg-primary/10 text-xs text-primary transition-colors"
-                                    >
-                                      <FileText className="h-3 w-3 shrink-0" />
-                                      <span className="font-medium">
-                                        [{c.index}] {c.filename}{c.page ? `, Page ${c.page}` : ''}
-                                      </span>
-                                    </button>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-
-                            <div className="pt-2 border-t border-border/60 flex items-center justify-between gap-2 flex-wrap">
-                              <div className="flex items-center gap-1">
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="h-7 px-2 text-xs gap-1"
-                                  onClick={() => {
-                                    void navigator.clipboard.writeText(m.content);
-                                    toast({ title: 'Response copied' });
-                                  }}
-                                >
-                                  <Copy className="h-3 w-3" /> Copy
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="h-7 px-2 text-xs gap-1"
-                                  onClick={() => {
-                                    const idx = messages.findIndex((x) => x.message_id === m.message_id);
-                                    const prevUser = [...messages.slice(0, idx)].reverse().find((x) => x.role === 'user');
-                                    if (prevUser) void handleSendMessage(prevUser.content);
-                                  }}
-                                >
-                                  <RefreshCw className="h-3 w-3" /> Regenerate
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className={cn('h-7 px-2 text-xs gap-1', m.saved && 'text-primary')}
-                                  onClick={() => handleSaveNote(m)}
-                                >
-                                  <Bookmark className="h-3 w-3" /> {m.saved ? 'Saved' : 'Save'}
-                                </Button>
-                              </div>
-
-                              <div className="flex items-center gap-1">
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className={cn('h-7 w-7', m.feedback === 'helpful' && 'text-emerald-600')}
-                                  onClick={() => void handleFeedback(m, 'helpful')}
-                                  aria-label="Helpful response"
-                                >
-                                  <ThumbsUp className="h-3.5 w-3.5" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className={cn('h-7 w-7', m.feedback === 'not_helpful' && 'text-rose-600')}
-                                  onClick={() => void handleFeedback(m, 'not_helpful')}
-                                  aria-label="Not helpful response"
-                                >
-                                  <ThumbsDown className="h-3.5 w-3.5" />
-                                </Button>
-                              </div>
-                            </div>
-                          </div>
-
-                          {m.structured_cards && m.structured_cards.length > 0 && (
-                            <ResultCards
-                              cards={m.structured_cards}
-                              onOpenCitation={(cit) => setActiveCitation(cit)}
-                            />
-                          )}
-                        </div>
-                      )}
-                    </div>
+                      m={m}
+                      onEditResend={setComposerText}
+                      onCopy={(txt) => {
+                        void navigator.clipboard.writeText(txt);
+                        toast({ title: 'Copied' });
+                      }}
+                      onRegenerate={(mid) => {
+                        const idx = messages.findIndex((x) => x.message_id === mid);
+                        const prevUser = [...messages.slice(0, idx)].reverse().find((x) => x.role === 'user');
+                        if (prevUser) void handleSendMessage(prevUser.content);
+                      }}
+                      onSaveNote={handleSaveNote}
+                      onFeedback={(msgItem, r) => void handleFeedback(msgItem, r)}
+                      onSelectCitation={setActiveCitation}
+                    />
                   ))}
 
                   {isStreaming && (
                     <div className="rounded-2xl rounded-tl-sm border border-primary/25 bg-card p-4 space-y-2">
                       <div className="flex items-center gap-2 text-xs text-primary font-medium">
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        <span>Upasthiti AI is analyzing authorized context...</span>
+                        <span>{streamingStatus}</span>
                       </div>
                       {streamingText && <SafeMarkdown content={streamingText} />}
                     </div>
@@ -1597,40 +1769,82 @@ export default function UpasthitiAI() {
 
                   <div className="sm:col-span-2 lg:col-span-3 flex items-center justify-between gap-2 flex-wrap pt-2">
                     <span className="text-xs text-muted-foreground">
-                      Grounded in {quizDocIds.length > 0 ? `${quizDocIds.length} selected documents` : 'all matching subject notes'}
+                      {generatingQuiz
+                        ? 'Retrieving subject notes and generating schema-validated questions...'
+                        : `Grounded in ${quizDocIds.length > 0 ? `${quizDocIds.length} selected documents` : 'all matching subject notes'}`}
                     </span>
                     <Button onClick={() => void handleGenerateQuiz()} disabled={generatingQuiz} className="gap-2">
                       {generatingQuiz ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                      Generate Practice Quiz
+                      {generatingQuiz ? 'Generating Quiz...' : 'Generate Practice Quiz'}
                     </Button>
                   </div>
                 </CardContent>
               </Card>
 
+              {quizError && (
+                <Card className="border-destructive/40 bg-destructive/5">
+                  <CardContent className="p-4 flex items-center justify-between gap-3 flex-wrap text-xs">
+                    <div className="flex items-start gap-2 text-destructive">
+                      <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                      <div>
+                        <div className="font-semibold">Quiz generation failed</div>
+                        <p className="text-muted-foreground mt-0.5">{quizError}</p>
+                      </div>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => void handleGenerateQuiz()}
+                      disabled={generatingQuiz}
+                      className="gap-1.5 shrink-0"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      Retry
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
+
               {activeQuiz && (
                 <ResultCards
+                  key={activeQuiz.quiz_id}
                   cards={[{ card_type: 'QuizPreviewCard', title: activeQuiz.subject, data: activeQuiz as unknown as Record<string, unknown> }]}
                   onOpenCitation={(c) => setActiveCitation(c)}
+                  latestQuizAttempt={quizAttempts.find((a) => a.quiz_id === activeQuiz.quiz_id) ?? null}
+                  onQuizSubmitted={(attempt) => {
+                    setQuizAttempts((prev) => [attempt, ...prev.filter((a) => a.attempt_id !== attempt.attempt_id)]);
+                  }}
                 />
               )}
 
-              {quizHistory.length > 1 && (
+              {quizHistory.length > 0 && (
                 <Card>
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-sm">Recent Practice Quizzes</CardTitle>
+                    <CardTitle className="text-sm">Quiz History ({quizHistory.length})</CardTitle>
                   </CardHeader>
                   <CardContent className="flex flex-wrap gap-2">
-                    {quizHistory.map((q) => (
-                      <Button
-                        key={q.quiz_id}
-                        variant={activeQuiz?.quiz_id === q.quiz_id ? 'secondary' : 'outline'}
-                        size="sm"
-                        className="text-xs"
-                        onClick={() => setActiveQuiz(q)}
-                      >
-                        {q.subject} ({q.question_count} Qs • {q.difficulty})
-                      </Button>
-                    ))}
+                    {quizHistory.map((q) => {
+                      const prevAttempt = quizAttempts.find((a) => a.quiz_id === q.quiz_id);
+                      return (
+                        <Button
+                          key={q.quiz_id}
+                          variant={activeQuiz?.quiz_id === q.quiz_id ? 'secondary' : 'outline'}
+                          size="sm"
+                          className="text-xs gap-1.5"
+                          onClick={() => {
+                            setQuizError(null);
+                            setActiveQuiz(q);
+                          }}
+                        >
+                          <span>{q.subject} ({q.question_count} Qs • {q.difficulty})</span>
+                          {prevAttempt && prevAttempt.score_pct !== null && (
+                            <Badge variant="default" className="text-[10px] font-mono px-1.5 py-0">
+                              {prevAttempt.objective_correct}/{prevAttempt.objective_total} ({prevAttempt.score_pct}%)
+                            </Badge>
+                          )}
+                        </Button>
+                      );
+                    })}
                   </CardContent>
                 </Card>
               )}
@@ -1779,7 +1993,7 @@ export default function UpasthitiAI() {
           </div>
         )}
 
-        {/* AI LAB & EVALUATION TAB (Restricted to Faculty/Admin Demo View) */}
+        {/* AI LAB & EVALUATION TAB (Restricted to Faculty/Admin View) */}
         {activeTab === 'lab' && isPrivilegedDemo && (
           <div className="flex-1 overflow-y-auto p-4 sm:p-6">
             <div className="max-w-5xl mx-auto space-y-6">

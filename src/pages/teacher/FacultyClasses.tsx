@@ -367,7 +367,7 @@ export const FacultyClasses: React.FC = () => {
             <div className="space-y-1">
               <h3 className="text-base font-bold text-foreground">No classes assigned</h3>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                No classes have been assigned to you yet. Please contact your administrator.
+                No classes have been assigned to your account. Please contact your academic coordinator.
               </p>
             </div>
             <div className="pt-2 text-xs text-muted-foreground font-mono">

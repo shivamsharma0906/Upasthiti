@@ -63,22 +63,20 @@ interface ClassAssignmentItem {
 }
 
 const DEPARTMENT_OPTIONS = [
-  'Computer Science & Engineering',
-  'Artificial Intelligence & Machine Learning',
-  'Electronics & Communication Engineering',
-  'Mechanical Engineering',
-  'Civil Engineering',
+  'Computer Science and Engineering',
+  'Computer Science and Engineering (AI & ML)',
   'Information Technology',
+  'Electronics and Communication Engineering',
+  'Mechanical Engineering',
 ];
 
 const PROGRAM_OPTIONS = [
+  'B.Tech',
   'B.Tech Computer Science & Engineering',
   'B.Tech AI & ML',
-  'B.Tech Electronics & Communication Engineering',
   'B.Tech Information Technology',
-  'B.Tech',
-  'BCA',
-  'MCA',
+  'B.Tech Electronics & Communication Engineering',
+  'M.Tech',
 ];
 
 const YEAR_OPTIONS = ['1st Year', '2nd Year', '3rd Year', '4th Year'];
@@ -94,7 +92,7 @@ const SEMESTER_OPTIONS = [
   '8th Semester',
 ];
 
-const SESSION_OPTIONS = ['2024-2025', '2025-2026', '2026-2027'];
+const SESSION_OPTIONS = ['2026-2027', '2025-2026', '2024-2025'];
 
 export const Classes = () => {
   const [classes, setClasses] = useState<ClassAssignmentItem[]>([]);
@@ -109,12 +107,12 @@ export const Classes = () => {
 
   // Create Assignment Form
   const [facultyId, setFacultyId] = useState('');
-  const [department, setDepartment] = useState('Computer Science & Engineering');
-  const [program, setProgram] = useState('B.Tech Computer Science & Engineering');
+  const [department, setDepartment] = useState('Computer Science and Engineering');
+  const [program, setProgram] = useState('B.Tech');
   const [year, setYear] = useState('3rd Year');
   const [semester, setSemester] = useState('5th Semester');
   const [section, setSection] = useState('Section A');
-  const [academicSession, setAcademicSession] = useState('2024-2025');
+  const [academicSession, setAcademicSession] = useState('2026-2027');
   const [subject, setSubject] = useState('');
   const [subjectCode, setSubjectCode] = useState('');
   const [classType, setClassType] = useState<'theory' | 'lab' | 'tutorial'>('theory');

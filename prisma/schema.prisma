@@ -50,17 +50,22 @@ enum AttendanceMethod {
   manual
   qr
   face
+  synthetic_import
 }
 
 enum AttendanceStatus {
   present
+  absent
   late
   excused
+  pending_review
 }
 
 enum SubmissionStatus {
   submitted
   graded
+  late
+  returned
 }
 
 enum MaterialFileType {
@@ -240,6 +245,7 @@ model User {
   employeeId        String?
   designation       String?
   joiningDate       String?
+  isSynthetic       Boolean                @default(false)
   createdAt         DateTime               @default(now())
   updatedAt         DateTime               @updatedAt
 
@@ -441,9 +447,10 @@ model AttendanceRecord {
   id        String           @id
   sessionId String
   studentId String
-  method    AttendanceMethod @default(qr)
-  status    AttendanceStatus @default(present)
-  timestamp BigInt
+  method      AttendanceMethod @default(qr)
+  status      AttendanceStatus @default(present)
+  isSynthetic Boolean          @default(false)
+  timestamp   BigInt
   latitude  Float?
   longitude Float?
 
@@ -595,6 +602,7 @@ model PerformanceRecord {
   academicSessionId String?
   cgpa              Float?
   sgpa              Float?
+  isSynthetic       Boolean          @default(false)
   updatedAt         BigInt
 
   student           User             @relation(fields: [studentId], references: [id], onDelete: Cascade)
@@ -602,6 +610,32 @@ model PerformanceRecord {
   subjects          SubjectMark[]
 
   @@unique([studentId, semester, academicSession])
+}
+
+model Exam {
+  id              String   @id
+  title           String
+  examType        String
+  subject         String
+  subjectCode     String
+  department      String
+  program         String
+  year            String
+  semester        String
+  section         String
+  academicSession String
+  date            String
+  startTime       String
+  endTime         String
+  room            String
+  maxMarks        Int      @default(100)
+  facultyId       String?
+  facultyName     String?
+  isSynthetic     Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  @@index([department, semester, section])
+  @@index([date])
 }
 
 model SubjectMark {

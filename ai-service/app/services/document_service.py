@@ -129,3 +129,50 @@ def seed_sample_academic_documents() -> int:
         except Exception as exc:
             logger.warning("Skipping sample doc %s: %s", file_path.name, exc)
     return indexed
+
+
+def seed_college_materials_index(max_subjects: int = 25) -> int:
+    """Index generated Apex Institute of Technology course materials into shared FAISS storage."""
+    import json
+    base = Path.cwd() / "server" / "data-synthetic"
+    mats_path = base / "materials.json"
+    files_dir = base / "files"
+    if not mats_path.exists() or not files_dir.exists():
+        return 0
+
+    system_actor = VerifiedActor(
+        user_id="system-synthetic-library",
+        role="admin",
+        first_name="Library",
+        department="Computer Science and Engineering (AI & ML)",
+        is_synthetic_demo=True,
+    )
+    materials = json.loads(mats_path.read_text(encoding="utf-8"))
+    indexed = 0
+    seen_subjects: set[str] = set()
+    for m in materials:
+        subj = m.get("subject") or ""
+        mat_id = m.get("id") or ""
+        if not subj or subj in seen_subjects:
+            continue
+        f_path = files_dir / f"{mat_id}.md"
+        if not f_path.exists():
+            continue
+        try:
+            _, is_dup = ingest_document_bytes(
+                filename=f"{mat_id}.md",
+                payload=f_path.read_bytes(),
+                actor=system_actor,
+                subject=subj,
+                is_sensitive=False,
+                is_shared_academic=True,
+                document_id_override=mat_id,
+            )
+            seen_subjects.add(subj)
+            if not is_dup:
+                indexed += 1
+            if len(seen_subjects) >= max_subjects:
+                break
+        except Exception as exc:
+            logger.warning("Skipping college material %s: %s", mat_id, exc)
+    return indexed

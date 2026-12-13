@@ -1,0 +1,902 @@
+[
+  {
+    "userId": "stu-cse-2026-0001",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0002",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0003",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0004",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0005",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0006",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0007",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0008",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0009",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0010",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0011",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0012",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0013",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0014",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0015",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0016",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0017",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0018",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0019",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0020",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0021",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0022",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0023",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0024",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0025",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0026",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0027",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0028",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0029",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0030",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0031",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0032",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0033",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0034",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0035",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0036",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0037",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0038",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0039",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0040",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0041",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0042",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0043",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0044",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0045",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0046",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0047",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0048",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0049",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2026-0050",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0051",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0052",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0053",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0054",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0055",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0056",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0057",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0058",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0059",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0060",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0061",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0062",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0063",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0064",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0065",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0066",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0067",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0068",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0069",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0070",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0071",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0072",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0073",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0074",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0075",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0076",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0077",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0078",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0079",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0080",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0081",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0082",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0083",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0084",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0085",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0086",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0087",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0088",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0089",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0090",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0091",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0092",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0093",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0094",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0095",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0096",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0097",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0098",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0099",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  },
+  {
+    "userId": "stu-cse-2025-0100",
+    "emailNotifications": true,
+    "attendanceAlerts": true,
+    "assignmentReminders": true,
+    "announcementAlerts": true,
+    "theme": "system",
+    "updatedAt": 1796927400000
+  }
+]

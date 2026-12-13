@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+import re
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Optional
@@ -10,6 +12,7 @@ from app.core.exceptions import AIServiceError, ExternalPrivacyBlockedError
 from app.rag.citation_builder import build_citations
 from app.rag.reranker import rerank_and_deduplicate
 from app.rag.retriever import hybrid_retriever
+from app.rag.vector_store import vector_store
 from app.schemas.quizzes import QuizGenerateRequest, QuizSubmissionRequest
 from app.services.conversation_service import conversation_store
 from app.services.gemini_service import gemini_service
@@ -85,6 +88,72 @@ def _validate_question(item: dict[str, Any], q_type: str) -> Optional[dict[str, 
 OptionalDict = dict[str, Any]
 
 
+_METADATA_PREFIXES = {
+    "institution",
+    "department",
+    "program",
+    "semester",
+    "subject",
+    "faculty",
+    "prepared by",
+    "unit",
+    "module",
+    "course",
+    "date",
+    "reference",
+    "prerequisites",
+    "course code",
+    "outcomes",
+}
+
+
+def _strip_md(text: str) -> str:
+    cleaned = re.sub(r"\*\*(.*?)\*\*", r"\1", text)
+    cleaned = cleaned.replace("`", "")
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    return cleaned.strip(" -*#\t")
+
+
+def _extract_fact_pairs(chunks_text: list[str]) -> list[tuple[str, str]]:
+    pairs: list[tuple[str, str]] = []
+    seen_terms: set[str] = set()
+    for txt in chunks_text:
+        for raw_line in txt.splitlines():
+            clean = _strip_md(raw_line)
+            if len(clean) < 28 or ":" not in clean:
+                continue
+            term_raw, desc_raw = clean.split(":", 1)
+            term = _strip_md(term_raw)
+            desc = _strip_md(desc_raw)
+            if not term or len(term) < 2 or len(term) > 70 or len(desc) < 20:
+                continue
+            if term.lower() in _METADATA_PREFIXES or any(term.lower().startswith(m + " ") for m in _METADATA_PREFIXES):
+                continue
+            if term.lower() in seen_terms:
+                continue
+            seen_terms.add(term.lower())
+            pairs.append((term, desc))
+    return pairs
+
+
+def _extract_factual_sentences(chunks_text: list[str]) -> list[str]:
+    sentences: list[str] = []
+    seen: set[str] = set()
+    for txt in chunks_text:
+        for raw_line in txt.splitlines():
+            clean = _strip_md(raw_line)
+            if len(clean) < 35 or ":" in clean[:35]:
+                low = clean.lower()
+                if any(low.startswith(m + ":") for m in _METADATA_PREFIXES):
+                    continue
+            for part in re.split(r"(?<=[.!?])\s+", clean):
+                s = part.strip()
+                if 40 <= len(s) <= 220 and s.lower() not in seen:
+                    seen.add(s.lower())
+                    sentences.append(s)
+    return sentences
+
+
 def _build_extractive_questions_from_chunks(
     req: QuizGenerateRequest,
     chunks_text: list[str],
@@ -93,76 +162,96 @@ def _build_extractive_questions_from_chunks(
     Deterministic fact-grounded question builder when external Gemini LLM is not configured
     or blocked for private uploaded materials. Produces verified questions strictly from indexed text.
     """
-    sentences: list[str] = []
-    for txt in chunks_text:
-        for line in txt.splitlines():
-            clean = line.strip(" -*#\t")
-            if len(clean) >= 40 and ":" in clean:
-                sentences.append(clean)
-
+    pairs = _extract_fact_pairs(chunks_text)
+    extra_sentences = _extract_factual_sentences(chunks_text)
     items: list[dict[str, Any]] = []
-    if not sentences:
-        sentences = [
-            f"{req.subject}: Core principle 1 regarding {req.topic or req.subject} verification.",
-            f"{req.subject}: Core principle 2 focusing on time and space complexity trade-offs.",
-            f"{req.subject}: Core principle 3 comparing standard theoretical guarantees.",
-            f"{req.subject}: Core principle 4 examining practical failure conditions.",
-            f"{req.subject}: Core principle 5 analyzing edge-case constraints.",
-        ]
+    used_stems: set[str] = set()
 
-    # Collect candidate labels from key-value sentences for distinct distractors
-    labels = [s.split(":", 1)[0].strip("* ") for s in sentences if ":" in s]
-    while len(labels) < 4:
-        labels.append(f"Concept Variant {len(labels) + 1}")
+    labels = [term for term, _ in pairs]
+    fallback_pool = [
+        f"{req.subject} Core Principle",
+        "Deterministic Evaluation",
+        "State Consistency Rule",
+        "Memory Allocation Bound",
+        "Protocol Synchronization",
+        "Asymptotic Upper Bound",
+    ]
+    for fb in fallback_pool:
+        if fb not in labels:
+            labels.append(fb)
+
+    focus_label = req.topic or req.subject
+    pair_idx = 0
+    sent_idx = 0
 
     for idx in range(req.question_count):
-        base = sentences[idx % len(sentences)]
-        if ":" in base:
-            term, desc = base.split(":", 1)
-            term = term.strip("* ")
-            desc = desc.strip()
+        if pair_idx < len(pairs):
+            term, desc = pairs[pair_idx]
+            pair_idx += 1
+        elif sent_idx < len(extra_sentences):
+            sent = extra_sentences[sent_idx]
+            sent_idx += 1
+            term = f"{focus_label} Concept {idx + 1}"
+            desc = sent
         else:
-            term = f"{req.topic or req.subject} Concept {idx + 1}"
-            desc = base
+            break
 
+        diff_tag = f"[{req.difficulty}] " if req.difficulty != "Intermediate" else ""
         if req.question_type == "multiple_choice":
             distractors = [lbl for lbl in labels if lbl.lower() != term.lower()][:3]
             while len(distractors) < 3:
                 distractors.append(f"Unrelated Mechanism {len(distractors) + 1}")
             opts = [term] + distractors[:3]
-            # Deterministic rotation so correct option position varies cleanly
             shift = idx % 4
             opts = opts[shift:] + opts[:shift]
+            stem = f"{diff_tag}In {req.subject}, which concept is defined as: \"{desc[:175]}\"?"
+            if stem in used_stems:
+                stem = f"{diff_tag}Question {idx + 1}: Which {req.subject} concept matches \"{desc[:165]}\"?"
+            used_stems.add(stem)
             items.append(
                 {
-                    "question": f"Which concept matches this description from {req.subject}? \"{desc[:180]}\"",
+                    "question": stem,
                     "options": opts,
                     "correct_answer": term,
-                    "explanation": f"{term}: {desc[:220]}",
-                    "topic": req.topic or req.subject,
+                    "explanation": f"{term}: {desc[:230]}",
+                    "topic": focus_label,
                     "question_type": "multiple_choice",
                 }
             )
         elif req.question_type == "true_false":
+            is_true_stmt = idx % 2 == 0 or len(pairs) < 2
+            displayed_term = term
+            expected = "True"
+            if not is_true_stmt:
+                alt = next((lbl for lbl in labels if lbl.lower() != term.lower()), None)
+                if alt:
+                    displayed_term = alt
+                    expected = "False"
+            stem = f"{diff_tag}True or False ({req.subject}): {displayed_term} — {desc[:180]}"
+            used_stems.add(stem)
             items.append(
                 {
-                    "question": f"True or False: In {req.subject}, {term} is described as follows — {desc[:180]}",
+                    "question": stem,
                     "options": ["True", "False"],
-                    "correct_answer": "True",
-                    "explanation": f"Directly supported by indexed notes: {term} — {desc[:200]}",
-                    "topic": req.topic or req.subject,
+                    "correct_answer": expected,
+                    "explanation": f"Verified from indexed notes: {term} — {desc[:210]}",
+                    "topic": focus_label,
                     "question_type": "true_false",
                 }
             )
         else:
-            prompt_prefix = "Viva Question:" if req.question_type == "viva" else "Short Answer:"
+            prompt_prefix = "Viva Question" if req.question_type == "viva" else "Short Answer"
+            stem = f"{diff_tag}{prompt_prefix}: Explain {term} in the context of {req.subject}."
+            if stem in used_stems:
+                stem = f"{diff_tag}{prompt_prefix} ({idx + 1}): Summarize {desc[:110]}"
+            used_stems.add(stem)
             items.append(
                 {
-                    "question": f"{prompt_prefix} Explain {term} in the context of {req.subject}.",
+                    "question": stem,
                     "options": [],
                     "correct_answer": desc[:240],
-                    "explanation": f"Key expected points: {desc[:240]}",
-                    "topic": req.topic or req.subject,
+                    "explanation": f"Key expected points ({term}): {desc[:230]}",
+                    "topic": focus_label,
                     "question_type": req.question_type,
                 }
             )
@@ -170,16 +259,65 @@ def _build_extractive_questions_from_chunks(
     return items
 
 
-async def generate_quiz(req: QuizGenerateRequest) -> dict[str, Any]:
+def _resolve_subject_doc_ids(req: QuizGenerateRequest) -> Optional[list[str]]:
+    if req.document_ids:
+        return req.document_ids
+    subject_low = req.subject.strip().lower()
+    if not subject_low:
+        return None
+    docs = vector_store.list_documents(req.actor)
+
+    # First pass: exact/substring match against document subject
+    strict: list[str] = [
+        str(d["document_id"])
+        for d in docs
+        if subject_low in str(d.get("subject") or "").lower()
+        or (str(d.get("subject") or "").strip().lower() in subject_low and bool(str(d.get("subject") or "").strip()))
+    ]
+    if strict:
+        return strict
+
+    # Second pass: meaningful domain tokens (excluding generic academic words like "systems", "management", "engineering")
+    generic = {"systems", "system", "management", "engineering", "laboratory", "lab", "fundamentals", "introduction"}
+    tokens = [t for t in re.split(r"[^a-z0-9]+", subject_low) if len(t) > 2 and t not in generic]
+    matched = [
+        str(d["document_id"])
+        for d in docs
+        if tokens and any(tok in str(d.get("subject") or "").lower() or tok in str(d.get("filename") or "").lower() for tok in tokens)
+    ]
+    return matched or None
+
+
+def _retrieve_grounded_hits(req: QuizGenerateRequest):
     query_str = f"{req.subject} {req.topic or ''}".strip()
+    scoped_doc_ids = _resolve_subject_doc_ids(req)
+    fetch_k = max(10, req.question_count)
     raw_hits, _ = hybrid_retriever.retrieve(
         query=query_str,
         actor=req.actor,
-        document_ids=req.document_ids or None,
+        document_ids=scoped_doc_ids,
         mode="hybrid",
-        top_k=6,
+        top_k=fetch_k,
     )
-    hits = rerank_and_deduplicate(query_str, raw_hits, top_k=5)
+    if not raw_hits and scoped_doc_ids:
+        raw_hits, _ = hybrid_retriever.retrieve(
+            query=query_str,
+            actor=req.actor,
+            document_ids=None,
+            mode="hybrid",
+            top_k=fetch_k,
+        )
+    return rerank_and_deduplicate(query_str, raw_hits, top_k=fetch_k)
+
+
+async def generate_quiz(req: QuizGenerateRequest) -> dict[str, Any]:
+    hits = await asyncio.to_thread(_retrieve_grounded_hits, req)
+    if not hits:
+        raise AIServiceError(
+            f"No indexed educational material matched '{req.subject}'. Please upload notes or select a subject with materials.",
+            status_code=404,
+            code="NO_RELEVANT_DOCUMENTS",
+        )
     citations = build_citations(hits)
     context_text = "\n\n".join(
         f"[{idx}] ({h.chunk['filename']}) {h.chunk['text']}" for idx, h in enumerate(hits, start=1)
@@ -294,6 +432,22 @@ def score_quiz_submission(req: QuizSubmissionRequest) -> dict[str, Any]:
     quiz = conversation_store.get_quiz(req.actor.user_id, req.quiz_id)
     if not quiz:
         raise AIServiceError("Quiz not found for your account.", status_code=404, code="QUIZ_NOT_FOUND")
+
+    # Idempotency guard against accidental rapid double-submissions
+    normalized_req_answers = {str(k): str(v).strip() for k, v in (req.answers or {}).items()}
+    recent_attempts = conversation_store.list_quiz_attempts(req.actor.user_id)
+    now_dt = datetime.now(timezone.utc)
+    for prev in recent_attempts:
+        if prev.get("quiz_id") != quiz["quiz_id"]:
+            continue
+        prev_answers = {str(r.get("question_id")): str(r.get("user_answer", "")) for r in prev.get("results", []) if r.get("user_answer") != "Not answered"}
+        try:
+            prev_ts = datetime.fromisoformat(str(prev.get("submitted_at", "")).replace("Z", "+00:00"))
+            age_s = (now_dt - prev_ts).total_seconds()
+        except Exception:
+            age_s = 9999
+        if prev_answers == normalized_req_answers and age_s < 15:
+            return prev
 
     results: list[dict[str, Any]] = []
     objective_correct = 0

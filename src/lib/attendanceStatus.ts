@@ -85,7 +85,9 @@ export function calculateAttendanceSummary(params: {
 
   const attendedSessionIds = new Set<string>();
   for (const log of studentLogs) {
-    if (validSessionIds.has(log.sessionId)) {
+    const st = (log.status || 'present').toLowerCase();
+    const isCredit = st === 'present' || st === 'late' || st === 'excused' || st === 'approved_leave';
+    if (isCredit && validSessionIds.has(log.sessionId)) {
       attendedSessionIds.add(log.sessionId);
     }
   }

@@ -53,47 +53,47 @@ const ENABLE_DEV_OFFLINE_DEMO =
   import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_LOGIN === 'true';
 
 export const DEMO_ACCOUNTS: Record<string, { pass: string; user: User }> = {
-  'student@edu.com': {
+  'aarav.mukherjee24@students.ait.example': {
     pass: 'student123',
     user: {
-      id: 'student-demo-id',
-      name: 'Student Demo',
-      email: 'student@edu.com',
+      id: 'student-aarav-id',
+      name: 'Aarav Mukherjee',
+      email: 'aarav.mukherjee24@students.ait.example',
       role: 'student',
-      personalEmail: 'shivam17sharma2004@gmail.com',
-      phone: '9330087464',
       avatar: '',
-      rollNumber: '13030824051',
-      department: 'Computer Science & Engineering',
+      rollNumber: 'AIT-2024-AIML-001',
+      department: 'Computer Science and Engineering (AI & ML)',
       program: 'B.Tech',
       year: '3rd Year',
-      semester: 'Semester 5',
+      semester: '5th Semester',
       section: 'Section A',
-      academicSession: '2024-2025',
+      academicSession: '2026-2027',
     },
   },
-  'teacher@edu.com': {
+  'ananya.sen@faculty.ait.example': {
     pass: 'teacher123',
     user: {
-      id: 'teacher-demo-id',
-      name: 'Teacher Demo',
-      email: 'teacher@edu.com',
+      id: 'faculty-ananya-id',
+      name: 'Dr. Ananya Sen',
+      email: 'ananya.sen@faculty.ait.example',
       role: 'teacher',
-      employeeId: 'EMP-CSE-1042',
-      department: 'Computer Science & Engineering',
+      employeeId: 'AIT-FAC-001',
+      department: 'Computer Science and Engineering (AI & ML)',
       designation: 'Associate Professor',
-      program: 'B.Tech Computer Science & Engineering',
-      academicSession: '2024-2025',
-      joiningDate: '2021-08-16',
+      program: 'B.Tech',
+      academicSession: '2026-2027',
+      joiningDate: '2019-07-15',
     },
   },
-  'admin@edu.com': {
+  'sayan.bhattacharya@admin.ait.example': {
     pass: 'admin123',
     user: {
-      id: 'admin-demo-id',
-      name: 'Admin Demo',
-      email: 'admin@edu.com',
+      id: 'admin-sayan-id',
+      name: 'Dr. Sayan Bhattacharya',
+      email: 'sayan.bhattacharya@admin.ait.example',
       role: 'admin',
+      employeeId: 'AIT-ADM-001',
+      designation: 'Academic Administrator',
     },
   },
 };

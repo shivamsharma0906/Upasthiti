@@ -1,0 +1,8 @@
+
+LocalAddress LocalPort RemoteAddress    State OwningProcess
+------------ --------- -------------    ----- -------------
+127.0.0.1         5000 127.0.0.1       Listen             0
+127.0.0.1         5000 127.0.0.1     FinWait1             0
+127.0.0.1         5000 127.0.0.1       Closed             0
+
+

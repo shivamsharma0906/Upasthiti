@@ -22,12 +22,11 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
 
 const DEPARTMENTS = [
-  "Computer Science & Engineering",
+  "Computer Science and Engineering",
+  "Computer Science and Engineering (AI & ML)",
   "Information Technology",
-  "Electronics & Communication Engineering",
+  "Electronics and Communication Engineering",
   "Mechanical Engineering",
-  "Civil Engineering",
-  "Electrical Engineering",
 ];
 
 const PROGRAMS = [

@@ -1,5 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   Users,
   GraduationCap,
@@ -51,31 +53,27 @@ interface AdminOverviewResponse {
 
 export const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
-  const [overview, setOverview] = useState<AdminOverviewResponse | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [apiError, setApiError] = useState<string | null>(null);
+  const { user } = useAuth();
 
-  const loadOverview = useCallback(async (signal?: AbortSignal) => {
-    setIsLoading(true);
-    setApiError(null);
-    try {
-      const data = await apiGet<AdminOverviewResponse>('/admin/overview', { signal });
-      setOverview(data);
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') return;
-      setApiError(getErrorMessage(err, 'Unable to load institutional overview.'));
-    } finally {
-      if (!signal?.aborted) setIsLoading(false);
-    }
-  }, []);
+  const {
+    data: overview,
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['admin-dashboard', user?.id],
+    queryFn: ({ signal }) => apiGet<AdminOverviewResponse>('/admin/dashboard', { signal }),
+    enabled: Boolean(user?.id),
+    staleTime: 30_000,
+    gcTime: 5 * 60_000,
+    retry: 1,
+  });
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void loadOverview(controller.signal);
-    return () => controller.abort();
-  }, [loadOverview]);
+  const apiError = error ? getErrorMessage(error, 'Unable to load institutional overview.') : null;
+  const loadOverview = () => refetch();
 
-  const departments = overview?.departments || [];
+  const departments = useMemo(() => overview?.departments || [], [overview?.departments]);
   const counts = overview?.counts;
   const recentSessions = overview?.recentSessions || [];
 

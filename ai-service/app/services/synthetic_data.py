@@ -517,12 +517,56 @@ def generate_synthetic_dataset(
     return summary
 
 
+_SYN_CACHE: Optional[tuple[str, float, int, dict[str, Any], dict[str, Any]]] = None
+
+
+def _norm_key(val: str | None) -> str:
+    return "".join(ch for ch in (val or "").lower() if ch.isalnum())
+
+
+def _build_dataset_indexes(dataset: dict[str, Any]) -> dict[str, Any]:
+    students_by_id = {s["id"]: s for s in dataset.get("students", []) if "id" in s}
+    attendance_by_student: dict[str, list[dict[str, Any]]] = {}
+    for rec in dataset.get("attendance_records", []):
+        sid = rec.get("studentId")
+        if sid:
+            attendance_by_student.setdefault(str(sid), []).append(rec)
+    sessions_by_group: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    for sess in dataset.get("sessions", []):
+        gk = (_norm_key(sess.get("department")), _norm_key(sess.get("section")), _norm_key(sess.get("semester")))
+        sessions_by_group.setdefault(gk, []).append(sess)
+    timetables_by_group: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    for tt in dataset.get("timetables", []):
+        gk = (_norm_key(tt.get("department")), _norm_key(tt.get("section")), _norm_key(tt.get("semester")))
+        timetables_by_group.setdefault(gk, []).append(tt)
+    return {
+        "students_by_id": students_by_id,
+        "attendance_by_student": attendance_by_student,
+        "sessions_by_group": sessions_by_group,
+        "timetables_by_group": timetables_by_group,
+    }
+
+
 def load_synthetic_dataset() -> dict[str, Any]:
+    global _SYN_CACHE
     settings = get_settings()
     path = settings.resolved_synthetic_dir / "dataset.json"
     if not path.exists():
         generate_synthetic_dataset()
-    return json.loads(path.read_text(encoding="utf-8"))
+    stat = path.stat()
+    key = str(path)
+    if _SYN_CACHE and _SYN_CACHE[0] == key and _SYN_CACHE[1] == stat.st_mtime and _SYN_CACHE[2] == stat.st_size:
+        return _SYN_CACHE[3]
+    dataset = json.loads(path.read_text(encoding="utf-8"))
+    indexes = _build_dataset_indexes(dataset)
+    _SYN_CACHE = (key, stat.st_mtime, stat.st_size, dataset, indexes)
+    return dataset
+
+
+def get_synthetic_indexes() -> dict[str, Any]:
+    load_synthetic_dataset()
+    assert _SYN_CACHE is not None
+    return _SYN_CACHE[4]
 
 
 if __name__ == "__main__":

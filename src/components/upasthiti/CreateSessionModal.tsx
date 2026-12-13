@@ -281,7 +281,7 @@ export const CreateSessionModal: React.FC<CreateSessionModalProps> = ({
               <div className="p-6 text-center border border-dashed border-border rounded-lg space-y-2">
                 <BookOpen className="h-7 w-7 text-muted-foreground mx-auto" />
                 <p className="text-xs font-medium text-foreground">
-                  No classes have been assigned to you yet. Please contact your administrator.
+                  No classes have been assigned to your account. Please contact your academic coordinator.
                 </p>
               </div>
             ) : (

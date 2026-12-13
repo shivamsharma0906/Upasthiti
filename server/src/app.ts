@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import zlib from "node:zlib";
 import router from "./routes";
 import aiRouter from "./aiRoutes";
 import { validateSecurityConfig } from "./auth";
@@ -61,6 +62,27 @@ export function createApp() {
 
   app.use(express.json({ limit: "2mb" }));
   app.use(express.urlencoded({ extended: true, limit: "2mb" }));
+
+  // Lightweight gzip response compression for JSON payloads > 4 KB (zero external dependencies)
+  app.use((req, res, next) => {
+    const acceptEnc = String(req.headers["accept-encoding"] || "");
+    if (!acceptEnc.includes("gzip") || req.path.startsWith("/api/ai/chat/stream")) {
+      return next();
+    }
+    const origJson = res.json.bind(res);
+    res.json = ((body: unknown) => {
+      const jsonStr = JSON.stringify(body);
+      if (jsonStr && jsonStr.length > 4096) {
+        const compressed = zlib.gzipSync(jsonStr);
+        res.setHeader("Content-Encoding", "gzip");
+        res.setHeader("Content-Type", "application/json; charset=utf-8");
+        res.setHeader("Vary", "Accept-Encoding");
+        return res.send(compressed);
+      }
+      return origJson(body);
+    }) as typeof res.json;
+    next();
+  });
 
   // Global API rate limit
   const apiLimiter = createRateLimiter({

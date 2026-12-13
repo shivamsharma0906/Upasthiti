@@ -16,6 +16,11 @@ class AttendanceMathRequest(BaseModel):
 
 class IntentResult(BaseModel):
     intent: Literal[
+        "GREETING",
+        "FAREWELL",
+        "THANKS",
+        "BASIC_MATH",
+        "DATE_TIME",
         "ATTENDANCE_SUMMARY",
         "ATTENDANCE_SIMULATION",
         "SUBJECT_ATTENDANCE",
@@ -31,6 +36,7 @@ class IntentResult(BaseModel):
         "FACULTY_ANALYTICS",
         "GENERAL_CONVERSATION",
         "UNSUPPORTED_QUERY",
+        "UNKNOWN",
     ]
     confidence: float = Field(default=1.0, ge=0.0, le=1.0)
     parameters: dict[str, str | int | float | None] = Field(default_factory=dict)

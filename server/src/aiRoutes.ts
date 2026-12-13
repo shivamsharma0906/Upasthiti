@@ -2,20 +2,22 @@ import { Router, Request, Response } from "express";
 import multer from "multer";
 import fs from "node:fs";
 import path from "node:path";
+import { performance } from "node:perf_hooks";
 import { Readable } from "node:stream";
 import { AuthRequest, requireAuth } from "./auth";
 import {
+  getStorageIndexes,
+  isSyntheticEnvironmentActive,
+  makeAcademicGroupKey,
   readAnnouncements,
   readAssignments,
-  readAttendance,
-  readClasses,
+  readExams,
   readLeaveRequests,
   readMaterials,
-  readSessions,
-  readSubmissions,
   readTimetables,
 } from "./storage";
-import { departmentsMatch, getLocalYMD, matchTimetableForStudent, sectionsMatch } from "./academic";
+import { departmentsMatch, getLocalYMD, matchTimetableForStudent, sectionsMatch, semestersMatch } from "./academic";
+import { ContextRequirement, inferContextRequirement } from "./aiIntent";
 
 const aiRouter = Router();
 
@@ -60,6 +62,10 @@ function getAiServiceSecret(): string {
   return "upasthiti_local_internal_secret_change_me";
 }
 
+function isActorSynthetic(req: AuthRequest): boolean {
+  return Boolean(req.user?.isSynthetic || isSyntheticEnvironmentActive());
+}
+
 function buildVerifiedActor(req: AuthRequest, isSyntheticDemo: boolean) {
   const u = req.user!;
   const firstName = (u.name || "User").trim().split(/\s+/)[0] || "User";
@@ -77,77 +83,140 @@ function buildVerifiedActor(req: AuthRequest, isSyntheticDemo: boolean) {
   };
 }
 
-function buildScopedAcademicContext(req: AuthRequest, useSyntheticDemo: boolean, syntheticStudentId?: string) {
+function buildLazyAcademicContext(
+  req: AuthRequest,
+  requirement: ContextRequirement,
+  useSyntheticDemo: boolean,
+  syntheticStudentId?: string
+) {
   const user = req.user!;
+  const refDate = getLocalYMD(new Date());
+  const nowIso = new Date().toISOString();
+
   if (useSyntheticDemo) {
     return {
       use_synthetic_demo: true,
       synthetic_student_id: syntheticStudentId || undefined,
-      reference_date: "2026-10-15",
-      last_updated_iso: new Date().toISOString(),
+      reference_date: refDate,
+      last_updated_iso: nowIso,
     };
   }
 
-  const allSessions = readSessions();
-  const allAttendance = readAttendance();
-  const allTimetables = readTimetables();
-  const allAssignments = readAssignments();
-  const allSubmissions = readSubmissions();
-  const allMaterials = readMaterials();
-  const allAnnouncements = readAnnouncements();
-  const allLeaves = readLeaveRequests();
-  const allClasses = readClasses();
-
-  if (user.role === "student") {
-    const matchedTt = matchTimetableForStudent(allTimetables, user);
-    const scopedSessions = allSessions.filter((s) => {
-      if (s.status === "cancelled") return false;
-      if (s.department && user.department && !departmentsMatch(s.department, user.department)) return false;
-      if (s.section && user.section && !sectionsMatch(s.section, user.section)) return false;
-      return true;
-    });
+  // Zero-dataset fast path: greetings, farewells, thanks, math, date/time, quizzes, document RAG, and general chat
+  if (requirement === "none") {
     return {
       use_synthetic_demo: false,
-      sessions: scopedSessions,
-      attendance_logs: allAttendance.filter((a) => a.studentId === user.id),
-      timetables: matchedTt ? [matchedTt] : [],
-      assignments: allAssignments,
-      submissions: allSubmissions.filter((sub) => sub.studentId === user.id),
-      materials: allMaterials,
-      announcements: allAnnouncements,
-      leave_requests: allLeaves.filter((lr) => lr.studentId === user.id),
-      reference_date: getLocalYMD(new Date()),
-      last_updated_iso: new Date().toISOString(),
+      reference_date: refDate,
+      last_updated_iso: nowIso,
     };
+  }
+
+  const baseCtx: Record<string, unknown> = {
+    use_synthetic_demo: false,
+    reference_date: refDate,
+    last_updated_iso: nowIso,
+  };
+
+  if (user.role === "student") {
+    if (requirement === "attendance_only" || requirement === "attendance_and_timetable") {
+      const indexes = getStorageIndexes();
+      const groupKey = makeAcademicGroupKey(user.department, user.semester, user.section);
+      const groupSessions = (indexes.sessionsByGroup.get(groupKey) || []).filter(
+        (s) => s.status !== "cancelled"
+      );
+      baseCtx.sessions = groupSessions;
+      baseCtx.attendance_logs = indexes.attendanceByStudentId.get(user.id) || [];
+    }
+
+    if (
+      requirement === "timetable_only" ||
+      requirement === "attendance_and_timetable" ||
+      requirement === "study_plan"
+    ) {
+      const matchedTt = matchTimetableForStudent(readTimetables(), user);
+      baseCtx.timetables = matchedTt.timetable ? [matchedTt.timetable] : [];
+    }
+
+    if (requirement === "assignments_only" || requirement === "study_plan") {
+      const indexes = getStorageIndexes();
+      baseCtx.assignments = readAssignments().filter((a) => {
+        if (a.department && user.department && !departmentsMatch(a.department, user.department)) return false;
+        if (a.semester && user.semester && !semestersMatch(a.semester, user.semester)) return false;
+        if (a.section && user.section && !sectionsMatch(a.section, user.section)) return false;
+        return true;
+      });
+      baseCtx.submissions = indexes.submissionsByStudentId.get(user.id) || [];
+    }
+
+    if (requirement === "exams_only" || requirement === "study_plan") {
+      baseCtx.exams = readExams().filter((e) => {
+        if (e.department && user.department && !departmentsMatch(e.department, user.department)) return false;
+        if (e.semester && user.semester && !semestersMatch(e.semester, user.semester)) return false;
+        if (e.section && user.section && !sectionsMatch(e.section, user.section)) return false;
+        return true;
+      });
+    }
+
+    if (requirement === "leaves_and_announcements") {
+      baseCtx.announcements = readAnnouncements().filter((a) => {
+        if (a.semester && user.semester && !semestersMatch(a.semester, user.semester)) return false;
+        if (a.section && user.section && !sectionsMatch(a.section, user.section)) return false;
+        return true;
+      });
+      baseCtx.leave_requests = readLeaveRequests().filter((lr) => lr.studentId === user.id);
+    }
+
+    return baseCtx;
   }
 
   if (user.role === "teacher") {
-    return {
-      use_synthetic_demo: false,
-      classes: allClasses.filter((c) => c.facultyId === user.id),
-      sessions: allSessions.filter((s) => s.teacherId === user.id),
-      attendance_logs: allAttendance,
-      timetables: allTimetables,
-      assignments: allAssignments,
-      materials: allMaterials,
-      announcements: allAnnouncements,
-      reference_date: getLocalYMD(new Date()),
-      last_updated_iso: new Date().toISOString(),
-    };
+    const indexes = getStorageIndexes();
+    if (requirement === "faculty_analytics" || requirement === "attendance_only" || requirement === "attendance_and_timetable") {
+      const teacherClasses = indexes.classesByFacultyId.get(user.id) || [];
+      const teacherSessions = indexes.sessionsByTeacherId.get(user.id) || [];
+      const teacherLogs = [];
+      for (const sess of teacherSessions) {
+        const logs = indexes.attendanceBySessionId.get(sess.id);
+        if (logs && logs.length > 0) {
+          teacherLogs.push(...logs);
+        }
+      }
+      baseCtx.classes = teacherClasses;
+      baseCtx.sessions = teacherSessions;
+      baseCtx.attendance_logs = teacherLogs;
+    }
+    if (requirement === "timetable_only" || requirement === "attendance_and_timetable" || requirement === "study_plan") {
+      baseCtx.timetables = readTimetables();
+    }
+    if (requirement === "assignments_only" || requirement === "study_plan") {
+      baseCtx.assignments = readAssignments().filter(
+        (a) => a.facultyId === user.id || a.faculty.toLowerCase() === user.name.toLowerCase()
+      );
+    }
+    if (requirement === "exams_only" || requirement === "study_plan") {
+      baseCtx.exams = readExams().filter(
+        (e) => e.facultyId === user.id || !user.department || departmentsMatch(e.department, user.department)
+      );
+    }
+    return baseCtx;
   }
 
-  return {
-    use_synthetic_demo: false,
-    classes: allClasses,
-    sessions: allSessions,
-    attendance_logs: allAttendance,
-    timetables: allTimetables,
-    assignments: allAssignments,
-    materials: allMaterials,
-    announcements: allAnnouncements,
-    reference_date: getLocalYMD(new Date()),
-    last_updated_iso: new Date().toISOString(),
-  };
+  // Admin: only slice what is strictly needed
+  if (requirement === "faculty_analytics" || requirement === "attendance_only") {
+    const indexes = getStorageIndexes();
+    baseCtx.classes = indexes.classes;
+    baseCtx.sessions = indexes.sessions.slice(-500);
+  }
+  if (requirement === "timetable_only" || requirement === "study_plan") {
+    baseCtx.timetables = readTimetables();
+  }
+  if (requirement === "assignments_only" || requirement === "study_plan") {
+    baseCtx.assignments = readAssignments().slice(-200);
+  }
+  if (requirement === "exams_only" || requirement === "study_plan") {
+    baseCtx.exams = readExams().slice(-200);
+  }
+  return baseCtx;
 }
 
 function internalHeaders(req: AuthRequest, extra: Record<string, string> = {}): Record<string, string> {
@@ -196,6 +265,25 @@ async function forwardJson(
         code: "AI_SERVICE_AUTH_MISMATCH",
       });
     }
+    if (!upstream.ok && parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      const obj = parsed as Record<string, unknown>;
+      const detail = obj.detail;
+      if (detail && typeof detail === "object" && !Array.isArray(detail)) {
+        const dObj = detail as Record<string, unknown>;
+        return res.status(upstream.status).json({
+          error: typeof dObj.error === "string" ? dObj.error : `AI service failed (${upstream.status}).`,
+          code: typeof dObj.code === "string" ? dObj.code : `HTTP_${upstream.status}`,
+          ...obj,
+        });
+      }
+      if (typeof detail === "string" && !obj.error) {
+        return res.status(upstream.status).json({
+          error: detail,
+          code: typeof obj.code === "string" ? obj.code : `HTTP_${upstream.status}`,
+          ...obj,
+        });
+      }
+    }
     return res.status(upstream.status).json(parsed);
   } catch (err) {
     const isAbort = err instanceof Error && err.name === "AbortError";
@@ -229,6 +317,7 @@ aiRouter.get("/health", async (_req: Request, res: Response) => {
 
 // Chat (non-streaming)
 aiRouter.post("/chat", requireAuth(), async (req: AuthRequest, res: Response) => {
+  const tStart = performance.now();
   const body = (req.body || {}) as {
     message?: string;
     conversation_id?: string;
@@ -239,16 +328,23 @@ aiRouter.post("/chat", requireAuth(), async (req: AuthRequest, res: Response) =>
     use_synthetic_demo?: boolean;
     synthetic_student_id?: string;
   };
-  const useDemo = body.use_synthetic_demo !== false;
+  const useInternalDemo = body.use_synthetic_demo === true;
+  const actorIsSynthetic = isActorSynthetic(req);
+  const docIds = Array.isArray(body.document_ids) ? body.document_ids : [];
+  const ctxReq = inferContextRequirement(body.message || "", docIds.length > 0);
+  const academicContext = buildLazyAcademicContext(req, ctxReq, useInternalDemo, body.synthetic_student_id);
+  const contextMs = Math.round((performance.now() - tStart) * 100) / 100;
+  res.setHeader("Server-Timing", `context;dur=${contextMs}`);
+
   const payload = {
-    actor: buildVerifiedActor(req, useDemo),
+    actor: buildVerifiedActor(req, actorIsSynthetic),
     message: body.message || "",
     conversation_id: body.conversation_id || null,
-    document_ids: Array.isArray(body.document_ids) ? body.document_ids : [],
+    document_ids: docIds,
     language: body.language || "auto",
     response_style: body.response_style || "simple",
     retrieval_mode: body.retrieval_mode || "hybrid",
-    academic_context: buildScopedAcademicContext(req, useDemo, body.synthetic_student_id),
+    academic_context: academicContext,
     stream: false,
   };
   await forwardJson(req, res, "/chat", { method: "POST", body: payload, timeoutMs: 65000 });
@@ -256,6 +352,7 @@ aiRouter.post("/chat", requireAuth(), async (req: AuthRequest, res: Response) =>
 
 // Chat streaming (NDJSON)
 aiRouter.post("/chat/stream", requireAuth(), async (req: AuthRequest, res: Response) => {
+  const tStart = performance.now();
   const body = (req.body || {}) as {
     message?: string;
     conversation_id?: string;
@@ -266,16 +363,22 @@ aiRouter.post("/chat/stream", requireAuth(), async (req: AuthRequest, res: Respo
     use_synthetic_demo?: boolean;
     synthetic_student_id?: string;
   };
-  const useDemo = body.use_synthetic_demo !== false;
+  const useInternalDemo = body.use_synthetic_demo === true;
+  const actorIsSynthetic = isActorSynthetic(req);
+  const docIds = Array.isArray(body.document_ids) ? body.document_ids : [];
+  const ctxReq = inferContextRequirement(body.message || "", docIds.length > 0);
+  const academicContext = buildLazyAcademicContext(req, ctxReq, useInternalDemo, body.synthetic_student_id);
+  const contextMs = Math.round((performance.now() - tStart) * 100) / 100;
+
   const payload = {
-    actor: buildVerifiedActor(req, useDemo),
+    actor: buildVerifiedActor(req, actorIsSynthetic),
     message: body.message || "",
     conversation_id: body.conversation_id || null,
-    document_ids: Array.isArray(body.document_ids) ? body.document_ids : [],
+    document_ids: docIds,
     language: body.language || "auto",
     response_style: body.response_style || "simple",
     retrieval_mode: body.retrieval_mode || "hybrid",
-    academic_context: buildScopedAcademicContext(req, useDemo, body.synthetic_student_id),
+    academic_context: academicContext,
     stream: true,
   };
 
@@ -299,6 +402,7 @@ aiRouter.post("/chat/stream", requireAuth(), async (req: AuthRequest, res: Respo
 
     res.setHeader("Content-Type", "application/x-ndjson; charset=utf-8");
     res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Server-Timing", `context;dur=${contextMs}`);
     const nodeStream = Readable.fromWeb(upstream.body as unknown as import("stream/web").ReadableStream);
     nodeStream.pipe(res);
   } catch {
@@ -324,7 +428,7 @@ aiRouter.patch("/conversations/:id", requireAuth(), async (req: AuthRequest, res
   await forwardJson(req, res, `/conversations/${encodeURIComponent(req.params.id)}`, {
     method: "PATCH",
     body: {
-      actor: buildVerifiedActor(req, true),
+      actor: buildVerifiedActor(req, isActorSynthetic(req)),
       title: body.title,
       pinned: body.pinned,
     },
@@ -346,7 +450,7 @@ aiRouter.post("/feedback", requireAuth(), async (req: AuthRequest, res: Response
   await forwardJson(req, res, "/feedback", {
     method: "POST",
     body: {
-      actor: buildVerifiedActor(req, true),
+      actor: buildVerifiedActor(req, isActorSynthetic(req)),
       conversation_id: body.conversation_id,
       message_id: body.message_id,
       rating: body.rating,
@@ -366,7 +470,7 @@ aiRouter.post("/documents/upload", requireAuth(), upload.single("file"), async (
   }
   try {
     const formData = new FormData();
-    const actor = buildVerifiedActor(req, true);
+    const actor = buildVerifiedActor(req, isActorSynthetic(req));
     formData.append("actor_json", JSON.stringify(actor));
     if (typeof req.body?.subject === "string" && req.body.subject.trim()) {
       formData.append("subject", req.body.subject.trim());
@@ -413,7 +517,7 @@ aiRouter.post("/documents/search", requireAuth(), async (req: AuthRequest, res: 
   await forwardJson(req, res, "/documents/search", {
     method: "POST",
     body: {
-      actor: buildVerifiedActor(req, true),
+      actor: buildVerifiedActor(req, isActorSynthetic(req)),
       query: body.query || "",
       document_ids: body.document_ids || [],
       mode: body.mode || "hybrid",
@@ -430,7 +534,7 @@ aiRouter.post("/documents/seed-demo", requireAuth(), async (req: AuthRequest, re
 aiRouter.delete("/documents/:id", requireAuth(), async (req: AuthRequest, res: Response) => {
   await forwardJson(req, res, `/documents/${encodeURIComponent(req.params.id)}`, {
     method: "DELETE",
-    body: { actor: buildVerifiedActor(req, true) },
+    body: { actor: buildVerifiedActor(req, isActorSynthetic(req)) },
   });
 });
 
@@ -440,9 +544,9 @@ aiRouter.post("/quizzes/generate", requireAuth(), async (req: AuthRequest, res: 
     method: "POST",
     body: {
       ...(req.body || {}),
-      actor: buildVerifiedActor(req, true),
+      actor: buildVerifiedActor(req, isActorSynthetic(req)),
     },
-    timeoutMs: 65000,
+    timeoutMs: 70000,
   });
 });
 
@@ -451,8 +555,9 @@ aiRouter.post("/quizzes/submit", requireAuth(), async (req: AuthRequest, res: Re
     method: "POST",
     body: {
       ...(req.body || {}),
-      actor: buildVerifiedActor(req, true),
+      actor: buildVerifiedActor(req, isActorSynthetic(req)),
     },
+    timeoutMs: 30000,
   });
 });
 
@@ -466,8 +571,9 @@ aiRouter.post("/study-plans/generate", requireAuth(), async (req: AuthRequest, r
     method: "POST",
     body: {
       ...(req.body || {}),
-      actor: buildVerifiedActor(req, true),
+      actor: buildVerifiedActor(req, isActorSynthetic(req)),
     },
+    timeoutMs: 40000,
   });
 });
 
@@ -483,7 +589,7 @@ aiRouter.patch("/study-plans/:planId/tasks/:taskId", requireAuth(), async (req: 
     {
       method: "PATCH",
       body: {
-        actor: buildVerifiedActor(req, true),
+        actor: buildVerifiedActor(req, isActorSynthetic(req)),
         completed: Boolean((req.body as { completed?: boolean })?.completed),
       },
     }
@@ -496,7 +602,7 @@ aiRouter.post("/analytics/attendance-math", requireAuth(), async (req: AuthReque
     method: "POST",
     body: {
       ...(req.body || {}),
-      actor: buildVerifiedActor(req, true),
+      actor: buildVerifiedActor(req, isActorSynthetic(req)),
     },
   });
 });
@@ -512,7 +618,56 @@ aiRouter.post("/analytics/evaluation", requireAuth(["teacher", "admin"]), async 
 });
 
 aiRouter.get("/analytics/demo-summary", requireAuth(), async (req: AuthRequest, res: Response) => {
-  await forwardJson(req, res, "/analytics/demo-summary");
+  const indexes = getStorageIndexes();
+  const studentCount = (indexes.usersByRole.get("student") || []).length;
+  const facultyCount = (indexes.usersByRole.get("teacher") || []).length;
+  const timetables = readTimetables();
+  const assignments = readAssignments();
+  const exams = readExams();
+  const materials = readMaterials();
+  const sectionsCount = new Set(
+    (indexes.usersByRole.get("student") || [])
+      .map((u) => `${u.department || ""}|${u.semester || ""}|${u.section || ""}`)
+      .filter((k) => k !== "||")
+  ).size;
+
+  const activeCounts = {
+    departments: new Set(indexes.classes.map((c) => c.department)).size || 5,
+    sections: sectionsCount || timetables.length,
+    subjects: new Set(indexes.classes.map((c) => c.subjectCode || c.subject)).size,
+    faculty: facultyCount,
+    students: studentCount,
+    sessions: indexes.sessions.length,
+    attendance_records: indexes.attendance.length,
+    assignments: assignments.length,
+    exams: exams.length,
+    materials: materials.length,
+  };
+
+  try {
+    const upstream = await fetch(`${getAiServiceUrl()}/analytics/demo-summary`, {
+      headers: internalHeaders(req),
+      signal: AbortSignal.timeout(4000),
+    });
+    if (upstream.ok) {
+      const data = (await upstream.json()) as Record<string, unknown>;
+      return res.json({
+        ...data,
+        active_dataset: isSyntheticEnvironmentActive() ? "synthetic_college" : "live_academic",
+        reference_date: getLocalYMD(new Date()),
+        counts: activeCounts.students > 0 ? activeCounts : data.counts,
+      });
+    }
+  } catch {
+    // Fall back gracefully to live storage counts when FastAPI summary is unreachable
+  }
+
+  return res.json({
+    university: { name: "Apex Institute of Technology", location: "Kolkata, West Bengal, India" },
+    active_dataset: isSyntheticEnvironmentActive() ? "synthetic_college" : "live_academic",
+    reference_date: getLocalYMD(new Date()),
+    counts: activeCounts,
+  });
 });
 
 aiRouter.post("/analytics/demo-seed", requireAuth(["admin", "teacher"]), async (req: AuthRequest, res: Response) => {

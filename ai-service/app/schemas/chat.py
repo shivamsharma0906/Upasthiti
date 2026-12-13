@@ -19,6 +19,7 @@ class AcademicContextPayload(BaseModel):
     materials: list[dict[str, Any]] = Field(default_factory=list)
     announcements: list[dict[str, Any]] = Field(default_factory=list)
     leave_requests: list[dict[str, Any]] = Field(default_factory=list)
+    performance: list[dict[str, Any]] = Field(default_factory=list)
     reference_date: Optional[str] = None
     last_updated_iso: Optional[str] = None
 

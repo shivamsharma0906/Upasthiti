@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate, Outlet, useParams } from "react
 import { Loader2 } from "lucide-react";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { RouteErrorBoundary } from "./components/ErrorBoundary";
 import { DashboardLayout } from "./components/layout/DashboardLayout";
 import { Login } from "./pages/Login";
 import { CreateAccount } from "./pages/CreateAccount";
@@ -255,7 +256,12 @@ const App = () => (
                 element={
                   <ProtectedRoute roles={["student", "teacher", "admin"]}>
                     <DashboardLayout>
-                      <UpasthitiAI />
+                      <RouteErrorBoundary
+                        fallbackTitle="Upasthiti AI is temporarily unavailable"
+                        fallbackDescription="Please retry in a moment. Other academic portal pages continue to work normally."
+                      >
+                        <UpasthitiAI />
+                      </RouteErrorBoundary>
                     </DashboardLayout>
                   </ProtectedRoute>
                 }

@@ -22,11 +22,15 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "preview": "vite preview",
-    "server": "ts-node-dev --project server/tsconfig.json --respawn --transpile-only server/src/index.ts",
+    "server": "ts-node-dev --project server/tsconfig.json --respawn --transpile-only --ignore-watch ai-service --ignore-watch data --ignore-watch data-synthetic --ignore-watch src --ignore-watch tests server/src/index.ts",
     "client": "vite",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate deploy",
-    "db:migrate-json": "npx ts-node --project server/tsconfig.json --transpile-only scripts/migrate-json-to-pg.ts"
+    "db:migrate-json": "npx ts-node --project server/tsconfig.json --transpile-only scripts/migrate-json-to-pg.ts",
+    "data:generate": "node scripts/college-data.mjs generate",
+    "data:validate": "node scripts/college-data.mjs validate",
+    "data:seed": "node scripts/college-data.mjs seed",
+    "data:stats": "node scripts/college-data.mjs stats"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

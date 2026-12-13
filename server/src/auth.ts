@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { Request, Response, NextFunction } from "express";
 import { Role, UserRecord } from "./types";
-import { readUsers } from "./storage";
+import { getStorageIndexes } from "./storage";
 
 const DEFAULT_DEV_SECRET = "dev_secret_change_me";
 
@@ -126,8 +126,7 @@ export function requireAuth(allowedRoles?: Role[]) {
         return res.status(401).json({ error: "Invalid or expired session token" });
       }
 
-      const users = readUsers();
-      const user = users.find((u) => u.id === userId);
+      const user = getStorageIndexes().usersById.get(userId);
       if (!user) {
         return res.status(401).json({ error: "Authenticated account no longer exists" });
       }

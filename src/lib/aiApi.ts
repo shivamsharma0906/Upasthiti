@@ -139,9 +139,18 @@ export interface AIHealthStatus {
   gemini_configured?: boolean;
   demo_mode?: boolean;
   embedding_model?: string;
+  embedding_loaded?: boolean;
   index_stats?: { documents: number; chunks: number; vectors: number };
   synthetic_dataset_ready?: boolean;
+  features?: {
+    academic_tools?: boolean;
+    gemini?: boolean;
+    embedding_model?: boolean;
+    vector_index?: boolean;
+    document_retrieval?: boolean;
+  };
   error?: string;
+  code?: string;
 }
 
 export const getAiHealth = (signal?: AbortSignal) => apiGet<AIHealthStatus>('/ai/health', { signal });
@@ -154,7 +163,7 @@ export const sendAiChat = (payload: {
   response_style?: string;
   retrieval_mode?: string;
   use_synthetic_demo?: boolean;
-}, signal?: AbortSignal) => apiPost<AIChatResponse>('/ai/chat', payload, { signal, timeoutMs: 65000 });
+}, signal?: AbortSignal) => apiPost<AIChatResponse>('/ai/chat', payload, { signal, timeoutMs: 80000 });
 
 export async function streamAiChat(
   payload: {
@@ -275,68 +284,97 @@ export async function uploadAiDocument(params: {
   if (params.subject) form.append('subject', params.subject);
   form.append('is_sensitive', String(Boolean(params.isSensitive)));
 
-  const res = await fetch(`${apiBase}/ai/documents/upload`, {
-    method: 'POST',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-    body: form,
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error(data?.detail?.error || data?.error || 'Failed to upload document.');
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new DOMException('Upload timed out', 'TimeoutError')), 60000);
+  try {
+    const res = await fetch(`${apiBase}/ai/documents/upload`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: form,
+      signal: controller.signal,
+    });
+    if (res.status === 401 && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT, { detail: { path: '/ai/documents/upload' } }));
+      throw new Error('Session expired. Please sign in again.');
+    }
+    const text = await res.text().catch(() => '');
+    let data: Record<string, unknown> = {};
+    try {
+      data = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+    } catch {
+      data = { error: text || `HTTP ${res.status}` };
+    }
+    if (!res.ok) {
+      const detail = data?.detail as Record<string, unknown> | string | undefined;
+      const detailMsg = typeof detail === 'object' ? (detail?.error as string | undefined) : detail;
+      throw new Error(detailMsg || (typeof data?.error === 'string' ? data.error : 'Failed to upload document.'));
+    }
+    return data as { ok: boolean; duplicate: boolean; document: AIDocumentMeta };
+  } finally {
+    clearTimeout(timer);
   }
-  return data;
 }
 
 export const deleteAiDocument = (id: string) => apiDelete<{ ok: boolean }>(`/ai/documents/${id}`);
 
-export const generateAiQuiz = (payload: {
-  subject: string;
-  topic?: string;
-  document_ids?: string[];
-  difficulty: 'Beginner' | 'Intermediate' | 'Advanced' | 'Mixed';
-  question_count: 5 | 10 | 15 | 20;
-  question_type: 'multiple_choice' | 'true_false' | 'short_answer' | 'viva';
-  language: 'english' | 'hindi' | 'hinglish';
-  timed_minutes?: number;
-}) => apiPost<{ ok: boolean; quiz: AIQuizPayload }>('/ai/quizzes/generate', payload, { timeoutMs: 65000 });
+export interface QuizSubmitAttempt {
+  attempt_id: string;
+  quiz_id: string;
+  subject?: string;
+  objective_correct: number;
+  objective_total: number;
+  score_pct: number | null;
+  submitted_at?: string;
+  topic_breakdown: Array<{ topic: string; correct: number; total: number; accuracy_pct: number | null }>;
+  results: Array<{
+    question_id: string;
+    question: string;
+    question_type: string;
+    topic: string;
+    user_answer: string;
+    correct_answer: string;
+    is_correct: boolean | null;
+    advisory_feedback?: string;
+    explanation: string;
+  }>;
+  disclaimer: string;
+}
 
-export const submitAiQuiz = (quiz_id: string, answers: Record<string, string>) =>
+export const generateAiQuiz = (
+  payload: {
+    subject: string;
+    topic?: string;
+    document_ids?: string[];
+    difficulty: 'Beginner' | 'Intermediate' | 'Advanced' | 'Mixed';
+    question_count: 5 | 10 | 15 | 20;
+    question_type: 'multiple_choice' | 'true_false' | 'short_answer' | 'viva';
+    language: 'english' | 'hindi' | 'hinglish';
+    timed_minutes?: number;
+  },
+  signal?: AbortSignal
+) => apiPost<{ ok: boolean; quiz: AIQuizPayload }>('/ai/quizzes/generate', payload, { signal, timeoutMs: 80000 });
+
+export const submitAiQuiz = (quiz_id: string, answers: Record<string, string>, signal?: AbortSignal) =>
   apiPost<{
     ok: boolean;
-    attempt: {
-      attempt_id: string;
-      quiz_id: string;
-      objective_correct: number;
-      objective_total: number;
-      score_pct: number | null;
-      topic_breakdown: Array<{ topic: string; correct: number; total: number; accuracy_pct: number | null }>;
-      results: Array<{
-        question_id: string;
-        question: string;
-        question_type: string;
-        topic: string;
-        user_answer: string;
-        correct_answer: string;
-        is_correct: boolean | null;
-        advisory_feedback?: string;
-        explanation: string;
-      }>;
-      disclaimer: string;
-    };
-  }>('/ai/quizzes/submit', { quiz_id, answers });
+    attempt: QuizSubmitAttempt;
+  }>('/ai/quizzes/submit', { quiz_id, answers }, { signal, timeoutMs: 30000 });
 
 export const getAiQuizHistory = (signal?: AbortSignal) =>
-  apiGet<{ quizzes: AIQuizPayload[]; attempts: Array<Record<string, unknown>> }>('/ai/quizzes/history', { signal });
+  apiGet<{ quizzes: AIQuizPayload[]; attempts: QuizSubmitAttempt[] }>('/ai/quizzes/history', { signal });
 
-export const generateAiStudyPlan = (payload: {
-  subjects: string[];
-  exam_dates?: Record<string, string>;
-  daily_study_hours: number;
-  preferred_slot: 'morning' | 'afternoon' | 'evening' | 'night';
-  plan_horizon: 'daily' | '7_day' | '14_day' | '30_day' | 'exam_focused';
-  confidence_levels?: Record<string, 'low' | 'medium' | 'high'>;
-  weak_topics?: string[];
-}) => apiPost<{ ok: boolean; plan: AIStudyPlanPayload }>('/ai/study-plans/generate', payload);
+export const generateAiStudyPlan = (
+  payload: {
+    subjects: string[];
+    exam_dates?: Record<string, string>;
+    daily_study_hours: number;
+    preferred_slot: 'morning' | 'afternoon' | 'evening' | 'night';
+    plan_horizon: 'daily' | '7_day' | '14_day' | '30_day' | 'exam_focused';
+    confidence_levels?: Record<string, 'low' | 'medium' | 'high'>;
+    weak_topics?: string[];
+  },
+  signal?: AbortSignal
+) => apiPost<{ ok: boolean; plan: AIStudyPlanPayload }>('/ai/study-plans/generate', payload, { signal, timeoutMs: 45000 });
 
 export const listAiStudyPlans = (signal?: AbortSignal) =>
   apiGet<{ plans: AIStudyPlanPayload[] }>('/ai/study-plans', { signal });

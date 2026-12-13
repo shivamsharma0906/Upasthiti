@@ -493,7 +493,7 @@ describe('Upasthiti 2.0 Frontend Unit & Regression Suite', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/No classes have been assigned to you yet\. Please contact your administrator\./i)
+        screen.getByText(/No classes have been assigned to your account\. Please contact your academic coordinator\./i)
       ).toBeInTheDocument();
     });
 

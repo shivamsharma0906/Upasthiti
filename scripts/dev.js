@@ -75,10 +75,11 @@ const serverProcess = spawn(
 );
 pipeOutput(serverProcess, 'server', '36'); // Cyan
 
-// Launch Frontend Client directly via node
+// Launch Frontend Client directly via node on consistent preferred port 5173
+const clientPort = process.env.VITE_PORT || '5173';
 const clientProcess = spawn(
   process.execPath,
-  [viteBin],
+  [viteBin, '--host', '127.0.0.1', '--port', clientPort, '--strictPort'],
   {
     cwd: rootDir,
     env: process.env,

@@ -50,9 +50,19 @@ export const getAuthHeader = (): Record<string, string> => {
 
 export const authHeader = getAuthHeader;
 
+export type ErrorKind =
+  | 'NETWORK_REFUSED'
+  | 'TIMEOUT'
+  | 'SERVICE_UNAVAILABLE'
+  | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
+  | 'VALIDATION_ERROR'
+  | 'SERVER_ERROR';
+
 export class ApiError extends Error {
   status: number;
   code: string;
+  errorKind: ErrorKind;
   isNetworkError: boolean;
   isTimeout: boolean;
   isUnauthorized: boolean;
@@ -62,6 +72,7 @@ export class ApiError extends Error {
     options: {
       status?: number;
       code?: string;
+      errorKind?: ErrorKind;
       isNetworkError?: boolean;
       isTimeout?: boolean;
       isUnauthorized?: boolean;
@@ -74,6 +85,21 @@ export class ApiError extends Error {
     this.isNetworkError = Boolean(options.isNetworkError);
     this.isTimeout = Boolean(options.isTimeout);
     this.isUnauthorized = Boolean(options.isUnauthorized || options.status === 401);
+    this.errorKind =
+      options.errorKind ??
+      (this.isTimeout
+        ? 'TIMEOUT'
+        : this.isUnauthorized
+          ? 'UNAUTHORIZED'
+          : this.status === 403
+            ? 'FORBIDDEN'
+            : this.status === 502 || this.status === 503 || this.status === 504
+              ? 'SERVICE_UNAVAILABLE'
+              : this.isNetworkError
+                ? 'NETWORK_REFUSED'
+                : this.status >= 400 && this.status < 500
+                  ? 'VALIDATION_ERROR'
+                  : 'SERVER_ERROR');
   }
 }
 
@@ -171,10 +197,32 @@ export async function apiRequest<T = unknown>(
     }
 
     if (!response.ok) {
-      const serverMsg =
+      const detailObj =
+        payload?.detail && typeof payload.detail === 'object' && !Array.isArray(payload.detail)
+          ? (payload.detail as Record<string, unknown>)
+          : null;
+      const extractedDetailMsg =
         (typeof payload?.error === 'string' && payload.error) ||
         (typeof payload?.message === 'string' && payload.message) ||
-        `Request failed with status ${response.status}`;
+        (typeof detailObj?.error === 'string' && detailObj.error) ||
+        (typeof payload?.detail === 'string' && payload.detail) ||
+        '';
+      const extractedCode =
+        (typeof payload?.code === 'string' && payload.code) ||
+        (typeof detailObj?.code === 'string' && detailObj.code) ||
+        `HTTP_${response.status}`;
+
+      // Treat 502/503/504 as raw proxy/gateway failure ONLY when no structured JSON error payload came from Express/FastAPI
+      const isProxyOrGatewayFailure =
+        !extractedDetailMsg &&
+        (response.status === 502 ||
+          response.status === 503 ||
+          response.status === 504 ||
+          (response.status === 500 && !isJson));
+
+      const serverMsg = isProxyOrGatewayFailure
+        ? 'Authentication/API server is unreachable. Please ensure the backend server is running.'
+        : extractedDetailMsg || `Request failed with status ${response.status}`;
 
       if (response.status === 401 && emitUnauthorizedEvent && typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT, { detail: { path, message: serverMsg } }));
@@ -182,8 +230,9 @@ export async function apiRequest<T = unknown>(
 
       throw new ApiError(serverMsg, {
         status: response.status,
-        code: typeof payload?.code === 'string' ? payload.code : `HTTP_${response.status}`,
+        code: extractedCode,
         isUnauthorized: response.status === 401,
+        isNetworkError: isProxyOrGatewayFailure || extractedCode === 'AI_SERVICE_UNAVAILABLE',
       });
     }
 
@@ -223,8 +272,24 @@ export async function apiRequest<T = unknown>(
   }
 }
 
-export const apiGet = <T = unknown>(path: string, options?: ApiRequestOptions) =>
-  apiRequest<T>(path, { ...options, method: 'GET' });
+export const apiGet = async <T = unknown>(path: string, options?: ApiRequestOptions): Promise<T> => {
+  try {
+    return await apiRequest<T>(path, { ...options, method: 'GET' });
+  } catch (err) {
+    const canRetry =
+      err instanceof ApiError &&
+      !options?.signal?.aborted &&
+      (err.errorKind === 'SERVICE_UNAVAILABLE' || err.errorKind === 'NETWORK_REFUSED');
+    if (!canRetry) {
+      throw err;
+    }
+    await new Promise((r) => setTimeout(r, 250));
+    if (options?.signal?.aborted) {
+      throw err;
+    }
+    return apiRequest<T>(path, { ...options, method: 'GET' });
+  }
+};
 
 export const apiPost = <T = unknown>(path: string, body?: unknown, options?: ApiRequestOptions) =>
   apiRequest<T>(path, { ...options, method: 'POST', body });

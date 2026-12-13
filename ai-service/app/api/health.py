@@ -7,10 +7,10 @@ from app.rag.vector_store import vector_store
 router = APIRouter(tags=["health"])
 
 
-@router.get("/health")
-def ai_health() -> dict:
+def _build_status_payload() -> dict:
     settings = get_settings()
     syn_summary_path = settings.resolved_synthetic_dir / "summary.json"
+    idx_stats = vector_store.stats()
     return {
         "ok": True,
         "service": "upasthiti-ai",
@@ -23,6 +23,23 @@ def ai_health() -> dict:
         "embedding_model": settings.embedding_model,
         "embedding_loaded": embedding_service.is_loaded,
         "vector_store": settings.vector_store,
-        "index_stats": vector_store.stats(),
+        "index_stats": idx_stats,
         "synthetic_dataset_ready": syn_summary_path.exists(),
+        "features": {
+            "academic_tools": True,
+            "gemini": bool(settings.ai_enabled and settings.has_gemini_key),
+            "embedding_model": embedding_service.is_loaded,
+            "vector_index": int(idx_stats.get("chunks", 0)) > 0,
+            "document_retrieval": int(idx_stats.get("documents", 0)) > 0,
+        },
     }
+
+
+@router.get("/health")
+def ai_health() -> dict:
+    return _build_status_payload()
+
+
+@router.get("/health/ready")
+def ai_ready() -> dict:
+    return _build_status_payload()

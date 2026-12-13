@@ -152,7 +152,7 @@ export default function SigninOtp() {
                     <Input
                       id="contact"
                       type="text"
-                      placeholder="e.g. student@edu.com or 9330087464"
+                      placeholder="e.g. aarav.mukherjee24@students.ait.example or AIT-2024-AIML-001"
                       value={contact}
                       onChange={(e) => setContact(e.target.value)}
                       className="h-10 text-xs"
@@ -160,33 +160,33 @@ export default function SigninOtp() {
                     />
                   </div>
 
-                  {/* Demo Contact Suggestions (Development Only) */}
+                  {/* Synthetic Showcase Profiles Quick Select (Development Only) */}
                   {showDemoControls && (
                   <div className="space-y-1.5 pt-1">
                     <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wider">
-                      Demo Accounts Quick Select:
+                      Synthetic Profiles Quick Select:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       <button
                         type="button"
-                        onClick={() => handleQuickContact("student@edu.com")}
+                        onClick={() => handleQuickContact("aarav.mukherjee24@students.ait.example")}
                         className="text-[11px] px-2 py-0.5 rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
                       >
-                        Student (student@edu.com)
+                        Aarav Mukherjee (Student)
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleQuickContact("teacher@edu.com")}
+                        onClick={() => handleQuickContact("ananya.sen@faculty.ait.example")}
                         className="text-[11px] px-2 py-0.5 rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
                       >
-                        Faculty (teacher@edu.com)
+                        Dr. Ananya Sen (Faculty)
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleQuickContact("admin@edu.com")}
+                        onClick={() => handleQuickContact("sayan.bhattacharya@admin.ait.example")}
                         className="text-[11px] px-2 py-0.5 rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
                       >
-                        Admin (admin@edu.com)
+                        Dr. Sayan Bhattacharya (Admin)
                       </button>
                     </div>
                   </div>

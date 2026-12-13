@@ -762,4 +762,16 @@ describe('Upasthiti 2.0 Backend Integration & Security Suite', () => {
     expect([200, 503]).toContain(healthRes.status);
     expect(healthRes.body).toHaveProperty('ok');
   });
+
+  it('16. Lightweight AI pre-router skips academic datasets for greetings & math while scoping attendance/timetable', async () => {
+    const { inferContextRequirement } = await import('../../server/src/aiIntent');
+    expect(inferContextRequirement('Hi', false)).toBe('none');
+    expect(inferContextRequirement('What is 2*2?', false)).toBe('none');
+    expect(inferContextRequirement('Calculate 15% of 1000.', false)).toBe('none');
+    expect(inferContextRequirement('Hi, what is my attendance?', false)).toBe('attendance_only');
+    expect(inferContextRequirement('Can I miss tomorrow?', false)).toBe('attendance_and_timetable');
+    expect(inferContextRequirement('What is my next class?', false)).toBe('timetable_only');
+    expect(inferContextRequirement('Summarize my Operating Systems notes.', false)).toBe('none');
+    expect(inferContextRequirement('Hello', true)).toBe('none');
+  });
 });

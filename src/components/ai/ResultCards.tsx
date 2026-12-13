@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   BarChart,
   Bar,
@@ -28,12 +28,14 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
-import { AIQuizPayload, AIStudyPlanPayload, CitationItem, StructuredCard, submitAiQuiz, toggleAiStudyTask } from '@/lib/aiApi';
+import { AIQuizPayload, AIStudyPlanPayload, CitationItem, QuizSubmitAttempt, StructuredCard, submitAiQuiz, toggleAiStudyTask } from '@/lib/aiApi';
 import { toast } from '@/hooks/use-toast';
 
 interface ResultCardsProps {
   cards: StructuredCard[];
   onOpenCitation?: (citation: CitationItem) => void;
+  onQuizSubmitted?: (attempt: QuizSubmitAttempt) => void;
+  latestQuizAttempt?: QuizSubmitAttempt | null;
 }
 
 interface SubjectRow {
@@ -47,15 +49,29 @@ interface SubjectRow {
   needed_for_required?: number | null;
 }
 
-const InteractiveQuizCard: React.FC<{ quiz: AIQuizPayload }> = ({ quiz }) => {
+const InteractiveQuizCard: React.FC<{
+  quiz: AIQuizPayload;
+  initialAttempt?: QuizSubmitAttempt | null;
+  onQuizSubmitted?: (attempt: QuizSubmitAttempt) => void;
+}> = ({ quiz, initialAttempt = null, onQuizSubmitted }) => {
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
-  const [attempt, setAttempt] = useState<Awaited<ReturnType<typeof submitAiQuiz>>['attempt'] | null>(null);
+  const submittingRef = useRef(false);
+  const [attempt, setAttempt] = useState<QuizSubmitAttempt | null>(initialAttempt);
   const [retryIncorrectOnly, setRetryIncorrectOnly] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState<number | null>(
     quiz.timed_minutes ? quiz.timed_minutes * 60 : null
   );
+
+  useEffect(() => {
+    setIdx(0);
+    setAnswers({});
+    setAttempt(initialAttempt);
+    setRetryIncorrectOnly(false);
+    setSecondsLeft(quiz.timed_minutes ? quiz.timed_minutes * 60 : null);
+    submittingRef.current = false;
+  }, [quiz.quiz_id, quiz.timed_minutes, initialAttempt]);
 
   useEffect(() => {
     if (secondsLeft === null || secondsLeft <= 0 || attempt) return;
@@ -74,10 +90,13 @@ const InteractiveQuizCard: React.FC<{ quiz: AIQuizPayload }> = ({ quiz }) => {
   const currentQ = activeQuestions[Math.min(idx, Math.max(0, activeQuestions.length - 1))];
 
   const handleSubmitQuiz = async () => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setSubmitting(true);
     try {
       const res = await submitAiQuiz(quiz.quiz_id, answers);
       setAttempt(res.attempt);
+      onQuizSubmitted?.(res.attempt);
     } catch (err) {
       toast({
         title: 'Quiz Submission Failed',
@@ -85,6 +104,7 @@ const InteractiveQuizCard: React.FC<{ quiz: AIQuizPayload }> = ({ quiz }) => {
         variant: 'destructive',
       });
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -345,7 +365,12 @@ const InteractiveStudyPlanCard: React.FC<{ initialPlan: AIStudyPlanPayload }> = 
   );
 };
 
-export const ResultCards: React.FC<ResultCardsProps> = ({ cards, onOpenCitation }) => {
+export const ResultCards: React.FC<ResultCardsProps> = ({
+  cards,
+  onOpenCitation,
+  onQuizSubmitted,
+  latestQuizAttempt = null,
+}) => {
   if (!cards || cards.length === 0) return null;
 
   return (
@@ -595,7 +620,15 @@ export const ResultCards: React.FC<ResultCardsProps> = ({ cards, onOpenCitation 
         }
 
         if (card.card_type === 'QuizPreviewCard') {
-          return <InteractiveQuizCard key={i} quiz={d as unknown as AIQuizPayload} />;
+          const qData = d as unknown as AIQuizPayload;
+          return (
+            <InteractiveQuizCard
+              key={`${qData.quiz_id || i}`}
+              quiz={qData}
+              initialAttempt={latestQuizAttempt && latestQuizAttempt.quiz_id === qData.quiz_id ? latestQuizAttempt : null}
+              onQuizSubmitted={onQuizSubmitted}
+            />
+          );
         }
 
         if (card.card_type === 'StudyPlanCard') {

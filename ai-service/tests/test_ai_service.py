@@ -342,14 +342,19 @@ def test_quiz_generation_scoring_study_plan_and_chat_persistence(tmp_path, monke
         q_req = QuizGenerateRequest(
             actor=VerifiedActor(user_id="stu-quiz", role="student", is_synthetic_demo=True),
             subject="Operating Systems",
+            topic="   ",
+            timed_minutes="",
             difficulty="Beginner",
             question_count=5,
             question_type="multiple_choice",
         )
+        assert q_req.topic is None
+        assert q_req.timed_minutes is None
         client_quiz = asyncio.run(generate_quiz(q_req))
         assert len(client_quiz["questions"]) >= 2
         # Client quiz must hide correct answers before submission
         assert all("correct_answer" not in q for q in client_quiz["questions"])
+        assert all("**Institution**" not in q["question"] and "Apex Institute of Technology" not in q["question"] for q in client_quiz["questions"])
 
         q0 = client_quiz["questions"][0]["question_id"]
         attempt = score_quiz_submission(
@@ -362,12 +367,79 @@ def test_quiz_generation_scoring_study_plan_and_chat_persistence(tmp_path, monke
         assert attempt["objective_correct"] >= 1
         assert attempt["score_pct"] is not None
 
+        # Duplicate identical submission within 15s returns same attempt_id without duplicating history
+        dup_attempt = score_quiz_submission(
+            QuizSubmissionRequest(
+                actor=VerifiedActor(user_id="stu-quiz", role="student"),
+                quiz_id=client_quiz["quiz_id"],
+                answers={q0: "Circular Wait"},
+            )
+        )
+        assert dup_attempt["attempt_id"] == attempt["attempt_id"]
+
+    # Also verify local grounded True/False quiz when Gemini key is absent
     monkeypatch.setenv("GEMINI_API_KEY", "")
     monkeypatch.setenv("AI_ALLOW_EXTERNAL_DATA", "false")
     get_settings.cache_clear()
+    import asyncio as _asyncio
+    tf_req = QuizGenerateRequest(
+        actor=VerifiedActor(user_id="stu-quiz", role="student", is_synthetic_demo=True),
+        subject="Database Management Systems",
+        topic="",
+        timed_minutes=None,
+        difficulty="Intermediate",
+        question_count=5,
+        question_type="true_false",
+    )
+    tf_quiz = _asyncio.run(generate_quiz(tf_req))
+    assert len(tf_quiz["questions"]) == 5
+    assert all(q["options"] == ["True", "False"] for q in tf_quiz["questions"])
 
     # Conversation persistence & strict user isolation
     cstore = ConversationStore(state_dir=tmp_path / "conv")
     c = cstore.get_or_create_conversation("alice", None, "Attendance help")
     assert cstore.get_conversation("alice", c["conversation_id"]) is not None
     assert cstore.get_conversation("bob", c["conversation_id"]) is None
+
+
+def test_fast_greeting_math_and_rag_gating(monkeypatch):
+    import asyncio
+    from app.schemas.chat import ChatRequest, AcademicContextPayload
+    from app.services.academic_service import classify_academic_intent
+    from app.services.chat_service import handle_chat
+    from app.rag.pipeline import rag_pipeline
+
+    # Greetings, thanks, farewells, and compound greeting+attendance routing
+    assert classify_academic_intent("Hi").intent == "GREETING"
+    assert classify_academic_intent("Namaste").intent == "GREETING"
+    assert classify_academic_intent("Thank you").intent == "THANKS"
+    assert classify_academic_intent("Bye").intent == "FAREWELL"
+    assert classify_academic_intent("Hi, what is my attendance?").intent == "ATTENDANCE_SUMMARY"
+
+    # Math parsing (English, Hinglish, percentages, sqrt, division by zero, academic safety)
+    m1 = classify_academic_intent("What is 2*2?")
+    assert m1.intent == "BASIC_MATH" and m1.parameters.get("result") == "4"
+    m2 = classify_academic_intent("Calculate 20 percent of 500")
+    assert m2.intent == "BASIC_MATH" and m2.parameters.get("result") == "100"
+    m3 = classify_academic_intent("100 ka 15 percent kitna hai?")
+    assert m3.intent == "BASIC_MATH" and m3.parameters.get("result") == "15"
+    m4 = classify_academic_intent("Calculate (10+5)*3")
+    assert m4.intent == "BASIC_MATH" and m4.parameters.get("result") == "45"
+    m5 = classify_academic_intent("Square root of 144")
+    assert m5.intent == "BASIC_MATH" and m5.parameters.get("result") == "12"
+    m_div0 = classify_academic_intent("What is 10 / 0?")
+    assert m_div0.intent == "BASIC_MATH" and "zero" in str(m_div0.parameters.get("error", "")).lower()
+    # Academic percentages must NOT be trapped as standalone math
+    assert classify_academic_intent("If I miss tomorrow's classes, which subjects fall below 75 percent?").intent == "ATTENDANCE_SIMULATION"
+
+    # Zero RAG & zero Gemini invocations for greetings and arithmetic
+    called = {"rag": 0, "gemini": 0}
+    monkeypatch.setattr(rag_pipeline, "answer_question", AsyncMock(side_effect=lambda *a, **kw: called.__setitem__("rag", called["rag"] + 1)))
+    monkeypatch.setattr(gemini_service, "generate_text", AsyncMock(side_effect=lambda *a, **kw: called.__setitem__("gemini", called["gemini"] + 1)))
+
+    actor = VerifiedActor(user_id="stu-fast", first_name="Aarav", role="student", is_synthetic_demo=False)
+    for prompt, expected_sub in [("Hi", "Hello Aarav"), ("What is 25 + 75?", "100"), ("Calculate 15% of 1000.", "150")]:
+        res = asyncio.run(handle_chat(ChatRequest(actor=actor, message=prompt, academic_context=AcademicContextPayload(use_synthetic_demo=False))))
+        assert expected_sub in res.answer_markdown
+    assert called["rag"] == 0
+    assert called["gemini"] == 0

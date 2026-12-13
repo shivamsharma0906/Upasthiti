@@ -1,6 +1,4 @@
 from contextlib import asynccontextmanager
-import os
-import threading
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api import analytics, chat, documents, health, quizzes, study_plans
 from app.core.config import get_settings
 from app.core.logging import logger
-from app.rag.embeddings import embedding_service
+from app.rag.vector_store import vector_store
 from app.services.document_service import seed_sample_academic_documents
 from app.services.synthetic_data import generate_synthetic_dataset
 
@@ -25,13 +23,12 @@ async def lifespan(_app: FastAPI):
                 logger.info("Generated initial isolated synthetic demonstration dataset.")
             except Exception as exc:
                 logger.warning("Synthetic demo generation skipped on startup: %s", exc)
-        # Sample documents are indexed lazily or when pre-cached so server boot stays fast
-        try:
-            seed_sample_academic_documents()
-        except Exception as exc:
-            logger.warning("Sample document indexing deferred: %s", exc)
-    if os.environ.get("UPASTHITI_TEST_OFFLINE_EMBEDDER") != "1":
-        threading.Thread(target=embedding_service._load_model, daemon=True).start()
+        # Index bundled sample docs ONLY if vector index is still empty (lazy embedder init on first RAG query otherwise)
+        if vector_store.stats().get("documents", 0) == 0:
+            try:
+                seed_sample_academic_documents()
+            except Exception as exc:
+                logger.warning("Sample document indexing deferred: %s", exc)
     yield
 
 

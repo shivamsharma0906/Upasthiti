@@ -16,6 +16,7 @@ class ConversationStore:
     def __init__(self, state_dir: Optional[Path] = None) -> None:
         self._custom_dir = state_dir
         self._lock = threading.RLock()
+        self._cache: dict[str, tuple[float, int, dict[str, Any]]] = {}
 
     @property
     def base_dir(self) -> Path:
@@ -26,28 +27,38 @@ class ConversationStore:
     def _read_map(self, name: str) -> dict[str, Any]:
         path = self.base_dir / name
         if not path.exists():
+            self._cache.pop(str(path), None)
             return {}
-        return json.loads(path.read_text(encoding="utf-8"))
+        stat = path.stat()
+        key = str(path)
+        cached = self._cache.get(key)
+        if cached and cached[0] == stat.st_mtime and cached[1] == stat.st_size:
+            return cached[2]
+        data = json.loads(path.read_text(encoding="utf-8"))
+        self._cache[key] = (stat.st_mtime, stat.st_size, data)
+        return data
 
     def _write_map(self, name: str, payload: dict[str, Any]) -> None:
         path = self.base_dir / name
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         tmp.replace(path)
+        stat = path.stat()
+        self._cache[str(path)] = (stat.st_mtime, stat.st_size, payload)
 
     # ---------- Conversations & Messages ----------
-    def list_conversations(self, user_id: str, search: str = "") -> list[dict[str, Any]]:
+    def list_conversations(self, user_id: str, search: str = "", limit: int = 50) -> list[dict[str, Any]]:
         with self._lock:
             convs = self._read_map("conversations.json")
             owned = [c for c in convs.values() if c.get("user_id") == user_id]
             if search.strip():
                 q = search.strip().lower()
                 owned = [c for c in owned if q in c.get("title", "").lower()]
-            owned.sort(key=lambda c: (not c.get("pinned", False), c.get("updated_at", "")), reverse=False)
             # Sort pinned first, then most recently updated
             pinned = sorted([c for c in owned if c.get("pinned")], key=lambda c: c.get("updated_at", ""), reverse=True)
             unpinned = sorted([c for c in owned if not c.get("pinned")], key=lambda c: c.get("updated_at", ""), reverse=True)
-            return pinned + unpinned
+            combined = pinned + unpinned
+            return combined[:limit] if limit > 0 else combined
 
     def get_or_create_conversation(self, user_id: str, conversation_id: Optional[str], title_seed: str) -> dict[str, Any]:
         now = datetime.now(timezone.utc).isoformat()
@@ -246,6 +257,7 @@ class ConversationStore:
 
     def reset_for_tests(self) -> None:
         with self._lock:
+            self._cache.clear()
             for fname in ("conversations.json", "feedback.json", "quizzes.json", "quiz_attempts.json", "study_plans.json"):
                 p = self.base_dir / fname
                 if p.exists():

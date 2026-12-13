@@ -29,6 +29,11 @@ class PersistentVectorStore:
         self._chunks: list[dict[str, Any]] = []
         self._index: Optional[faiss.IndexFlatIP] = None
         self._loaded = False
+        self._version: int = 0
+
+    @property
+    def version(self) -> int:
+        return self._version
 
     @property
     def base_dir(self) -> Path:
@@ -175,6 +180,7 @@ class PersistentVectorStore:
                 )
             self._documents[document_id] = doc_meta
             self._persist_locked()
+            self._version += 1
 
         return doc_meta
 
@@ -219,6 +225,7 @@ class PersistentVectorStore:
             remaining = [c for c in self._chunks if c["document_id"] != document_id]
             self._rebuild_index_locked(remaining)
             self._persist_locked()
+            self._version += 1
             return True
 
     def _rebuild_index_locked(self, remaining_chunks: list[dict[str, Any]]) -> None:
@@ -254,7 +261,12 @@ class PersistentVectorStore:
             if not allowed_doc_ids:
                 return []
 
-            q_vec = embedding_service.encode([query])
+        # Compute query embedding outside store lock so concurrent /health and metadata reads never block.
+        q_vec = embedding_service.encode([query])
+
+        with self._lock:
+            if not self._chunks or self._index is None or self._index.ntotal == 0:
+                return []
             search_k = min(len(self._chunks), max(top_k * 5, 25))
             scores, indices = self._index.search(q_vec, search_k)
 
@@ -285,6 +297,7 @@ class PersistentVectorStore:
             self._chunks.clear()
             self._index = None
             self._loaded = False
+            self._version += 1
 
 
 vector_store = PersistentVectorStore()

@@ -14,9 +14,10 @@ export default defineConfig(({ mode }) => {
 
   return {
     server: {
-      host: '0.0.0.0', // Use IPv4 wildcard for broader compatibility
-      port: 8080,
-      open: true,
+      host: process.env.VITE_HOST || '127.0.0.1',
+      port: Number(process.env.VITE_PORT) || 5173,
+      strictPort: true,
+      open: false,
       watch: {
         // Ignore Python virtualenv, backend/DB artifacts, and generated datasets so Vite stays responsive
         ignored: [
@@ -26,13 +27,31 @@ export default defineConfig(({ mode }) => {
           '**/dist/**',
           '**/tests/**',
           '**/.git/**',
+          '**/data/**',
+          '**/data-synthetic/**',
+          '**/*.log',
         ],
       },
       proxy: {
         '/api': {
-          target: 'http://127.0.0.1:5000',
+          target: process.env.VITE_PROXY_TARGET || 'http://127.0.0.1:5000',
           changeOrigin: true,
           secure: false,
+          timeout: 90000,
+          proxyTimeout: 90000,
+        },
+      },
+    },
+    preview: {
+      host: '127.0.0.1',
+      port: 4173,
+      proxy: {
+        '/api': {
+          target: process.env.VITE_PROXY_TARGET || 'http://127.0.0.1:5000',
+          changeOrigin: true,
+          secure: false,
+          timeout: 90000,
+          proxyTimeout: 90000,
         },
       },
     },

@@ -1,8 +1,12 @@
 import { Router } from "express";
 import crypto from "crypto";
+import fs from "fs";
+import path from "path";
 import { v4 as uuidv4 } from "uuid";
 
 import {
+  AnnouncementRecord,
+  AssignmentRecord,
   AttendanceLogRecord,
   QrTokenPayload,
   SessionRecord,
@@ -15,12 +19,20 @@ import {
   UserSettingsRecord,
   ClassRecord,
   FacultyTimetablePeriod,
+  MaterialRecord,
 } from "./types";
 import {
+  getDataDir,
+  getStorageIndexes,
+  isSyntheticEnvironmentActive,
+  makeAcademicGroupKey,
   readAttendance,
+  readExams,
+  readInstitution,
   readSessions,
   readTimetables,
   readUsers,
+  StorageIndexes,
   writeAttendance,
   writeSessions,
   writeTimetables,
@@ -29,10 +41,13 @@ import {
   writeNotifications,
   readPerformance,
   readAssignments,
+  writeAssignments,
   readSubmissions,
   writeSubmissions,
   readMaterials,
+  writeMaterials,
   readAnnouncements,
+  writeAnnouncements,
   readLeaveRequests,
   writeLeaveRequests,
   readAttendanceCorrections,
@@ -59,6 +74,7 @@ import {
   findSessionsForClass,
   getEnrolledStudentsForClass,
   getLocalYMD,
+  isAttendanceCreditStatus,
   isSafeHttpOrDataImageUrl,
   isValidDateYMD,
   isValidTimeHM,
@@ -85,18 +101,21 @@ function stripPasswordHash<T extends { passwordHash?: string }>(user: T): Omit<T
 
 function matchesStudentTarget(
   user: { program?: string; semester?: string; section?: string; department?: string },
-  target: { program?: string; semester?: string; section?: string }
+  target: { program?: string; semester?: string; section?: string; department?: string }
 ): boolean {
-  if (!target.program && !target.semester && !target.section) {
+  if (!target.program && !target.semester && !target.section && !target.department) {
     return true;
   }
   const studentProg = normAlphaNum(user.program);
   const studentSem = user.semester || "";
   const studentSec = user.section || "";
 
+  if (target.department && user.department && !departmentsMatch(target.department, user.department)) {
+    return false;
+  }
   if (target.program) {
     if (!studentProg) return false;
-    if (!programsMatch(user.program, target.program, user.department, user.department)) {
+    if (!programsMatch(user.program, target.program, user.department, target.department || user.department)) {
       return false;
     }
   }
@@ -476,29 +495,77 @@ router.patch("/faculty/me", requireAuth(["teacher", "admin"]), async (req: AuthR
 
 // ======================= FACULTY CLASSES & SUBJECTS =======================
 
-function computeClassMetrics(
-  cls: ClassRecord,
-  users: UserRecord[],
-  sessions: SessionRecord[],
-  attendanceLogs: AttendanceLogRecord[]
-) {
-  const enrolled = getEnrolledStudentsForClass(users, cls);
+function getEnrolledStudentsIndexed(cls: ClassRecord, idx: StorageIndexes): UserRecord[] {
+  const gk = makeAcademicGroupKey(cls.department, cls.semester, cls.section);
+  const candidates = idx.studentsByGroup.get(gk);
+  if (!candidates || candidates.length === 0) {
+    // Fallback if department/semester/section was incomplete on user or class
+    const allStudents = idx.usersByRole.get("student") || [];
+    return getEnrolledStudentsForClass(allStudents, cls);
+  }
+  return candidates.filter((u) => {
+    if (!programsMatch(u.program, cls.program, u.department, cls.department)) return false;
+    if (cls.year && u.year && normAlphaNum(cls.year) !== normAlphaNum(u.year)) return false;
+    if (
+      cls.academicSession &&
+      u.academicSession &&
+      normAlphaNum(cls.academicSession) !== normAlphaNum(u.academicSession)
+    ) {
+      return false;
+    }
+    return true;
+  });
+}
+
+function getSessionsForClassIndexed(cls: ClassRecord, facultyId: string, idx: StorageIndexes): SessionRecord[] {
+  const byClass = idx.sessionsByClassId.get(cls.id);
+  const teacherSessions = idx.sessionsByTeacherId.get(facultyId) || [];
+  if (byClass && byClass.length > 0) {
+    // Check if there are any legacy sessions without classId
+    const matchedIds = new Set<string>();
+    const combined: SessionRecord[] = [];
+    for (const s of byClass) {
+      if (s.teacherId === facultyId && s.status !== "cancelled") {
+        matchedIds.add(s.id);
+        combined.push(s);
+      }
+    }
+    for (const s of teacherSessions) {
+      if (!s.classId && !matchedIds.has(s.id) && s.status !== "cancelled") {
+        const subjectMatch =
+          normAlphaNum(s.subject) === normAlphaNum(cls.subject) ||
+          (Boolean(s.subjectCode) && normAlphaNum(s.subjectCode) === normAlphaNum(cls.subjectCode)) ||
+          normAlphaNum(s.subject) === normAlphaNum(cls.subjectCode);
+        if (
+          subjectMatch &&
+          (!s.section || !cls.section || sectionsMatch(s.section, cls.section)) &&
+          (!s.department || !cls.department || departmentsMatch(s.department, cls.department))
+        ) {
+          combined.push(s);
+        }
+      }
+    }
+    return combined;
+  }
+  return findSessionsForClass(cls, facultyId, teacherSessions);
+}
+
+function computeClassMetricsIndexed(cls: ClassRecord, idx: StorageIndexes) {
+  const enrolled = getEnrolledStudentsIndexed(cls, idx);
   const enrolledStudentsCount = enrolled.length;
-
-  // Always scope to cls.facultyId (fixes Admin viewing faculty classes)
-  const classSessions = findSessionsForClass(cls, cls.facultyId, sessions);
+  const classSessions = getSessionsForClassIndexed(cls, cls.facultyId, idx);
   const sessionsCount = classSessions.length;
-  const sessionIds = new Set(classSessions.map((s) => s.id));
 
-  const dedupedLogs = deduplicateAttendanceLogs(
-    attendanceLogs.filter((a) => sessionIds.has(a.sessionId))
-  );
+  let presentCount = 0;
+  for (const sess of classSessions) {
+    presentCount += idx.creditStudentIdsBySessionId.get(sess.id)?.size ?? 0;
+  }
 
   let averageAttendance: number | null = null;
   if (sessionsCount > 0 && enrolledStudentsCount > 0) {
     averageAttendance = Math.min(
       100,
-      Math.round((dedupedLogs.length / (sessionsCount * enrolledStudentsCount)) * 100)
+      Math.round((presentCount / (sessionsCount * enrolledStudentsCount)) * 100)
     );
   }
 
@@ -507,7 +574,7 @@ function computeClassMetrics(
     classesConducted: sessionsCount,
     attendanceSessionsCount: sessionsCount,
     averageAttendance,
-    totalAttendanceLogs: dedupedLogs.length,
+    totalAttendanceLogs: presentCount,
     nextClassTime: computeNextClassTime(cls),
     enrolledStudents: enrolled.map((s) => ({
       id: s.id,
@@ -519,20 +586,35 @@ function computeClassMetrics(
   };
 }
 
+function parsePagination(
+  query: Record<string, unknown>,
+  defaultLimit = 25,
+  maxLimit = 100
+): { hasPagination: boolean; page: number; limit: number; offset: number } {
+  const hasPage = query.page !== undefined;
+  const hasLimit = query.limit !== undefined && query.limit !== "all";
+  const page = Math.max(1, Number(query.page) || 1);
+  const rawLimit = Number(query.limit);
+  const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(maxLimit, Math.floor(rawLimit)) : defaultLimit;
+  return {
+    hasPagination: hasPage || hasLimit,
+    page,
+    limit,
+    offset: (page - 1) * limit,
+  };
+}
+
 router.get("/faculty/classes", requireAuth(["teacher", "admin"]), (req: AuthRequest, res) => {
   const authUser = req.user!;
-  const allClasses = readClasses();
-  const users = readUsers();
-  const sessions = readSessions();
-  const attendanceLogs = readAttendance();
+  const idx = getStorageIndexes();
 
   const facultyClasses =
     authUser.role === "admin"
-      ? allClasses
-      : allClasses.filter((c) => c.facultyId === authUser.id);
+      ? idx.classes
+      : idx.classesByFacultyId.get(authUser.id) || [];
 
   const enrichedClasses = facultyClasses.map((cls) => {
-    const metrics = computeClassMetrics(cls, users, sessions, attendanceLogs);
+    const metrics = computeClassMetricsIndexed(cls, idx);
     const { enrolledStudents: _es, totalAttendanceLogs: _tal, ...summaryMetrics } = metrics;
     return {
       ...cls,
@@ -546,8 +628,8 @@ router.get("/faculty/classes", requireAuth(["teacher", "admin"]), (req: AuthRequ
 router.get("/faculty/classes/:id", requireAuth(["teacher", "admin"]), (req: AuthRequest, res) => {
   const authUser = req.user!;
   const { id } = req.params;
-  const allClasses = readClasses();
-  const cls = allClasses.find((c) => c.id === id);
+  const idx = getStorageIndexes();
+  const cls = idx.classesById.get(id);
 
   if (!cls) {
     return res.status(404).json({ error: "Class not found." });
@@ -557,10 +639,7 @@ router.get("/faculty/classes/:id", requireAuth(["teacher", "admin"]), (req: Auth
     return res.status(403).json({ error: "Access denied. You are not assigned to this class." });
   }
 
-  const users = readUsers();
-  const sessions = readSessions();
-  const attendanceLogs = readAttendance();
-  const metrics = computeClassMetrics(cls, users, sessions, attendanceLogs);
+  const metrics = computeClassMetricsIndexed(cls, idx);
 
   res.json({
     class: {
@@ -572,15 +651,12 @@ router.get("/faculty/classes/:id", requireAuth(["teacher", "admin"]), (req: Auth
 
 router.get("/faculty/subjects", requireAuth(["teacher", "admin"]), (req: AuthRequest, res) => {
   const authUser = req.user!;
-  const allClasses = readClasses();
-  const users = readUsers();
-  const sessions = readSessions();
-  const attendanceLogs = readAttendance();
+  const idx = getStorageIndexes();
 
   const facultyClasses =
     authUser.role === "admin"
-      ? allClasses
-      : allClasses.filter((c) => c.facultyId === authUser.id);
+      ? idx.classes
+      : idx.classesByFacultyId.get(authUser.id) || [];
 
   interface SubjectAggregate {
     id: string;
@@ -634,7 +710,7 @@ router.get("/faculty/subjects", requireAuth(["teacher", "admin"]), (req: AuthReq
     if (cls.type) entry.types.add(cls.type);
     if (cls.section) entry.sections.add(cls.section);
 
-    const metrics = computeClassMetrics(cls, users, sessions, attendanceLogs);
+    const metrics = computeClassMetricsIndexed(cls, idx);
     entry.classes.push({
       id: cls.id,
       section: cls.section,
@@ -1102,6 +1178,7 @@ router.get("/sessions/:id/attendance", requireAuth(["teacher", "admin"]), (req: 
 
   const records = enrolledStudents.map((student) => {
     const log = logMap.get(student.id);
+    const logStatus = log ? log.status || "present" : "absent";
     return {
       studentId: student.id,
       name: student.name,
@@ -1109,8 +1186,8 @@ router.get("/sessions/:id/attendance", requireAuth(["teacher", "admin"]), (req: 
       email: student.email,
       department: student.department || session.department,
       section: student.section || session.section,
-      status: log ? ("present" as const) : ("absent" as const),
-      markedTime: log
+      status: logStatus,
+      markedTime: log && isAttendanceCreditStatus(logStatus)
         ? new Date(log.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
         : null,
       method: log ? log.method : null,
@@ -1120,6 +1197,7 @@ router.get("/sessions/:id/attendance", requireAuth(["teacher", "admin"]), (req: 
   sessionLogs.forEach((log) => {
     if (!records.some((r) => r.studentId === log.studentId)) {
       const extraUser = allUsers.find((u) => u.id === log.studentId);
+      const logStatus = log.status || "present";
       records.push({
         studentId: log.studentId,
         name: extraUser?.name || "Student",
@@ -1127,18 +1205,20 @@ router.get("/sessions/:id/attendance", requireAuth(["teacher", "admin"]), (req: 
         email: extraUser?.email || "",
         department: extraUser?.department || session.department,
         section: extraUser?.section || session.section,
-        status: "present",
-        markedTime: new Date(log.timestamp).toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        }),
+        status: logStatus,
+        markedTime: isAttendanceCreditStatus(logStatus)
+          ? new Date(log.timestamp).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+            })
+          : null,
         method: log.method,
       });
     }
   });
 
-  const presentCount = records.filter((r) => r.status === "present").length;
+  const presentCount = records.filter((r) => isAttendanceCreditStatus(r.status)).length;
   const totalEnrolled = enrolledStudents.length > 0 ? enrolledStudents.length : records.length;
 
   res.json({
@@ -1256,41 +1336,45 @@ router.post(
 
 router.get("/faculty/attendance", requireAuth(["teacher", "admin"]), (req: AuthRequest, res) => {
   const authUser = req.user!;
-  const allClasses = readClasses();
-  const allSessions = readSessions();
-  const allLogs = deduplicateAttendanceLogs(readAttendance());
-  const allUsers = readUsers();
+  const idx = getStorageIndexes();
+  const pg = parsePagination(req.query as Record<string, unknown>, 50, 100);
+  const includeAll = req.query.limit === "all";
 
   const facultyClasses =
     authUser.role === "admin"
-      ? allClasses
-      : allClasses.filter((c) => c.facultyId === authUser.id);
+      ? idx.classes
+      : idx.classesByFacultyId.get(authUser.id) || [];
 
-  const facultySessions =
+  const facultySessions = (
     authUser.role === "admin"
-      ? allSessions
-      : allSessions.filter((s) => s.teacherId === authUser.id);
+      ? idx.sessions
+      : idx.sessionsByTeacherId.get(authUser.id) || []
+  )
+    .slice()
+    .sort((a, b) => b.createdAt - a.createdAt);
 
-  const sessionsWithMetrics = facultySessions.map((session) => {
-    const cls = session.classId
-      ? allClasses.find((c) => c.id === session.classId)
-      : allClasses.find(
-          (c) =>
-            normAlphaNum(c.subject) === normAlphaNum(session.subject) &&
-            (!session.section || sectionsMatch(c.section, session.section))
-        );
+  // Precompute fallback class lookup by normAlphaNum(subject)
+  const classCountCache = new Map<string, number>();
+  const enrolledStudentsCountForClass = (cls: ClassRecord) => {
+    let cached = classCountCache.get(cls.id);
+    if (cached === undefined) {
+      cached = getEnrolledStudentsIndexed(cls, idx).length;
+      classCountCache.set(cls.id, cached);
+    }
+    return cached;
+  };
 
-    const enrolled = cls
-      ? getEnrolledStudentsForClass(allUsers, cls)
-      : allUsers.filter(
-          (u) =>
-            u.role === "student" &&
-            (!session.department || (u.department && departmentsMatch(u.department, session.department))) &&
-            (!session.section || (u.section && sectionsMatch(u.section, session.section)))
-        );
+  const mapSession = (session: SessionRecord) => {
+    const cls = session.classId ? idx.classesById.get(session.classId) : undefined;
+    const totalEnrolled = cls
+      ? enrolledStudentsCountForClass(cls)
+      : session.department && session.section
+        ? (idx.studentsByGroup.get(
+            makeAcademicGroupKey(session.department, session.semester || "", session.section)
+          )?.length ?? 0)
+        : 0;
 
-    const sessionLogs = allLogs.filter((l) => l.sessionId === session.id);
-    const presentCount = sessionLogs.length;
+    const presentCount = idx.creditStudentIdsBySessionId.get(session.id)?.size ?? 0;
 
     return {
       id: session.id,
@@ -1309,54 +1393,93 @@ router.get("/faculty/attendance", requireAuth(["teacher", "admin"]), (req: AuthR
       status: session.status || "completed",
       createdAt: session.createdAt,
       presentCount,
-      totalEnrolled: enrolled.length,
+      totalEnrolled,
     };
-  });
+  };
 
-  sessionsWithMetrics.sort((a, b) => b.createdAt - a.createdAt);
+  const activeRaw = facultySessions.find((s) => s.status === "active") || null;
+  const activeSession = activeRaw ? mapSession(activeRaw) : null;
 
-  const activeSession = sessionsWithMetrics.find((s) => s.status === "active") || null;
+  const targetSlice = includeAll
+    ? facultySessions
+    : pg.hasPagination
+      ? facultySessions.slice(pg.offset, pg.offset + pg.limit)
+      : facultySessions.slice(0, 50);
+
+  const recentSessions = targetSlice.map(mapSession);
+  const total = facultySessions.length;
 
   res.json({
     activeSession,
-    recentSessions: sessionsWithMetrics,
+    recentSessions,
     assignedClasses: facultyClasses.map((cls) => ({
       ...cls,
-      enrolledStudentsCount: getEnrolledStudentsForClass(allUsers, cls).length,
+      enrolledStudentsCount: enrolledStudentsCountForClass(cls),
     })),
+    pagination: {
+      page: pg.page,
+      limit: includeAll ? total : targetSlice.length,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / Math.max(1, pg.limit))),
+    },
   });
 });
 
-// List sessions (students only see relevant non-cancelled sessions without private sessionCode)
+// List sessions (O(1) indexed lookup + optional pagination)
 router.get("/sessions", requireAuth(), (req: AuthRequest, res) => {
   const user = req.user!;
-  const allSessions = readSessions();
+  const idx = getStorageIndexes();
+  const pg = parsePagination(req.query as Record<string, unknown>, 50, 500);
+  const limitRaw = req.query.limit ? Number(req.query.limit) : undefined;
 
   if (user.role === "student") {
-    const filtered = allSessions
+    const gk =
+      user.department && user.semester && user.section
+        ? makeAcademicGroupKey(user.department, user.semester, user.section)
+        : "";
+    const pool = gk ? idx.sessionsByGroup.get(gk) || [] : idx.sessions;
+
+    const filtered = pool
       .filter((s) => {
         if (s.status === "cancelled") return false;
-        if (s.department && user.department && !departmentsMatch(s.department, user.department)) {
-          return false;
-        }
-        if (s.section && user.section && !sectionsMatch(s.section, user.section)) {
-          return false;
-        }
+        if (s.department && user.department && !departmentsMatch(s.department, user.department)) return false;
+        if (s.semester && user.semester && !semestersMatch(s.semester, user.semester)) return false;
+        if (s.section && user.section && !sectionsMatch(s.section, user.section)) return false;
         return true;
       })
       .map(({ sessionCode: _sc, ...rest }) => rest);
 
-    return res.json({ sessions: filtered });
+    const sliced =
+      req.query.page !== undefined
+        ? filtered.slice(pg.offset, pg.offset + pg.limit)
+        : limitRaw && limitRaw > 0
+          ? filtered.slice(-limitRaw)
+          : filtered;
+
+    return res.json({
+      sessions: sliced,
+      total: filtered.length,
+    });
   }
 
   const scoped =
-    user.role === "admin" ? allSessions : allSessions.filter((s) => s.teacherId === user.id);
+    user.role === "admin"
+      ? idx.sessions
+      : idx.sessionsByTeacherId.get(user.id) || [];
+
+  const slicedRaw =
+    req.query.page !== undefined
+      ? scoped.slice(pg.offset, pg.offset + pg.limit)
+      : limitRaw && limitRaw > 0
+        ? scoped.slice(-limitRaw)
+        : scoped;
 
   res.json({
-    sessions: scoped.map((s) => ({
+    sessions: slicedRaw.map((s) => ({
       ...s,
       sessionCode: s.sessionCode || `UP-${s.id.slice(0, 6).toUpperCase()}`,
     })),
+    total: scoped.length,
   });
 });
 
@@ -1548,22 +1671,27 @@ router.post(
 
     const lockResult = await withStorageLock(() => {
       const logs = deduplicateAttendanceLogs(readAttendance());
-      const existing = logs.find(
+      const existingIdx = logs.findIndex(
         (l) => l.sessionId === matchedSession!.id && l.studentId === authUser.id
       );
 
-      if (existing) {
-        return { duplicate: true as const, entry: existing };
+      if (existingIdx !== -1 && isAttendanceCreditStatus(logs[existingIdx].status)) {
+        return { duplicate: true as const, entry: logs[existingIdx] };
       }
 
       const entry: AttendanceLogRecord = {
-        id: uuidv4(),
+        id: existingIdx !== -1 ? logs[existingIdx].id : uuidv4(),
         sessionId: matchedSession!.id,
         studentId: authUser.id,
         method: "qr",
+        status: "present",
         timestamp: Date.now(),
       };
-      logs.push(entry);
+      if (existingIdx !== -1) {
+        logs[existingIdx] = entry;
+      } else {
+        logs.push(entry);
+      }
       writeAttendance(logs);
       return { duplicate: false as const, entry };
     });
@@ -1601,96 +1729,515 @@ router.post(
   }
 );
 
-// View attendance logs (strictly scoped by role)
+// View attendance logs (O(1) indexed lookup + pagination)
 router.get("/attendance", requireAuth(), (req: AuthRequest, res) => {
   const user = req.user!;
-  const logs = deduplicateAttendanceLogs(readAttendance());
+  const idx = getStorageIndexes();
+  const { studentId, sessionId, department, limit, page } = req.query as {
+    studentId?: string;
+    sessionId?: string;
+    department?: string;
+    limit?: string;
+    page?: string;
+  };
+  const pg = parsePagination(req.query as Record<string, unknown>, 25, 100);
+  const limitNum = limit && limit !== "all" ? Number(limit) : undefined;
 
   if (user.role === "student") {
-    return res.json({ attendance: logs.filter((l) => l.studentId === user.id) });
+    let scoped = idx.attendanceByStudentId.get(user.id) || [];
+    if (sessionId) scoped = scoped.filter((l) => l.sessionId === sessionId);
+    const slice =
+      page !== undefined
+        ? scoped.slice(pg.offset, pg.offset + pg.limit)
+        : limitNum && limitNum > 0
+          ? scoped.slice(-limitNum)
+          : scoped;
+    return res.json({
+      attendance: slice,
+      total: scoped.length,
+    });
   }
 
   if (user.role === "teacher") {
-    const teacherSessionIds = new Set(
-      readSessions()
-        .filter((s) => s.teacherId === user.id)
-        .map((s) => s.id)
-    );
-    return res.json({ attendance: logs.filter((l) => teacherSessionIds.has(l.sessionId)) });
+    let scoped: AttendanceLogRecord[] = [];
+    if (sessionId) {
+      const targetSess = idx.sessionsById.get(sessionId);
+      if (targetSess && targetSess.teacherId === user.id) {
+        scoped = idx.attendanceBySessionId.get(sessionId) || [];
+      }
+    } else {
+      const teacherSessions = idx.sessionsByTeacherId.get(user.id) || [];
+      for (const s of teacherSessions) {
+        const sLogs = idx.attendanceBySessionId.get(s.id);
+        if (sLogs) scoped.push(...sLogs);
+      }
+    }
+    if (studentId) scoped = scoped.filter((l) => l.studentId === studentId);
+    const slice =
+      page !== undefined
+        ? scoped.slice(pg.offset, pg.offset + pg.limit)
+        : limitNum && limitNum > 0
+          ? scoped.slice(-limitNum)
+          : scoped.length > 500 && !studentId && !sessionId
+            ? scoped.slice(-500)
+            : scoped;
+    return res.json({
+      attendance: slice,
+      total: scoped.length,
+    });
   }
 
-  res.json({ attendance: logs });
+  let scoped: AttendanceLogRecord[];
+  if (sessionId) {
+    scoped = idx.attendanceBySessionId.get(sessionId) || [];
+  } else if (studentId) {
+    scoped = idx.attendanceByStudentId.get(studentId) || [];
+  } else {
+    scoped = idx.attendance;
+  }
+  if (studentId && sessionId) scoped = scoped.filter((l) => l.studentId === studentId);
+  if (department) scoped = scoped.filter((l) => l.department && departmentsMatch(l.department, department));
+
+  const slice =
+    limit === "all"
+      ? scoped
+      : page !== undefined
+        ? scoped.slice(pg.offset, pg.offset + pg.limit)
+        : limitNum && limitNum > 0
+          ? scoped.slice(-limitNum)
+          : scoped.slice(-25);
+
+  res.json({
+    attendance: slice,
+    total: scoped.length,
+    pagination: {
+      page: pg.page,
+      limit: slice.length,
+      total: scoped.length,
+      totalPages: Math.max(1, Math.ceil(scoped.length / Math.max(1, pg.limit))),
+    },
+  });
 });
 
-// List users (teachers only receive student directory; admins receive all users)
+// List users (indexed role filters + optional server-side pagination)
 router.get("/users", requireAuth(["teacher", "admin"]), (req: AuthRequest, res) => {
   const authUser = req.user!;
-  const users = readUsers().map((u) => stripPasswordHash(u));
+  const idx = getStorageIndexes();
+  const { role, department, search, limit, offset, page } = req.query as {
+    role?: string;
+    department?: string;
+    search?: string;
+    limit?: string;
+    offset?: string;
+    page?: string;
+  };
 
+  let rawUsers: UserRecord[];
   if (authUser.role === "teacher") {
-    const students = users
-      .filter((u) => u.role === "student")
-      .map(({ personalEmail: _pe, phone: _ph, ...studentPublic }) => studentPublic);
-    return res.json({ users: students });
+    rawUsers = idx.usersByRole.get("student") || [];
+  } else if (role === "student" || role === "teacher" || role === "admin") {
+    rawUsers = idx.usersByRole.get(role) || [];
+  } else {
+    rawUsers = idx.users;
   }
 
-  res.json({ users });
+  let users = rawUsers.map((u) => {
+    const clean = stripPasswordHash(u);
+    if (authUser.role === "teacher") {
+      const { personalEmail: _pe, phone: _ph, ...studentPublic } = clean;
+      return studentPublic;
+    }
+    return clean;
+  });
+
+  if (department && department !== "all") {
+    users = users.filter((u) => u.department && departmentsMatch(u.department, department));
+  }
+
+  if (search && search.trim()) {
+    const q = search.trim().toLowerCase();
+    users = users.filter(
+      (u) =>
+        u.name.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) ||
+        (u.rollNumber || "").toLowerCase().includes(q) ||
+        (u.employeeId || "").toLowerCase().includes(q)
+    );
+  }
+
+  const total = users.length;
+  const pg = parsePagination(req.query as Record<string, unknown>, 25, 100);
+  const off = offset ? Math.max(0, Number(offset)) : page ? pg.offset : 0;
+  const lim = limit && limit !== "all" ? Math.max(1, Number(limit)) : page ? pg.limit : undefined;
+  const paged = lim !== undefined ? users.slice(off, off + lim) : users;
+
+  res.json({
+    users: paged,
+    total,
+    pagination: {
+      page: pg.page,
+      limit: lim ?? total,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / Math.max(1, lim ?? (total || 1)))),
+    },
+  });
 });
 
-// ======================= ADMIN USER & CLASS MANAGEMENT =======================
+// ======================= ROLE-SPECIFIC DASHBOARD SUMMARIES =======================
 
-router.get("/admin/overview", requireAuth(["admin"]), (_req, res) => {
-  const users = readUsers();
-  const classes = readClasses();
-  const sessions = readSessions();
-  const attendance = deduplicateAttendanceLogs(readAttendance());
+router.get("/student/dashboard", requireAuth(["student"]), (req: AuthRequest, res) => {
+  const user = req.user!;
+  const idx = getStorageIndexes();
+  const timetables = readTimetables();
+  const assignments = readAssignments();
+  const exams = readExams();
+  const performance = readPerformance().filter((p) => p.studentId === user.id);
+
+  // Scoped sessions from O(1) academic group index
+  const gk =
+    user.department && user.semester && user.section
+      ? makeAcademicGroupKey(user.department, user.semester, user.section)
+      : "";
+  const groupSessions = (gk ? idx.sessionsByGroup.get(gk) || [] : idx.sessions).filter((s) => {
+    if (s.status === "cancelled") return false;
+    if (s.department && user.department && !departmentsMatch(s.department, user.department)) return false;
+    if (s.semester && user.semester && !semestersMatch(s.semester, user.semester)) return false;
+    if (s.section && user.section && !sectionsMatch(s.section, user.section)) return false;
+    return true;
+  });
+
+  // Indexed deduplicated student logs
+  const studentLogs = idx.attendanceByStudentId.get(user.id) || [];
+  const creditedSessionIds = new Set<string>();
+  const logBySessionId = new Map<string, AttendanceLogRecord>();
+  for (const l of studentLogs) {
+    logBySessionId.set(l.sessionId, l);
+    if (isAttendanceCreditStatus(l.status)) {
+      creditedSessionIds.add(l.sessionId);
+    }
+  }
+
+  const subjectMap = new Map<string, { subject: string; code: string; attended: number; total: number }>();
+  let totalAttended = 0;
+  let totalConducted = 0;
+
+  for (const s of groupSessions) {
+    const credited = creditedSessionIds.has(s.id);
+    if (s.status === "active" && !credited) continue;
+    totalConducted += 1;
+    if (credited) totalAttended += 1;
+
+    const key = s.subject || "General Session";
+    let entry = subjectMap.get(key);
+    if (!entry) {
+      entry = { subject: key, code: s.subjectCode || s.department || "ACAD", attended: 0, total: 0 };
+      subjectMap.set(key, entry);
+    }
+    entry.total += 1;
+    if (credited) entry.attended += 1;
+  }
+
+  const rate = totalConducted > 0 ? Math.round((totalAttended / totalConducted) * 1000) / 10 : 0;
+  const matchedTt = matchTimetableForStudent(timetables, user);
+  const mySubmissions = idx.submissionsByStudentId.get(user.id) || [];
+  const subByAsgn = new Map(mySubmissions.map((s) => [s.assignmentId, s]));
+  const upcomingAssignments = assignments
+    .filter((a) => matchesStudentTarget(user, a))
+    .map((a) => {
+      const sub = subByAsgn.get(a.id);
+      return {
+        ...a,
+        submission: sub || null,
+        status: sub ? (sub.grade ? "graded" : "submitted") : "pending",
+      };
+    })
+    .slice(0, 10);
+
+  const notifs = idx.notificationsByUserId.get(user.id) || [];
+  const upcomingExams = exams
+    .filter((e) => {
+      if (e.department && user.department && !departmentsMatch(e.department, user.department)) return false;
+      if (e.semester && user.semester && !semestersMatch(e.semester, user.semester)) return false;
+      if (e.section && user.section && !sectionsMatch(e.section, user.section)) return false;
+      return true;
+    })
+    .slice(0, 8);
+
+  res.json({
+    profileSummary: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      rollNumber: user.rollNumber,
+      department: user.department,
+      program: user.program,
+      year: user.year,
+      semester: user.semester,
+      section: user.section,
+      academicSession: user.academicSession,
+      avatar: user.avatar,
+    },
+    overallAttendance: {
+      attended: totalAttended,
+      total: totalConducted,
+      absent: Math.max(0, totalConducted - totalAttended),
+      rate,
+      enrolledSessionsCount: groupSessions.length,
+    },
+    subjectAttendance: Array.from(subjectMap.values()).map((s) => ({
+      ...s,
+      faculty: "Faculty Assigned",
+      room: "Assigned Hall",
+    })),
+    recentAttendance: studentLogs.slice(-15).reverse(),
+    timetables: matchedTt.timetable ? [matchedTt.timetable] : [],
+    timetableMatched: matchedTt.matchType === "exact",
+    upcomingAssignments,
+    recentNotifications: notifs.slice(0, 8),
+    unreadNotificationCount: notifs.filter((n) => !n.isRead).length,
+    upcomingExams,
+    latestPerformance: performance[performance.length - 1] || null,
+  });
+});
+
+router.get("/teacher/dashboard", requireAuth(["teacher", "admin"]), (req: AuthRequest, res) => {
+  const user = req.user!;
+  const idx = getStorageIndexes();
   const timetables = readTimetables();
   const leaveRequests = readLeaveRequests();
   const corrections = readAttendanceCorrections();
+  const announcements = readAnnouncements();
 
-  const students = users.filter((u) => u.role === "student");
-  const teachers = users.filter((u) => u.role === "teacher");
+  const facultyClasses =
+    user.role === "admin"
+      ? idx.classes
+      : idx.classesByFacultyId.get(user.id) || [];
+
+  const facultySessions = (
+    user.role === "admin"
+      ? idx.sessions
+      : idx.sessionsByTeacherId.get(user.id) || []
+  )
+    .slice()
+    .sort((a, b) => b.createdAt - a.createdAt);
+
+  const uniqueStudentIds = new Set<string>();
+  const enrichedClasses = facultyClasses.map((cls) => {
+    const enrolled = getEnrolledStudentsIndexed(cls, idx);
+    for (const s of enrolled) uniqueStudentIds.add(s.id);
+    const metrics = computeClassMetricsIndexed(cls, idx);
+    const { enrolledStudents: _es, totalAttendanceLogs: _tal, ...summary } = metrics;
+    return { ...cls, ...summary };
+  });
+
+  const todayStr = getLocalYMD();
+  const todayDayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
+  const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+
+  const activeSessions = facultySessions.filter((s) => {
+    if (s.status && s.status !== "active") return false;
+    if (!s.startDate || !s.endDate) return true;
+    return todayStr >= s.startDate && todayStr <= s.endDate;
+  });
+
+  // Extract today's classes directly from timetables belonging to teacher or facultyClasses
+  const todayLectures: Array<{
+    id: string;
+    subject: string;
+    code: string;
+    room: string;
+    section: string;
+    startTime: string;
+    endTime: string;
+    type: string;
+    department: string;
+    attendanceStatus: "Active" | "Conducted" | "Pending";
+  }> = [];
+  const teacherNameLow = (user.name || "").toLowerCase().trim();
+  for (const tt of timetables) {
+    for (const cls of tt.classes || []) {
+      if (cls.day !== todayDayName || cls.type === "recess" || cls.type === "free") continue;
+      const fn = (cls.faculty || "").toLowerCase().trim();
+      const fid = (cls as { facultyId?: string }).facultyId;
+      if (fid === user.id || fn === teacherNameLow || (fn.length > 2 && teacherNameLow.includes(fn))) {
+        const hasActive = activeSessions.some((s) => s.subject.toLowerCase() === cls.subject.toLowerCase());
+        const hasCond = facultySessions.some((s) => s.subject.toLowerCase() === cls.subject.toLowerCase());
+        todayLectures.push({
+          id: cls.id,
+          subject: cls.subject,
+          code: cls.subjectCode || cls.subject.slice(0, 6).toUpperCase(),
+          room: cls.room || "Room 101",
+          section: tt.section || "General",
+          startTime: cls.startTime,
+          endTime: cls.endTime,
+          type: cls.type || "theory",
+          department: tt.department,
+          attendanceStatus: hasActive ? "Active" : hasCond ? "Conducted" : "Pending",
+        });
+      }
+    }
+  }
+  todayLectures.sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+  // Total present marks across this teacher's sessions (O(sessions) via Set size lookup)
+  let totalCreditedMarks = 0;
+  for (const s of facultySessions) {
+    totalCreditedMarks += idx.creditStudentIdsBySessionId.get(s.id)?.size ?? 0;
+  }
+
+  const pendingLeaves = leaveRequests.filter((r) => r.status === "Pending");
+  const pendingCorrs = corrections.filter((c) => c.status === "Pending");
+
+  res.json({
+    assignedClasses: enrichedClasses,
+    uniqueStudentsCount: uniqueStudentIds.size,
+    todayLectures,
+    activeSessions: activeSessions.map((s) => ({
+      ...s,
+      sessionCode: s.sessionCode || `UP-${s.id.slice(0, 6).toUpperCase()}`,
+    })),
+    recentSessions: facultySessions.slice(0, 25).map((s) => ({
+      ...s,
+      sessionCode: s.sessionCode || `UP-${s.id.slice(0, 6).toUpperCase()}`,
+      presentCount: idx.creditStudentIdsBySessionId.get(s.id)?.size ?? 0,
+    })),
+    pendingLeaveRequests: pendingLeaves.slice(0, 20),
+    pendingCorrections: pendingCorrs.slice(0, 20),
+    announcements: announcements.slice().sort((a, b) => b.publishedDate.localeCompare(a.publishedDate)).slice(0, 8),
+    aggregateStats: {
+      totalClasses: enrichedClasses.length,
+      totalSessions: facultySessions.length,
+      sessionsThisWeek: facultySessions.filter((s) => (s.createdAt || 0) >= oneWeekAgo).length,
+      totalCreditedMarks,
+      pendingLeaveCount: pendingLeaves.length,
+      pendingCorrectionCount: pendingCorrs.length,
+    },
+  });
+});
+
+let cachedAdminOverview: { cacheKey: string; payload: Record<string, unknown> } | null = null;
+
+function buildAdminOverviewPayload() {
+  const idx = getStorageIndexes();
+  const timetables = readTimetables();
+  const leaveRequests = readLeaveRequests();
+  const corrections = readAttendanceCorrections();
+  const exams = readExams();
+  const assignments = readAssignments();
+  const institution = readInstitution();
+
+  const cacheKey = `${idx.signature}|tt:${timetables.length}|lr:${leaveRequests.length}|cr:${corrections.length}|ex:${exams.length}|as:${assignments.length}`;
+  if (cachedAdminOverview && cachedAdminOverview.cacheKey === cacheKey) {
+    return cachedAdminOverview.payload;
+  }
+
+  const students = idx.usersByRole.get("student") || [];
+  const teachers = idx.usersByRole.get("teacher") || [];
+  const classes = idx.classes;
+  const sessions = idx.sessions;
   const activeSessions = sessions.filter((s) => s.status === "active");
 
-  const deptMap = new Map<string, { students: number; sessions: number; logs: number; expected: number }>();
+  let totalCreditAttendance = 0;
+  for (const cSet of idx.creditStudentIdsBySessionId.values()) {
+    totalCreditAttendance += cSet.size;
+  }
+
+  const deptMap = new Map<
+    string,
+    { students: number; teachers: number; classes: number; sessions: number; logs: number; expected: number }
+  >();
   for (const s of students) {
     const d = s.department || "Unassigned";
-    if (!deptMap.has(d)) deptMap.set(d, { students: 0, sessions: 0, logs: 0, expected: 0 });
+    if (!deptMap.has(d)) deptMap.set(d, { students: 0, teachers: 0, classes: 0, sessions: 0, logs: 0, expected: 0 });
     deptMap.get(d)!.students += 1;
   }
+  for (const t of teachers) {
+    const d = t.department || "Unassigned";
+    if (!deptMap.has(d)) deptMap.set(d, { students: 0, teachers: 0, classes: 0, sessions: 0, logs: 0, expected: 0 });
+    deptMap.get(d)!.teachers += 1;
+  }
+  for (const c of classes) {
+    const d = c.department || "General";
+    if (!deptMap.has(d)) deptMap.set(d, { students: 0, teachers: 0, classes: 0, sessions: 0, logs: 0, expected: 0 });
+    deptMap.get(d)!.classes += 1;
+  }
+
+  const monthMap = new Map<string, { present: number; total: number }>();
+  const roomMap = new Map<string, number>();
 
   for (const sess of sessions) {
     if (sess.status === "cancelled") continue;
     const d = sess.department || "General";
-    if (!deptMap.has(d)) deptMap.set(d, { students: 0, sessions: 0, logs: 0, expected: 0 });
+    if (!deptMap.has(d)) deptMap.set(d, { students: 0, teachers: 0, classes: 0, sessions: 0, logs: 0, expected: 0 });
     const entry = deptMap.get(d)!;
     entry.sessions += 1;
-    const sessLogs = attendance.filter((a) => a.sessionId === sess.id).length;
-    entry.logs += sessLogs;
-    entry.expected += Math.max(entry.students, sessLogs);
+
+    const presentInSess = idx.creditStudentIdsBySessionId.get(sess.id)?.size ?? 0;
+    const markedInSess = idx.attendanceBySessionId.get(sess.id)?.length ?? 0;
+    const expectedForSess = markedInSess > 0 ? Math.max(markedInSess, presentInSess) : Math.max(entry.students, presentInSess);
+
+    entry.logs += presentInSess;
+    entry.expected += expectedForSess;
+
+    const monthKey = (sess.startDate || "").slice(0, 7);
+    if (monthKey) {
+      const m = monthMap.get(monthKey) || { present: 0, total: 0 };
+      m.present += presentInSess;
+      m.total += expectedForSess;
+      monthMap.set(monthKey, m);
+    }
+
+    const rm = sess.room || "Main Block";
+    roomMap.set(rm, (roomMap.get(rm) ?? 0) + 1);
   }
 
   const departments = Array.from(deptMap.entries()).map(([name, info]) => ({
     name,
     students: info.students,
+    teachers: info.teachers,
+    classes: info.classes,
     sessions: info.sessions,
-    attendanceRate:
-      info.expected > 0 ? Math.min(100, Math.round((info.logs / info.expected) * 1000) / 10) : null,
+    attendanceRate: info.expected > 0 ? Math.min(100, Math.round((info.logs / info.expected) * 1000) / 10) : null,
   }));
 
-  res.json({
+  const monthlyTrends = Array.from(monthMap.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([month, m]) => ({
+      month,
+      attendanceRate: m.total > 0 ? Math.min(100, Math.round((m.present / m.total) * 1000) / 10) : 0,
+      present: m.present,
+      total: m.total,
+    }));
+
+  const classroomUtilization = Array.from(roomMap.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10)
+    .map(([room, sessionsCount]) => ({ room, sessionsCount }));
+
+  const payload = {
     counts: {
       students: students.length,
       teachers: teachers.length,
+      departments: departments.filter((d) => d.name !== "Unassigned").length,
       classes: classes.length,
       timetables: timetables.length,
       sessions: sessions.length,
       activeSessions: activeSessions.length,
-      attendanceRecords: attendance.length,
+      attendanceRecords: idx.attendance.length,
+      presentAttendanceRecords: totalCreditAttendance,
+      assignments: assignments.length,
+      submissions: idx.submissionsByAssignmentId.size,
+      exams: exams.length,
       pendingLeaveRequests: leaveRequests.filter((r) => r.status === "Pending").length,
       pendingCorrections: corrections.filter((c) => c.status === "Pending").length,
     },
     departments,
+    monthlyTrends,
+    classroomUtilization,
+    isSynthetic: isSyntheticEnvironmentActive(),
+    institution: institution
+      ? { name: institution.name, academicSession: institution.academicSession, location: institution.location }
+      : null,
     recentSessions: sessions.slice(-10).reverse().map((s) => ({
       id: s.id,
       subject: s.subject,
@@ -1701,7 +2248,34 @@ router.get("/admin/overview", requireAuth(["admin"]), (_req, res) => {
       startTime: s.startTime,
       createdAt: s.createdAt,
     })),
-  });
+  };
+  cachedAdminOverview = { cacheKey, payload };
+  return payload;
+}
+
+// ======================= ADMIN USER & CLASS MANAGEMENT =======================
+
+router.get("/admin/overview", requireAuth(["admin"]), (_req, res) => {
+  res.json(buildAdminOverviewPayload());
+});
+
+router.get("/admin/dashboard", requireAuth(["admin"]), (_req, res) => {
+  res.json(buildAdminOverviewPayload());
+});
+
+router.get("/reports/export", requireAuth(["teacher", "admin"]), (req: AuthRequest, res) => {
+  const user = req.user!;
+  const overview = buildAdminOverviewPayload() as { departments: Array<Record<string, unknown>>; counts: Record<string, unknown> };
+  if (req.query.format === "csv") {
+    const lines = ["Department,Students,Faculty,Classes,Sessions,AttendanceRate"];
+    for (const d of overview.departments) {
+      lines.push(`"${d.name}",${d.students},${d.teachers},${d.classes},${d.sessions},${d.attendanceRate ?? ""}`);
+    }
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="upasthiti-report-${user.role}.csv"`);
+    return res.send(lines.join("\n"));
+  }
+  res.json(overview);
 });
 
 router.post("/admin/users", requireAuth(["admin"]), async (req, res) => {
@@ -2258,10 +2832,13 @@ router.delete("/timetables/:id", requireAuth(["admin"]), async (req, res) => {
 
 router.get("/notifications", requireAuth(["student", "teacher", "admin"]), (req: AuthRequest, res) => {
   const user = req.user!;
-  const notifications = readNotifications()
-    .filter((n) => n.userId === user.id)
-    .sort((a, b) => b.timestamp - a.timestamp);
-  res.json({ notifications });
+  const idx = getStorageIndexes();
+  const list = idx.notificationsByUserId.get(user.id) || [];
+  const limitNum = req.query.limit ? Math.max(1, Math.min(100, Number(req.query.limit) || 25)) : undefined;
+  res.json({
+    notifications: limitNum ? list.slice(0, limitNum) : list,
+    total: list.length,
+  });
 });
 
 router.put("/notifications/:id/read", requireAuth(["student", "teacher", "admin"]), async (req: AuthRequest, res) => {
@@ -2309,24 +2886,142 @@ router.get("/performance", requireAuth(["student", "teacher", "admin"]), (req: A
 
 router.get("/assignments", requireAuth(["student", "teacher", "admin"]), (req: AuthRequest, res) => {
   const user = req.user!;
+  const idx = getStorageIndexes();
   const assignments = readAssignments();
-  const submissions = readSubmissions().filter((s) => s.studentId === user.id);
 
+  if (user.role === "student") {
+    const submissions = idx.submissionsByStudentId.get(user.id) || [];
+    const subByAsgn = new Map(submissions.map((s) => [s.assignmentId, s]));
+    const relevant = assignments.filter((a) => matchesStudentTarget(user, a));
+    const result = relevant.map((a) => {
+      const submission = subByAsgn.get(a.id);
+      return {
+        ...a,
+        submission: submission || null,
+        status: submission ? (submission.grade ? "graded" : "submitted") : "pending",
+      };
+    });
+    return res.json({ assignments: result });
+  }
+
+  const classes = user.role === "teacher" ? idx.classesByFacultyId.get(user.id) || [] : [];
   const relevant =
-    user.role === "student"
-      ? assignments.filter((a) => matchesStudentTarget(user, a))
+    user.role === "teacher"
+      ? assignments.filter(
+          (a) =>
+            a.facultyId === user.id ||
+            a.faculty.toLowerCase() === user.name.toLowerCase() ||
+            classes.some(
+              (c) =>
+                normAlphaNum(c.subject) === normAlphaNum(a.subject) &&
+                (!a.section || sectionsMatch(c.section, a.section))
+            )
+        )
       : assignments;
 
-  const result = relevant.map((a) => {
-    const submission = submissions.find((s) => s.assignmentId === a.id);
+  const pg = parsePagination(req.query as Record<string, unknown>, 25, 100);
+  const sliced = req.query.page !== undefined ? relevant.slice(pg.offset, pg.offset + pg.limit) : relevant;
+
+  const result = sliced.map((a) => {
+    const subs = idx.submissionsByAssignmentId.get(a.id) || [];
     return {
       ...a,
-      submission: submission || null,
-      status: submission ? (submission.grade ? "graded" : "submitted") : "pending",
+      submissionsCount: subs.length,
+      pendingEvaluationCount: subs.filter((s) => s.status !== "graded").length,
+      submissions: subs.slice(0, 50),
     };
   });
 
-  res.json({ assignments: result });
+  res.json({
+    assignments: result,
+    total: relevant.length,
+  });
+});
+
+router.post("/assignments", requireAuth(["teacher", "admin"]), async (req: AuthRequest, res) => {
+  const user = req.user!;
+  const { title, subject, subjectCode, description, program, department, semester, section, dueDate, points } =
+    req.body as Partial<AssignmentRecord>;
+
+  if (!title?.trim() || !subject?.trim() || !dueDate || !program?.trim() || !semester?.trim() || !section?.trim()) {
+    return res.status(400).json({ error: "title, subject, program, semester, section, and dueDate are required." });
+  }
+  if (!isValidDateYMD(dueDate)) {
+    return res.status(400).json({ error: "dueDate must use YYYY-MM-DD format." });
+  }
+
+  const created = await withStorageLock(() => {
+    const assignments = readAssignments();
+    const record: AssignmentRecord = {
+      id: uuidv4(),
+      title: title.trim(),
+      subject: subject.trim(),
+      subjectCode: subjectCode?.trim(),
+      description: description?.trim() || `${subject.trim()} coursework`,
+      faculty: user.name,
+      facultyId: user.id,
+      department: department?.trim() || user.department,
+      program: program.trim(),
+      semester: semester.trim(),
+      section: section.trim(),
+      createdDate: getLocalYMD(new Date()),
+      dueDate,
+      points: typeof points === "number" && points > 0 ? points : 100,
+    };
+    assignments.push(record);
+    writeAssignments(assignments);
+
+    const students = readUsers().filter((u) => u.role === "student" && matchesStudentTarget(u, record));
+    if (students.length > 0 && students.length <= 200) {
+      const notifications = readNotifications();
+      const now = Date.now();
+      for (const s of students) {
+        notifications.push({
+          id: uuidv4(),
+          userId: s.id,
+          title: `New Assignment: ${record.title}`,
+          message: `${record.subject} assignment due ${record.dueDate} (${record.points} pts) posted by ${user.name}.`,
+          type: "info",
+          timestamp: now,
+          isRead: false,
+          link: "/student/assignments",
+        });
+      }
+      writeNotifications(notifications);
+    }
+
+    return record;
+  });
+
+  res.status(201).json({ ok: true, assignment: created });
+});
+
+router.patch("/assignments/:submissionId/grade", requireAuth(["teacher", "admin"]), async (req: AuthRequest, res) => {
+  const { submissionId } = req.params;
+  const { grade, score, feedback } = req.body as { grade?: string; score?: number; feedback?: string };
+  if (!grade?.trim() && typeof score !== "number") {
+    return res.status(400).json({ error: "A grade or numeric score is required." });
+  }
+
+  const result = await withStorageLock(() => {
+    const submissions = readSubmissions();
+    const idx = submissions.findIndex((s) => s.id === submissionId);
+    if (idx === -1) return null;
+    const updated: SubmissionRecord = {
+      ...submissions[idx],
+      status: "graded",
+      grade: grade?.trim() || (typeof score === "number" ? `${score}/100` : submissions[idx].grade),
+      score: typeof score === "number" ? score : submissions[idx].score,
+      feedback: feedback?.trim() || submissions[idx].feedback,
+      gradedAt: Date.now(),
+    };
+    submissions[idx] = updated;
+    writeSubmissions(submissions);
+    return updated;
+  });
+
+  if (!result) return res.status(404).json({ error: "Submission not found." });
+  res.json({ ok: true, submission: result });
 });
 
 router.post("/assignments/:id/submit", requireAuth(["student"]), async (req: AuthRequest, res) => {
@@ -2386,12 +3081,82 @@ router.post("/assignments/:id/submit", requireAuth(["student"]), async (req: Aut
 router.get("/materials", requireAuth(["student", "teacher", "admin"]), (req: AuthRequest, res) => {
   const user = req.user!;
   const materials = readMaterials();
-  const relevant =
-    user.role === "student"
-      ? materials.filter((m) => matchesStudentTarget(user, m))
-      : materials;
+  if (user.role === "student") {
+    return res.json({ materials: materials.filter((m) => matchesStudentTarget(user, m)) });
+  }
+  if (user.role === "teacher") {
+    const classes = readClasses().filter((c) => c.facultyId === user.id);
+    const relevant = materials.filter(
+      (m) =>
+        m.facultyId === user.id ||
+        m.faculty.toLowerCase() === user.name.toLowerCase() ||
+        classes.some((c) => normAlphaNum(c.subject) === normAlphaNum(m.subject))
+    );
+    return res.json({ materials: relevant.length > 0 ? relevant : materials.slice(0, 50) });
+  }
+  res.json({ materials });
+});
 
-  res.json({ materials: relevant });
+router.get("/materials/:id/download", (req, res) => {
+  const { id } = req.params;
+  const materials = readMaterials();
+  const material = materials.find((m) => m.id === id);
+  if (!material) {
+    return res.status(404).json({ error: "Course material not found." });
+  }
+
+  const filesDir = path.join(getDataDir(), "files");
+  const candidates = [
+    path.join(filesDir, `${id}.md`),
+    path.join(filesDir, `${id}.txt`),
+    path.join(filesDir, `${id}.pdf`),
+  ];
+  for (const filePath of candidates) {
+    if (fs.existsSync(filePath)) {
+      const ext = path.extname(filePath);
+      const safeName = `${material.subjectCode || "material"}-${material.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}${ext}`;
+      return res.download(filePath, safeName);
+    }
+  }
+
+  const generatedFallback = `# ${material.title}\n\n**Subject:** ${material.subject} (${material.subjectCode || ""})\n**Faculty:** ${material.faculty}\n**Program / Semester:** ${material.program} — ${material.semester}\n**Published:** ${material.publicationDate}\n\n## Overview\n\n${material.description}\n`;
+  res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="${material.id}.md"`);
+  return res.send(generatedFallback);
+});
+
+router.post("/materials", requireAuth(["teacher", "admin"]), async (req: AuthRequest, res) => {
+  const user = req.user!;
+  const { subject, subjectCode, unit, title, description, fileType, program, department, semester, section } =
+    req.body as Partial<MaterialRecord>;
+  if (!subject?.trim() || !title?.trim() || !program?.trim() || !semester?.trim()) {
+    return res.status(400).json({ error: "subject, title, program, and semester are required." });
+  }
+  const id = uuidv4();
+  const record: MaterialRecord = {
+    id,
+    subject: subject.trim(),
+    subjectCode: subjectCode?.trim(),
+    unit: unit?.trim() || "Unit 1",
+    title: title.trim(),
+    description: description?.trim() || `${subject.trim()} lecture notes`,
+    fileUrl: `/api/materials/${id}/download`,
+    fileType: fileType || "document",
+    fileSize: "12 KB",
+    faculty: user.name,
+    facultyId: user.id,
+    department: department?.trim() || user.department,
+    publicationDate: getLocalYMD(new Date()),
+    program: program.trim(),
+    semester: semester.trim(),
+    section: section?.trim() || "Section A",
+  };
+  await withStorageLock(() => {
+    const materials = readMaterials();
+    materials.push(record);
+    writeMaterials(materials);
+  });
+  res.status(201).json({ ok: true, material: record });
 });
 
 router.get("/announcements", requireAuth(["student", "teacher", "admin"]), (req: AuthRequest, res) => {
@@ -2402,7 +3167,85 @@ router.get("/announcements", requireAuth(["student", "teacher", "admin"]), (req:
       ? announcements.filter((a) => matchesStudentTarget(user, a))
       : announcements;
 
-  res.json({ announcements: relevant });
+  res.json({ announcements: relevant.slice().sort((a, b) => b.publishedDate.localeCompare(a.publishedDate)) });
+});
+
+router.post("/announcements", requireAuth(["teacher", "admin"]), async (req: AuthRequest, res) => {
+  const user = req.user!;
+  const { title, content, priority, category, program, semester, section } =
+    req.body as Partial<AnnouncementRecord>;
+  if (!title?.trim() || !content?.trim()) {
+    return res.status(400).json({ error: "title and content are required." });
+  }
+  const record: AnnouncementRecord = {
+    id: uuidv4(),
+    title: title.trim(),
+    content: content.trim(),
+    publishedDate: getLocalYMD(new Date()),
+    author: user.name,
+    authorRole: user.designation || (user.role === "admin" ? "Academic Administrator" : "Faculty"),
+    priority: priority || "general",
+    category: category?.trim() || "Academic",
+    program: program?.trim() || undefined,
+    semester: semester?.trim() || undefined,
+    section: section?.trim() || undefined,
+  };
+  await withStorageLock(() => {
+    const list = readAnnouncements();
+    list.unshift(record);
+    writeAnnouncements(list);
+  });
+  res.status(201).json({ ok: true, announcement: record });
+});
+
+// ======================= EXAMS & INSTITUTION =======================
+
+router.get("/exams", requireAuth(["student", "teacher", "admin"]), (req: AuthRequest, res) => {
+  const user = req.user!;
+  const exams = readExams();
+  if (user.role === "student") {
+    const relevant = exams.filter((e) => {
+      if (e.department && user.department && !departmentsMatch(e.department, user.department)) return false;
+      if (e.semester && user.semester && !semestersMatch(e.semester, user.semester)) return false;
+      if (e.section && user.section && !sectionsMatch(e.section, user.section)) return false;
+      return true;
+    });
+    return res.json({ exams: relevant });
+  }
+  if (user.role === "teacher") {
+    const classes = readClasses().filter((c) => c.facultyId === user.id);
+    const relevant = exams.filter(
+      (e) =>
+        e.facultyId === user.id ||
+        classes.some(
+          (c) =>
+            normAlphaNum(c.subject) === normAlphaNum(e.subject) &&
+            departmentsMatch(c.department, e.department)
+        )
+    );
+    return res.json({ exams: relevant.length > 0 ? relevant : exams.filter((e) => !user.department || departmentsMatch(e.department, user.department)) });
+  }
+  res.json({ exams });
+});
+
+router.get("/institution", (_req, res) => {
+  const config = readInstitution();
+  res.json({
+    isSynthetic: isSyntheticEnvironmentActive(),
+    institution: config || {
+      id: "ait-kolkata",
+      name: "Apex Institute of Technology",
+      shortName: "AIT",
+      location: "Kolkata, West Bengal, India",
+      academicSession: "2026-2027",
+      timezone: "Asia/Kolkata",
+      program: "Bachelor of Technology",
+      durationYears: 4,
+      totalSemesters: 8,
+      minAttendancePercentage: 75,
+      isSynthetic: isSyntheticEnvironmentActive(),
+    },
+  });
 });
 
 // ======================= LEAVE REQUESTS =======================

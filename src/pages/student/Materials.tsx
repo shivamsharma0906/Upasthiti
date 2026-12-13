@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
-import { apiGet, getErrorMessage } from '@/lib/api';
+import { apiGet, getApiBase, getErrorMessage } from '@/lib/api';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
@@ -228,7 +228,12 @@ export const Materials: React.FC = () => {
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => window.open(material.fileUrl, '_blank')}
+                    onClick={() => {
+                      const targetUrl = material.fileUrl.startsWith('/api/')
+                        ? `${getApiBase()}${material.fileUrl.slice(4)}`
+                        : material.fileUrl;
+                      window.open(targetUrl, '_blank');
+                    }}
                     className="h-8 text-xs font-medium gap-1 text-primary"
                   >
                     <Download className="h-3.5 w-3.5" />

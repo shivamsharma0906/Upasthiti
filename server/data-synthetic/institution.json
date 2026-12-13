@@ -1,0 +1,407 @@
+{
+  "id": "ait-kolkata",
+  "name": "Apex Institute of Technology",
+  "shortName": "AIT",
+  "location": "Kolkata, West Bengal, India",
+  "academicSession": "2026-2027",
+  "timezone": "Asia/Kolkata",
+  "program": "Bachelor of Technology",
+  "durationYears": 4,
+  "totalSemesters": 8,
+  "minAttendancePercentage": 75,
+  "isSynthetic": true,
+  "referenceDate": "2026-12-11",
+  "seed": 2026,
+  "size": "medium",
+  "departments": [
+    {
+      "code": "CSE",
+      "name": "Computer Science and Engineering",
+      "sectionsPerYear": 2
+    },
+    {
+      "code": "AIML",
+      "name": "Computer Science and Engineering (AI & ML)",
+      "sectionsPerYear": 2
+    },
+    {
+      "code": "IT",
+      "name": "Information Technology",
+      "sectionsPerYear": 2
+    },
+    {
+      "code": "ECE",
+      "name": "Electronics and Communication Engineering",
+      "sectionsPerYear": 2
+    },
+    {
+      "code": "ME",
+      "name": "Mechanical Engineering",
+      "sectionsPerYear": 2
+    }
+  ],
+  "classrooms": [
+    {
+      "id": "room-a-301",
+      "name": "Block A \u2014 301",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-a-302",
+      "name": "Block A \u2014 302",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-a-303",
+      "name": "Block A \u2014 303",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-a-304",
+      "name": "Block A \u2014 304",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-a-305",
+      "name": "Block A \u2014 305",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-a-306",
+      "name": "Block A \u2014 306",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-a-307",
+      "name": "Block A \u2014 307",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-a-308",
+      "name": "Block A \u2014 308",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-a-309",
+      "name": "Block A \u2014 309",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-a-310",
+      "name": "Block A \u2014 310",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-a-311",
+      "name": "Block A \u2014 311",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-a-312",
+      "name": "Block A \u2014 312",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-b-401",
+      "name": "Block B \u2014 401",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-b-402",
+      "name": "Block B \u2014 402",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-b-403",
+      "name": "Block B \u2014 403",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-b-404",
+      "name": "Block B \u2014 404",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-b-405",
+      "name": "Block B \u2014 405",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-b-406",
+      "name": "Block B \u2014 406",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-b-407",
+      "name": "Block B \u2014 407",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-b-408",
+      "name": "Block B \u2014 408",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-b-409",
+      "name": "Block B \u2014 409",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-b-410",
+      "name": "Block B \u2014 410",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-b-411",
+      "name": "Block B \u2014 411",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-b-412",
+      "name": "Block B \u2014 412",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-c-501",
+      "name": "Block C \u2014 501",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-c-502",
+      "name": "Block C \u2014 502",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-c-503",
+      "name": "Block C \u2014 503",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-c-504",
+      "name": "Block C \u2014 504",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-c-505",
+      "name": "Block C \u2014 505",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-c-506",
+      "name": "Block C \u2014 506",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-c-507",
+      "name": "Block C \u2014 507",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-c-508",
+      "name": "Block C \u2014 508",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-c-509",
+      "name": "Block C \u2014 509",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-c-510",
+      "name": "Block C \u2014 510",
+      "type": "lecture",
+      "capacity": 60
+    },
+    {
+      "id": "room-d-201",
+      "name": "Block D \u2014 201",
+      "type": "lecture",
+      "capacity": 45
+    },
+    {
+      "id": "room-d-202",
+      "name": "Block D \u2014 202",
+      "type": "lecture",
+      "capacity": 45
+    },
+    {
+      "id": "room-d-203",
+      "name": "Block D \u2014 203",
+      "type": "lecture",
+      "capacity": 45
+    },
+    {
+      "id": "room-d-204",
+      "name": "Block D \u2014 204",
+      "type": "lecture",
+      "capacity": 45
+    },
+    {
+      "id": "room-d-205",
+      "name": "Block D \u2014 205",
+      "type": "lecture",
+      "capacity": 45
+    },
+    {
+      "id": "room-d-206",
+      "name": "Block D \u2014 206",
+      "type": "lecture",
+      "capacity": 45
+    },
+    {
+      "id": "lab-cs-1",
+      "name": "Computer Laboratory 1",
+      "type": "lab",
+      "capacity": 40,
+      "department": "CSE"
+    },
+    {
+      "id": "lab-cs-2",
+      "name": "Computer Laboratory 2",
+      "type": "lab",
+      "capacity": 40,
+      "department": "CSE"
+    },
+    {
+      "id": "lab-cs-3",
+      "name": "Systems & Networks Lab",
+      "type": "lab",
+      "capacity": 40,
+      "department": "CSE"
+    },
+    {
+      "id": "lab-aiml-1",
+      "name": "AI & ML Laboratory",
+      "type": "lab",
+      "capacity": 40,
+      "department": "AIML"
+    },
+    {
+      "id": "lab-aiml-2",
+      "name": "Deep Learning & Vision Lab",
+      "type": "lab",
+      "capacity": 40,
+      "department": "AIML"
+    },
+    {
+      "id": "lab-it-1",
+      "name": "Cloud & Web Systems Lab",
+      "type": "lab",
+      "capacity": 40,
+      "department": "IT"
+    },
+    {
+      "id": "lab-it-2",
+      "name": "Database Systems Lab",
+      "type": "lab",
+      "capacity": 40,
+      "department": "IT"
+    },
+    {
+      "id": "lab-ece-1",
+      "name": "Electronics Laboratory 1",
+      "type": "lab",
+      "capacity": 40,
+      "department": "ECE"
+    },
+    {
+      "id": "lab-ece-2",
+      "name": "VLSI & Embedded Lab",
+      "type": "lab",
+      "capacity": 40,
+      "department": "ECE"
+    },
+    {
+      "id": "lab-ece-3",
+      "name": "DSP & Microprocessor Lab",
+      "type": "lab",
+      "capacity": 40,
+      "department": "ECE"
+    },
+    {
+      "id": "lab-me-1",
+      "name": "Machine Workshop",
+      "type": "lab",
+      "capacity": 40,
+      "department": "ME"
+    },
+    {
+      "id": "lab-me-2",
+      "name": "CAD & Thermal Simulation Lab",
+      "type": "lab",
+      "capacity": 40,
+      "department": "ME"
+    }
+  ],
+  "holidays": [
+    {
+      "date": "2026-08-15",
+      "name": "Independence Day"
+    },
+    {
+      "date": "2026-10-02",
+      "name": "Gandhi Jayanti"
+    },
+    {
+      "date": "2026-10-19",
+      "name": "Durga Puja Break \u2014 Saptami"
+    },
+    {
+      "date": "2026-10-20",
+      "name": "Durga Puja Break \u2014 Ashtami"
+    },
+    {
+      "date": "2026-10-21",
+      "name": "Durga Puja Break \u2014 Navami"
+    },
+    {
+      "date": "2026-10-22",
+      "name": "Vijayadashami"
+    },
+    {
+      "date": "2026-11-09",
+      "name": "Diwali Institutional Holiday"
+    },
+    {
+      "date": "2026-11-25",
+      "name": "Guru Nanak Jayanti"
+    },
+    {
+      "date": "2026-12-25",
+      "name": "Winter Recess"
+    }
+  ]
+}

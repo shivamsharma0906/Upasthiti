@@ -212,23 +212,70 @@ class GeminiService:
         system_instruction: str,
         is_synthetic_demo: bool = True,
         contains_private_documents: bool = False,
+        temperature: float = 0.3,
+        max_output_tokens: Optional[int] = None,
     ) -> AsyncIterator[str]:
-        result = await self.generate_text(
-            prompt=prompt,
-            system_instruction=system_instruction,
+        """True async streaming generator powered by google-genai generate_content_stream."""
+        self._ensure_eligible(
             is_synthetic_demo=is_synthetic_demo,
             contains_private_documents=contains_private_documents,
         )
-        words = result.text.split(" ")
-        chunk_buf: list[str] = []
-        for word in words:
-            chunk_buf.append(word)
-            if len(chunk_buf) >= 6:
-                yield " ".join(chunk_buf) + " "
-                chunk_buf.clear()
-                await asyncio.sleep(0.01)
-        if chunk_buf:
-            yield " ".join(chunk_buf)
+        settings = get_settings()
+        client = self._get_client()
+
+        safe_prompt = scrub_pii_for_external_llm(prompt)
+        safe_system = scrub_pii_for_external_llm(system_instruction)
+        token_cap = min(max_output_tokens or settings.max_output_tokens, settings.max_output_tokens)
+
+        config = types.GenerateContentConfig(
+            system_instruction=safe_system,
+            temperature=temperature,
+            max_output_tokens=token_cap,
+        )
+
+        queue: asyncio.Queue[tuple[str, Any]] = asyncio.Queue()
+        loop = asyncio.get_running_loop()
+
+        def _producer() -> None:
+            try:
+                stream = client.models.generate_content_stream(
+                    model=settings.gemini_model,
+                    contents=safe_prompt,
+                    config=config,
+                )
+                for chunk in stream:
+                    piece = getattr(chunk, "text", None) or ""
+                    if piece:
+                        loop.call_soon_threadsafe(queue.put_nowait, ("delta", piece))
+                loop.call_soon_threadsafe(queue.put_nowait, ("done", None))
+            except Exception as exc:
+                loop.call_soon_threadsafe(queue.put_nowait, ("error", exc))
+
+        worker = asyncio.create_task(asyncio.to_thread(_producer))
+        try:
+            while True:
+                kind, val = await asyncio.wait_for(queue.get(), timeout=settings.ai_request_timeout_seconds)
+                if kind == "delta":
+                    yield str(val)
+                elif kind == "done":
+                    break
+                elif kind == "error":
+                    exc = val
+                    if self._is_quota_error(exc):
+                        raise QuotaExhaustedError() from exc
+                    raise AIServiceError(
+                        "Gemini provider streaming request failed.",
+                        status_code=502,
+                        code="GEMINI_UPSTREAM_ERROR",
+                    ) from exc
+        except asyncio.TimeoutError as exc:
+            raise AIServiceError(
+                "Gemini streaming request timed out.",
+                status_code=504,
+                code="GEMINI_TIMEOUT",
+            ) from exc
+        finally:
+            await asyncio.gather(worker, return_exceptions=True)
 
 
 gemini_service = GeminiService()

@@ -5,7 +5,7 @@ from typing import Any, Optional
 
 from app.core.security import VerifiedActor
 from app.schemas.chat import AcademicContextPayload
-from app.services.synthetic_data import load_synthetic_dataset
+from app.services.synthetic_data import get_synthetic_indexes, load_synthetic_dataset
 from app.utils.date_utils import get_reference_date, tomorrow_date, weekday_name_for_date
 
 
@@ -31,10 +31,9 @@ def resolve_student_records(
         )
 
     dataset = load_synthetic_dataset()
+    indexes = get_synthetic_indexes()
     students = dataset.get("students", [])
-    target_stu = None
-    if ctx.synthetic_student_id:
-        target_stu = next((s for s in students if s["id"] == ctx.synthetic_student_id), None)
+    target_stu = indexes["students_by_id"].get(ctx.synthetic_student_id) if ctx.synthetic_student_id else None
     if target_stu is None and actor.department:
         target_stu = next(
             (
@@ -49,25 +48,10 @@ def resolve_student_records(
         target_stu = students[0]
 
     sid = target_stu["id"]
-    dept = target_stu["department"]
-    sec = target_stu["section"]
-    sem = target_stu["semester"]
-
-    scoped_sessions = [
-        s
-        for s in dataset.get("sessions", [])
-        if _norm(s.get("department")) == _norm(dept)
-        and _norm(s.get("section")) == _norm(sec)
-        and _norm(s.get("semester")) == _norm(sem)
-    ]
-    scoped_logs = [a for a in dataset.get("attendance_records", []) if a.get("studentId") == sid]
-    scoped_tts = [
-        t
-        for t in dataset.get("timetables", [])
-        if _norm(t.get("department")) == _norm(dept)
-        and _norm(t.get("section")) == _norm(sec)
-        and _norm(t.get("semester")) == _norm(sem)
-    ]
+    gk = (_norm(target_stu["department"]), _norm(target_stu["section"]), _norm(target_stu["semester"]))
+    scoped_sessions = indexes["sessions_by_group"].get(gk, [])
+    scoped_logs = indexes["attendance_by_student"].get(sid, [])
+    scoped_tts = indexes["timetables_by_group"].get(gk, [])
     return sid, scoped_sessions, scoped_logs, scoped_tts, "synthetic_demo"
 
 
@@ -133,6 +117,12 @@ def simulate_attendance(
     }
 
 
+def _is_credit_status(status: Optional[str]) -> bool:
+    if not status:
+        return True
+    return status.lower() in ("present", "late", "excused", "approved_leave")
+
+
 def _compute_subject_rows(
     student_id: str,
     sessions: list[dict[str, Any]],
@@ -142,7 +132,7 @@ def _compute_subject_rows(
     attended_session_ids = {
         str(l["sessionId"])
         for l in logs
-        if l.get("studentId") == student_id
+        if l.get("studentId") == student_id and _is_credit_status(l.get("status"))
     }
 
     eligible_sessions = [

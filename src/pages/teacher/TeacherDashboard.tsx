@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { 
   Plus, 
   Calendar, 
@@ -26,20 +27,49 @@ import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import {
   SessionRecord,
-  AttendanceLogRecord,
-  TimetableRecord,
   LeaveRequestRecord,
   AttendanceCorrectionRecord,
   AnnouncementRecord,
-  UserRecord,
   ClassRecord,
 } from '../../../server/src/types';
 import { apiGet, apiPost, getErrorMessage } from '@/lib/api';
 import { getLocalYMD } from '@/lib/dateUtils';
 
+interface TeacherDashboardPayload {
+  assignedClasses: ClassRecord[];
+  uniqueStudentsCount: number;
+  todayLectures: Array<{
+    id: string;
+    subject: string;
+    code: string;
+    room: string;
+    section: string;
+    startTime: string;
+    endTime: string;
+    type: string;
+    department: string;
+    attendanceStatus: 'Active' | 'Conducted' | 'Pending';
+    sessionId?: string;
+  }>;
+  activeSessions: Array<SessionRecord & { presentCount?: number }>;
+  recentSessions: Array<SessionRecord & { presentCount?: number }>;
+  pendingLeaveRequests: LeaveRequestRecord[];
+  pendingCorrections: AttendanceCorrectionRecord[];
+  announcements: AnnouncementRecord[];
+  aggregateStats: {
+    totalClasses: number;
+    totalSessions: number;
+    sessionsThisWeek: number;
+    totalCreditedMarks: number;
+    pendingLeaveCount: number;
+    pendingCorrectionCount: number;
+  };
+}
+
 export const TeacherDashboard: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   // Modals state
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -56,68 +86,28 @@ export const TeacherDashboard: React.FC = () => {
     department?: string;
   } | null>(null);
 
-  // Real data state
-  const [sessions, setSessions] = useState<SessionRecord[]>([]);
-  const [attendanceLogs, setAttendanceLogs] = useState<AttendanceLogRecord[]>([]);
-  const [timetables, setTimetables] = useState<TimetableRecord[]>([]);
-  const [leaveRequests, setLeaveRequests] = useState<LeaveRequestRecord[]>([]);
-  const [attendanceCorrections, setAttendanceCorrections] = useState<AttendanceCorrectionRecord[]>([]);
-  const [announcements, setAnnouncements] = useState<AnnouncementRecord[]>([]);
-  const [facultyClasses, setFacultyClasses] = useState<ClassRecord[]>([]);
-  const [enrolledStudentsCount, setEnrolledStudentsCount] = useState<number>(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [apiError, setApiError] = useState<string | null>(null);
+  const {
+    data: dashboardData,
+    isLoading,
+    isFetching: isRefreshing,
+    error: queryError,
+    refetch,
+  } = useQuery({
+    queryKey: ['teacher-dashboard', user?.id],
+    queryFn: ({ signal }) => apiGet<TeacherDashboardPayload>('/teacher/dashboard', { signal }),
+    enabled: Boolean(user?.id),
+    staleTime: 30_000,
+    gcTime: 5 * 60_000,
+    retry: 1,
+  });
 
-  // Fetch real data for this faculty member with AbortController cleanup
-  const fetchFacultyData = useCallback(
-    async (signal?: AbortSignal) => {
-      if (!user) return;
-      setApiError(null);
-      try {
-        const [sessRes, attRes, ttRes, leaveRes, corrRes, annRes, usersRes, clsRes] =
-          await Promise.all([
-            apiGet<{ sessions?: SessionRecord[] }>('/sessions', { signal }),
-            apiGet<{ attendance?: AttendanceLogRecord[] }>('/attendance', { signal }),
-            apiGet<{ timetables?: TimetableRecord[] }>('/timetables', { signal }),
-            apiGet<{ requests?: LeaveRequestRecord[] }>('/leave-requests', { signal }),
-            apiGet<{ corrections?: AttendanceCorrectionRecord[] }>('/attendance-corrections', { signal }),
-            apiGet<{ announcements?: AnnouncementRecord[] }>('/announcements', { signal }),
-            apiGet<{ users?: UserRecord[] }>('/users', { signal }),
-            apiGet<{ classes?: ClassRecord[] }>('/faculty/classes', { signal }),
-          ]);
-
-        setSessions(sessRes.sessions || []);
-        setAttendanceLogs(attRes.attendance || []);
-        setTimetables(ttRes.timetables || []);
-        setLeaveRequests(leaveRes.requests || []);
-        setAttendanceCorrections(corrRes.corrections || []);
-        setAnnouncements(annRes.announcements || []);
-        setFacultyClasses(clsRes.classes || []);
-
-        const studentUsers = (usersRes.users || []).filter((u: UserRecord) => u.role === 'student');
-        setEnrolledStudentsCount(studentUsers.length);
-      } catch (err) {
-        if (err instanceof DOMException && err.name === 'AbortError') return;
-        setApiError(getErrorMessage(err, 'Unable to load faculty dashboard data.'));
-      } finally {
-        if (!signal?.aborted) {
-          setIsLoading(false);
-          setIsRefreshing(false);
-        }
-      }
-    },
-    [user]
-  );
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void fetchFacultyData(controller.signal);
-    return () => controller.abort();
-  }, [fetchFacultyData]);
+  const apiError = queryError ? getErrorMessage(queryError, 'Unable to load faculty dashboard data.') : null;
+  const fetchFacultyData = async () => {
+    await queryClient.invalidateQueries({ queryKey: ['teacher-dashboard', user?.id] });
+    await refetch();
+  };
 
   const handleManualRefresh = async () => {
-    setIsRefreshing(true);
     await fetchFacultyData();
     toast({
       title: "Faculty Portal Synchronized",
@@ -125,133 +115,19 @@ export const TeacherDashboard: React.FC = () => {
     });
   };
 
-  // 1. Authenticated Faculty's Own Sessions
-  const facultySessions = useMemo(() => {
-    if (!user) return [];
-    return sessions.filter(s => s.teacherId === user.id);
-  }, [sessions, user]);
-
-  // 2. Active Sessions Created by this Faculty (status === 'active' and within date range)
-  const activeSessions = useMemo(() => {
-    const todayStr = getLocalYMD();
-    return facultySessions.filter((s) => {
-      if (s.status && s.status !== 'active') return false;
-      if (!s.startDate || !s.endDate) return true;
-      return todayStr >= s.startDate && todayStr <= s.endDate;
-    });
-  }, [facultySessions]);
-
-  // 3. Verified Attendance Check-in Logs for this Faculty's Sessions
-  const teacherAttendanceLogs = useMemo(() => {
-    const sessionIds = new Set(facultySessions.map(s => s.id));
-    return attendanceLogs.filter(a => sessionIds.has(a.sessionId));
-  }, [facultySessions, attendanceLogs]);
-
-  // Unique students taught across verified attendance logs
-  const uniqueStudentsTaught = useMemo(() => {
-    if (teacherAttendanceLogs.length === 0) return 0;
-    const studentIds = new Set(teacherAttendanceLogs.map(l => l.studentId));
-    return studentIds.size;
-  }, [teacherAttendanceLogs]);
-
-  // Sessions created this week
-  const sessionsThisWeek = useMemo(() => {
-    const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    return facultySessions.filter(s => (s.createdAt || 0) >= oneWeekAgo).length;
-  }, [facultySessions]);
-
-  // 4. Actionable Pending Requests
-  const pendingLeaveRequests = useMemo(() => {
-    return leaveRequests.filter(r => r.status === 'Pending' || (r.status as string) === 'pending');
-  }, [leaveRequests]);
-
-  const pendingCorrections = useMemo(() => {
-    return attendanceCorrections.filter(c => c.status === 'Pending' || (c.status as string) === 'pending');
-  }, [attendanceCorrections]);
-
-  // 5. Today's Classes from Real Timetable & Sessions
-  const todayName = useMemo(() => {
-    return new Date().toLocaleDateString('en-US', { weekday: 'long' });
-  }, []);
-
-  const todayClasses = useMemo(() => {
-    if (!user) return [];
-
-    const matched: Array<{
-      id: string;
-      subject: string;
-      code: string;
-      room: string;
-      section: string;
-      startTime: string;
-      endTime: string;
-      type: string;
-      department: string;
-      attendanceStatus: 'Active' | 'Conducted' | 'Pending';
-      sessionId?: string;
-    }> = [];
-
-    // Match classes in institutional timetables
-    timetables.forEach(tt => {
-      (tt.classes || []).forEach(cls => {
-        if (cls.day === todayName && cls.type !== 'recess' && cls.type !== 'free') {
-          const facultyName = (cls.faculty || '').toLowerCase().trim();
-          const teacherName = (user.name || '').toLowerCase().trim();
-          const initials = teacherName.split(' ').map(n => n[0]).join('').toLowerCase();
-
-          const isDirectMatch = 
-            facultyName === teacherName ||
-            (facultyName.length > 0 && teacherName.includes(facultyName)) ||
-            (initials.length > 0 && facultyName === initials);
-
-          if (isDirectMatch) {
-            // Determine real attendance status
-            const hasActiveSession = activeSessions.some(
-              s => s.subject.toLowerCase() === cls.subject.toLowerCase()
-            );
-            const hasConductedSession = facultySessions.some(
-              s => s.subject.toLowerCase() === cls.subject.toLowerCase()
-            );
-
-            matched.push({
-              id: cls.id,
-              subject: cls.subject,
-              code: cls.subjectCode || cls.subject.slice(0, 6).toUpperCase(),
-              room: cls.room || 'Room 101',
-              section: tt.section || 'General',
-              startTime: cls.startTime,
-              endTime: cls.endTime,
-              type: cls.type || 'theory',
-              department: tt.department,
-              attendanceStatus: hasActiveSession ? 'Active' : hasConductedSession ? 'Conducted' : 'Pending'
-            });
-          }
-        }
-      });
-    });
-
-    // Also include today's active sessions created by this teacher if not duplicate
-    activeSessions.forEach(sess => {
-      const alreadyListed = matched.some(m => m.subject.toLowerCase() === sess.subject.toLowerCase());
-      if (!alreadyListed) {
-        matched.push({
-          id: sess.id,
-          subject: sess.subject,
-          code: sess.subject.slice(0, 6).toUpperCase(),
-          room: 'Department Lecture Hall',
-          section: 'All Batches',
-          startTime: sess.startTime,
-          endTime: sess.endTime,
-          type: 'theory',
-          department: sess.department,
-          attendanceStatus: 'Active',
-          sessionId: sess.id
-        });
-      }
-    });
-
-    return matched;
-  }, [user, timetables, todayName, activeSessions, facultySessions]);
+  const facultyClasses = useMemo(() => dashboardData?.assignedClasses || [], [dashboardData?.assignedClasses]);
+  const facultySessions = useMemo(() => dashboardData?.recentSessions || [], [dashboardData?.recentSessions]);
+  const activeSessions = useMemo(() => dashboardData?.activeSessions || [], [dashboardData?.activeSessions]);
+  const todayClasses = useMemo(() => dashboardData?.todayLectures || [], [dashboardData?.todayLectures]);
+  const leaveRequests = useMemo(() => dashboardData?.pendingLeaveRequests || [], [dashboardData?.pendingLeaveRequests]);
+  const attendanceCorrections = useMemo(() => dashboardData?.pendingCorrections || [], [dashboardData?.pendingCorrections]);
+  const announcements = useMemo(() => dashboardData?.announcements || [], [dashboardData?.announcements]);
+  const enrolledStudentsCount = dashboardData?.uniqueStudentsCount ?? 0;
+  const uniqueStudentsTaught = dashboardData?.uniqueStudentsCount ?? 0;
+  const sessionsThisWeek = dashboardData?.aggregateStats?.sessionsThisWeek ?? 0;
+  const pendingLeaveRequests = leaveRequests;
+  const pendingCorrections = attendanceCorrections;
+  const todayName = useMemo(() => new Date().toLocaleDateString('en-US', { weekday: 'long' }), []);
 
   // Launch live QR verification for a class or existing session (never pass timetable period ID as sessionId)
   const handleStartAttendance = (classData: {
@@ -604,7 +480,7 @@ export const TeacherDashboard: React.FC = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {activeSessions.map((session) => {
-              const sessionScansCount = attendanceLogs.filter(a => a.sessionId === session.id).length;
+              const sessionScansCount = (session as { presentCount?: number }).presentCount ?? 0;
               return (
                 <div
                   key={session.id}
@@ -795,7 +671,7 @@ export const TeacherDashboard: React.FC = () => {
           <EmptyState
             icon={BookOpen}
             title="No Assigned Classes"
-            description="No classes have been assigned to you yet. Please contact your administrator."
+            description="No classes have been assigned to your account. Please contact your academic coordinator."
           />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

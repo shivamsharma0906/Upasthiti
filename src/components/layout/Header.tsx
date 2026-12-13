@@ -57,7 +57,7 @@ export const Header: React.FC = () => {
     if (!userId) return;
     const controller = new AbortController();
     apiGet<{ notifications?: Array<{ id: string; title: string; message: string; type: string; timestamp: number; isRead: boolean }> }>(
-      '/notifications',
+      '/notifications?limit=10',
       { signal: controller.signal }
     )
       .then((data) => {

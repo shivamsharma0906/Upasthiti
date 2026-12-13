@@ -29,6 +29,10 @@ interface Student {
 
 export const Students = () => {
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [totalStudents, setTotalStudents] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [students, setStudents] = useState<Student[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [apiError, setApiError] = useState<string | null>(null);
@@ -37,13 +41,28 @@ export const Students = () => {
   const [newName, setNewName] = useState('');
   const [newEmail, setNewEmail] = useState('');
   const [newPassword, setNewPassword] = useState('student123');
-  const [newDepartment, setNewDepartment] = useState('Computer Science & Engineering');
+  const [newDepartment, setNewDepartment] = useState('Computer Science and Engineering');
   const [newRollNumber, setNewRollNumber] = useState('');
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 250);
+    return () => clearTimeout(t);
+  }, [search]);
 
   const fetchUsers = useCallback(async (signal?: AbortSignal) => {
     setIsLoading(true);
     setApiError(null);
     try {
+      const qs = new URLSearchParams({
+        role: 'student',
+        page: String(page),
+        limit: '25',
+      });
+      if (debouncedSearch.trim()) qs.set('search', debouncedSearch.trim());
+
       const data = await apiGet<{
         users?: Array<{
           id: string;
@@ -55,7 +74,9 @@ export const Students = () => {
           section?: string;
           rollNumber?: string;
         }>;
-      }>('/users', { signal });
+        total?: number;
+        pagination?: { total?: number; totalPages?: number };
+      }>(`/users?${qs.toString()}`, { signal });
       const studentList: Student[] = (data.users || [])
         .filter((u) => u.role === 'student')
         .map((u) => ({
@@ -68,13 +89,16 @@ export const Students = () => {
           rollNumber: u.rollNumber || 'Not assigned yet',
         }));
       setStudents(studentList);
+      const count = data.pagination?.total ?? data.total ?? studentList.length;
+      setTotalStudents(count);
+      setTotalPages(data.pagination?.totalPages ?? Math.max(1, Math.ceil(count / 25)));
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
       setApiError(getErrorMessage(err, 'Failed to load student records.'));
     } finally {
       if (!signal?.aborted) setIsLoading(false);
     }
-  }, []);
+  }, [page, debouncedSearch]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -161,13 +185,7 @@ export const Students = () => {
     }
   };
 
-  const filteredStudents = students.filter(
-    (s) =>
-      s.name.toLowerCase().includes(search.toLowerCase()) ||
-      s.email.toLowerCase().includes(search.toLowerCase()) ||
-      s.department.toLowerCase().includes(search.toLowerCase()) ||
-      s.rollNumber.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredStudents = students;
 
   return (
     <div className="space-y-6">
@@ -200,9 +218,36 @@ export const Students = () => {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">
-                Registered Students ({filteredStudents.length})
-              </CardTitle>
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <CardTitle className="text-base">
+                  Registered Students ({totalStudents || filteredStudents.length})
+                </CardTitle>
+                {totalPages > 1 && (
+                  <div className="flex items-center gap-2 text-xs">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-7 px-2.5 text-xs"
+                      disabled={page <= 1 || isLoading}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    >
+                      Prev
+                    </Button>
+                    <span className="font-mono text-muted-foreground">
+                      Page {page} / {totalPages}
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-7 px-2.5 text-xs"
+                      disabled={page >= totalPages || isLoading}
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    >
+                      Next
+                    </Button>
+                  </div>
+                )}
+              </div>
             </CardHeader>
             <CardContent className="space-y-3">
               {isLoading ? (
