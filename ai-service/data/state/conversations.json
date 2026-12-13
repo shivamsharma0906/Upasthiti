@@ -25082,5 +25082,259 @@
         "tools_invoked": []
       }
     ]
+  },
+  "conv-94a1b900ebd6": {
+    "conversation_id": "conv-94a1b900ebd6",
+    "user_id": "stu-local-1",
+    "title": "What is my current attendance?",
+    "pinned": false,
+    "created_at": "2026-12-13T20:03:17.698259+00:00",
+    "updated_at": "2026-12-13T20:03:17.949444+00:00",
+    "messages": [
+      {
+        "message_id": "msg-8798e9532c19",
+        "role": "user",
+        "content": "What is my current attendance?",
+        "created_at": "2026-12-13T20:03:17.736668+00:00"
+      },
+      {
+        "message_id": "msg-558e68c90034",
+        "role": "assistant",
+        "content": "**Overall Attendance:** `73.33%` (66/90 lectures)\n**Safe Miss Buffer (\u226575%):** `0` additional class(es)\n**Lowest Subject:** Database Management Systems (`57.14%` \u2014 8/14)\n**Below 75% Requirement:** Database Management Systems (57.14%), Computer Networks (70.59%), Object-Oriented Programming (73.33%)",
+        "created_at": "2026-12-13T20:03:17.949444+00:00",
+        "intent": "ATTENDANCE_SUMMARY",
+        "source_kind": "synthetic_demo",
+        "citations": [],
+        "structured_cards": [
+          {
+            "card_type": "AttendanceSummaryCard",
+            "title": "Overall Attendance Summary",
+            "data": {
+              "data_mode": "synthetic_demo",
+              "student_id": "syn-stu-0001",
+              "attended": 66,
+              "total": 90,
+              "overall_percentage": 73.33,
+              "required_percentage": 75.0,
+              "missable_overall": 0,
+              "classes_needed_overall": 6,
+              "below_threshold_subjects": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 57.14,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 10
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 70.59,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 3
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "late_count": 3,
+                  "excused_count": 1,
+                  "percentage": 73.33,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 1
+                }
+              ],
+              "lowest_subject": {
+                "subject": "Database Management Systems",
+                "subjectCode": "CS502",
+                "attended": 8,
+                "total": 14,
+                "late_count": 1,
+                "excused_count": 0,
+                "percentage": 57.14,
+                "status": "critical",
+                "missable": 0,
+                "needed_for_required": 10
+              },
+              "subjects": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 57.14,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 10
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 70.59,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 3
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "late_count": 3,
+                  "excused_count": 1,
+                  "percentage": 73.33,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 1
+                },
+                {
+                  "subject": "Data Structures & Algorithms",
+                  "subjectCode": "CS505",
+                  "attended": 11,
+                  "total": 14,
+                  "late_count": 2,
+                  "excused_count": 1,
+                  "percentage": 78.57,
+                  "status": "warning",
+                  "missable": 0,
+                  "needed_for_required": 0
+                },
+                {
+                  "subject": "Operating Systems",
+                  "subjectCode": "CS501",
+                  "attended": 12,
+                  "total": 15,
+                  "late_count": 2,
+                  "excused_count": 0,
+                  "percentage": 80.0,
+                  "status": "safe",
+                  "missable": 1,
+                  "needed_for_required": 0
+                },
+                {
+                  "subject": "Systems Programming Lab",
+                  "subjectCode": "CS506L",
+                  "attended": 12,
+                  "total": 15,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 80.0,
+                  "status": "safe",
+                  "missable": 1,
+                  "needed_for_required": 0
+                }
+              ],
+              "has_records": true
+            }
+          }
+        ],
+        "tools_invoked": [
+          "get_attendance_summary"
+        ]
+      }
+    ]
+  },
+  "conv-9724b4d46cfa": {
+    "conversation_id": "conv-9724b4d46cfa",
+    "user_id": "stu-fast",
+    "title": "Hi",
+    "pinned": false,
+    "created_at": "2026-12-13T20:03:19.872962+00:00",
+    "updated_at": "2026-12-13T20:03:19.926829+00:00",
+    "messages": [
+      {
+        "message_id": "msg-6c4c1bcd28fb",
+        "role": "user",
+        "content": "Hi",
+        "created_at": "2026-12-13T20:03:19.897352+00:00"
+      },
+      {
+        "message_id": "msg-1e8356cfa9e0",
+        "role": "assistant",
+        "content": "Hello Aarav! I am **Upasthiti AI**. Ask me about your attendance percentage, what-if leave simulation, timetable, upcoming deadlines, practice quizzes, study notes, or quick calculations.",
+        "created_at": "2026-12-13T20:03:19.926829+00:00",
+        "intent": "GREETING",
+        "source_kind": "general_ai",
+        "citations": [],
+        "structured_cards": [],
+        "tools_invoked": []
+      }
+    ]
+  },
+  "conv-ee6649003b37": {
+    "conversation_id": "conv-ee6649003b37",
+    "user_id": "stu-fast",
+    "title": "What is 25 + 75?",
+    "pinned": false,
+    "created_at": "2026-12-13T20:03:19.952330+00:00",
+    "updated_at": "2026-12-13T20:03:20.007790+00:00",
+    "messages": [
+      {
+        "message_id": "msg-a437286023f3",
+        "role": "user",
+        "content": "What is 25 + 75?",
+        "created_at": "2026-12-13T20:03:19.975400+00:00"
+      },
+      {
+        "message_id": "msg-0f5379196ef2",
+        "role": "assistant",
+        "content": "**Result:** `25 + 75` = **100**",
+        "created_at": "2026-12-13T20:03:20.007790+00:00",
+        "intent": "BASIC_MATH",
+        "source_kind": "mathematical_simulation",
+        "citations": [],
+        "structured_cards": [],
+        "tools_invoked": [
+          "local_math_engine"
+        ]
+      }
+    ]
+  },
+  "conv-05580e191153": {
+    "conversation_id": "conv-05580e191153",
+    "user_id": "stu-fast",
+    "title": "Calculate 15% of 1000.",
+    "pinned": false,
+    "created_at": "2026-12-13T20:03:20.044776+00:00",
+    "updated_at": "2026-12-13T20:03:20.108675+00:00",
+    "messages": [
+      {
+        "message_id": "msg-23f02635afcb",
+        "role": "user",
+        "content": "Calculate 15% of 1000.",
+        "created_at": "2026-12-13T20:03:20.080028+00:00"
+      },
+      {
+        "message_id": "msg-4c6f819880d6",
+        "role": "assistant",
+        "content": "**Result:** `15%` of `1000` = **(15 / 100) \u00d7 1000** = **150**",
+        "created_at": "2026-12-13T20:03:20.108675+00:00",
+        "intent": "BASIC_MATH",
+        "source_kind": "mathematical_simulation",
+        "citations": [],
+        "structured_cards": [],
+        "tools_invoked": [
+          "local_math_engine"
+        ]
+      }
+    ]
   }
 }

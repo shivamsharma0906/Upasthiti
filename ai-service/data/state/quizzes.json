@@ -6143,5 +6143,272 @@
     ],
     "created_at": "2026-12-13T19:44:28.618618+00:00",
     "user_id": "stu-cse-2026-0001"
+  },
+  "quiz-a30c84b6b1e4": {
+    "quiz_id": "quiz-a30c84b6b1e4",
+    "subject": "Operating Systems",
+    "topic": "Operating Systems",
+    "difficulty": "Beginner",
+    "question_type": "multiple_choice",
+    "question_count": 5,
+    "language": "english",
+    "timed_minutes": null,
+    "is_assessment_mode": true,
+    "provider_used": "gemini",
+    "disclaimer": "Practice material only \u2014 quiz scores do not modify official academic grades.",
+    "citations": [
+      {
+        "index": 1,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 1,
+        "chunk_id": "sample-operating_systems_notes-chk-0",
+        "score": 0.2828,
+        "excerpt": "# Operating Systems \u2014 Core Concepts & Process Scheduling\n## 1.\nCPU Scheduling Algorithms\nCPU scheduling selects which process in the ready queue executes next on a processor core.\n- **FCFS (First-Come, First-Served):** Non-preemptive schedu...",
+        "source_type": "document"
+      },
+      {
+        "index": 2,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 1,
+        "chunk_id": "sample-operating_systems_notes-chk-1",
+        "score": 0.1565,
+        "excerpt": "future burst lengths (often estimated with exponential averaging).\n- **Round Robin (RR):** Preemptive scheduling designed for time-sharing systems. Each process receives a fixed **time quantum** `q` (typically 10\u2013100 ms).\nIf `q` is too larg...",
+        "source_type": "document"
+      },
+      {
+        "index": 3,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 3,
+        "chunk_id": "sample-operating_systems_notes-chk-4",
+        "score": 0.0161,
+        "excerpt": "## 3.\nDisk Scheduling & Synchronization\nDisk arm scheduling reduces seek time across cylinders:\n- **SSTF (Shortest Seek Time First):** Services the pending request closest to the current disk head position, minimizing immediate head movemen...",
+        "source_type": "document"
+      },
+      {
+        "index": 4,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 2,
+        "chunk_id": "sample-operating_systems_notes-chk-3",
+        "score": 0.0159,
+        "excerpt": "held by the next.\nBreaking any one Coffman condition prevents deadlock (e.g., imposing a global linear resource ordering eliminates Circular Wait). Deadlock avoidance algorithms such as the **Banker's Algorithm** inspect resource-allocation...",
+        "source_type": "document"
+      },
+      {
+        "index": 5,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 2,
+        "chunk_id": "sample-operating_systems_notes-chk-2",
+        "score": 0.0156,
+        "excerpt": "## 2.\nDeadlock Conditions & Prevention\nA **deadlock** occurs when a set of blocked processes each holds at least one resource and waits indefinitely to acquire another resource held by a process in the same set.\nFour **Coffman conditions**...",
+        "source_type": "document"
+      }
+    ],
+    "questions": [
+      {
+        "question_id": "q-1",
+        "question": "Which condition is mandatory for Deadlock?",
+        "options": [
+          "Circular Wait",
+          "Paging",
+          "Swapping",
+          "Interrupt"
+        ],
+        "correct_answer": "Circular Wait",
+        "explanation": "Coffman lists Circular Wait as one of four deadlock conditions.",
+        "topic": "Deadlock",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-2",
+        "question": "Which CPU scheduling algorithm uses a time quantum?",
+        "options": [
+          "Round Robin",
+          "FCFS",
+          "SJF",
+          "FIFO"
+        ],
+        "correct_answer": "Round Robin",
+        "explanation": "Round Robin rotates processes every time quantum.",
+        "topic": "Scheduling",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-3",
+        "question": "[Beginner] In Operating Systems, which concept is defined as: \"Non-preemptive scheduling where processes run strictly in arrival order.\"?",
+        "options": [
+          "FCFS (First-Come, First-Served)",
+          "SJF (Shortest Job First)",
+          "Round Robin (RR)",
+          "SSTF (Shortest Seek Time First)"
+        ],
+        "correct_answer": "FCFS (First-Come, First-Served)",
+        "explanation": "FCFS (First-Come, First-Served): Non-preemptive scheduling where processes run strictly in arrival order.",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-4",
+        "question": "[Beginner] In Operating Systems, which concept is defined as: \"Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential a\"?",
+        "options": [
+          "FCFS (First-Come, First-Served)",
+          "Round Robin (RR)",
+          "SSTF (Shortest Seek Time First)",
+          "SJF (Shortest Job First)"
+        ],
+        "correct_answer": "SJF (Shortest Job First)",
+        "explanation": "SJF (Shortest Job First): Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential averaging).",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-5",
+        "question": "[Beginner] In Operating Systems, which concept is defined as: \"Preemptive scheduling designed for time-sharing systems.\"?",
+        "options": [
+          "SJF (Shortest Job First)",
+          "SSTF (Shortest Seek Time First)",
+          "Round Robin (RR)",
+          "FCFS (First-Come, First-Served)"
+        ],
+        "correct_answer": "Round Robin (RR)",
+        "explanation": "Round Robin (RR): Preemptive scheduling designed for time-sharing systems.",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      }
+    ],
+    "created_at": "2026-12-13T20:03:19.781754+00:00",
+    "user_id": "stu-quiz"
+  },
+  "quiz-7273fcb51c5b": {
+    "quiz_id": "quiz-7273fcb51c5b",
+    "subject": "Database Management Systems",
+    "topic": "Database Management Systems",
+    "difficulty": "Intermediate",
+    "question_type": "true_false",
+    "question_count": 5,
+    "language": "english",
+    "timed_minutes": null,
+    "is_assessment_mode": true,
+    "provider_used": "local_grounded",
+    "disclaimer": "Practice material only \u2014 quiz scores do not modify official academic grades.",
+    "citations": [
+      {
+        "index": 1,
+        "document_id": "sample-dbms_notes",
+        "filename": "dbms_notes.md",
+        "subject": "Database Management Systems",
+        "page": 1,
+        "chunk_id": "sample-dbms_notes-chk-0",
+        "score": 0.2828,
+        "excerpt": "# Database Management Systems (DBMS) \u2014 Transactions & Normalization\n## 1.\nACID Properties of Transactions\nA database transaction is a logical unit of work that must preserve consistency even under concurrency or system crashes.\nThe **ACID p...",
+        "source_type": "document"
+      },
+      {
+        "index": 2,
+        "document_id": "sample-dbms_notes",
+        "filename": "dbms_notes.md",
+        "subject": "Database Management Systems",
+        "page": 2,
+        "chunk_id": "sample-dbms_notes-chk-2",
+        "score": 0.0161,
+        "excerpt": "## 2.\nRelational Normalization (1NF to BCNF)\n**Normalization** reduces update, insertion, and deletion anomalies by decomposing relations using functional dependencies:\n- **1NF (First Normal Form):** Every attribute domain contains only ato...",
+        "source_type": "document"
+      },
+      {
+        "index": 3,
+        "document_id": "sample-dbms_notes",
+        "filename": "dbms_notes.md",
+        "subject": "Database Management Systems",
+        "page": 1,
+        "chunk_id": "sample-dbms_notes-chk-1",
+        "score": 0.0159,
+        "excerpt": "execute without exposing dirty, non-repeatable, or phantom intermediate states to one another (implemented via Two-Phase Locking / MVCC). - **Durability:** Once committed, transaction changes survive power loss or crashes via flushed redo l...",
+        "source_type": "document"
+      },
+      {
+        "index": 4,
+        "document_id": "sample-dbms_notes",
+        "filename": "dbms_notes.md",
+        "subject": "Database Management Systems",
+        "page": 3,
+        "chunk_id": "sample-dbms_notes-chk-3",
+        "score": 0.0156,
+        "excerpt": "## 3.\nIndexing & Query Optimization\n**B+ Trees** keep all data pointers in linked leaf nodes, delivering `O(log_b N)` search, efficient range scans, and balanced height for disk-backed tables.\nHash indexing provides `O(1)` average point loo...",
+        "source_type": "document"
+      }
+    ],
+    "questions": [
+      {
+        "question_id": "q-1",
+        "question": "True or False (Database Management Systems): Atomicity \u2014 All operations in a transaction either commit together or roll back completely (\"all or nothing\"), enforced by write-ahead logging (WAL).",
+        "options": [
+          "True",
+          "False"
+        ],
+        "correct_answer": "True",
+        "explanation": "Verified from indexed notes: Atomicity \u2014 All operations in a transaction either commit together or roll back completely (\"all or nothing\"), enforced by write-ahead logging (WAL).",
+        "topic": "Database Management Systems",
+        "question_type": "true_false"
+      },
+      {
+        "question_id": "q-2",
+        "question": "True or False (Database Management Systems): Atomicity \u2014 A valid transaction transitions the database from one valid integrity-constrained state to another.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "correct_answer": "False",
+        "explanation": "Verified from indexed notes: Consistency \u2014 A valid transaction transitions the database from one valid integrity-constrained state to another.",
+        "topic": "Database Management Systems",
+        "question_type": "true_false"
+      },
+      {
+        "question_id": "q-3",
+        "question": "True or False (Database Management Systems): Isolation \u2014 Concurrent transactions execute without exposing dirty, non-repeatable, or phantom intermediate states to one another (implemented via Two-Phase Locking / MVCC).",
+        "options": [
+          "True",
+          "False"
+        ],
+        "correct_answer": "True",
+        "explanation": "Verified from indexed notes: Isolation \u2014 Concurrent transactions execute without exposing dirty, non-repeatable, or phantom intermediate states to one another (implemented via Two-Phase Locking / MVCC).",
+        "topic": "Database Management Systems",
+        "question_type": "true_false"
+      },
+      {
+        "question_id": "q-4",
+        "question": "True or False (Database Management Systems): Atomicity \u2014 Every attribute domain contains only atomic (indivisible) values; no repeating groups.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "correct_answer": "False",
+        "explanation": "Verified from indexed notes: 1NF (First Normal Form) \u2014 Every attribute domain contains only atomic (indivisible) values; no repeating groups.",
+        "topic": "Database Management Systems",
+        "question_type": "true_false"
+      },
+      {
+        "question_id": "q-5",
+        "question": "True or False (Database Management Systems): 2NF \u2014 Relation is in 1NF and every non-prime attribute is fully functionally dependent on the entire candidate key (eliminates partial dependencies).",
+        "options": [
+          "True",
+          "False"
+        ],
+        "correct_answer": "True",
+        "explanation": "Verified from indexed notes: 2NF \u2014 Relation is in 1NF and every non-prime attribute is fully functionally dependent on the entire candidate key (eliminates partial dependencies).",
+        "topic": "Database Management Systems",
+        "question_type": "true_false"
+      }
+    ],
+    "created_at": "2026-12-13T20:03:19.841523+00:00",
+    "user_id": "stu-quiz"
   }
 }

@@ -1290,5 +1290,88 @@
     "disclaimer": "Practice evaluation only \u2014 does not affect official institutional grades.",
     "submitted_at": "2026-12-13T19:39:55.381693+00:00",
     "user_id": "stu-quiz"
+  },
+  "attq-d8d6a10a28": {
+    "attempt_id": "attq-d8d6a10a28",
+    "quiz_id": "quiz-a30c84b6b1e4",
+    "subject": "Operating Systems",
+    "objective_correct": 1,
+    "objective_total": 5,
+    "score_pct": 20.0,
+    "topic_breakdown": [
+      {
+        "topic": "Deadlock",
+        "correct": 1,
+        "total": 1,
+        "accuracy_pct": 100.0
+      },
+      {
+        "topic": "Scheduling",
+        "correct": 0,
+        "total": 1,
+        "accuracy_pct": 0.0
+      },
+      {
+        "topic": "Operating Systems",
+        "correct": 0,
+        "total": 3,
+        "accuracy_pct": 0.0
+      }
+    ],
+    "results": [
+      {
+        "question_id": "q-1",
+        "question": "Which condition is mandatory for Deadlock?",
+        "question_type": "multiple_choice",
+        "topic": "Deadlock",
+        "user_answer": "Circular Wait",
+        "correct_answer": "Circular Wait",
+        "is_correct": true,
+        "explanation": "Coffman lists Circular Wait as one of four deadlock conditions."
+      },
+      {
+        "question_id": "q-2",
+        "question": "Which CPU scheduling algorithm uses a time quantum?",
+        "question_type": "multiple_choice",
+        "topic": "Scheduling",
+        "user_answer": "Not answered",
+        "correct_answer": "Round Robin",
+        "is_correct": false,
+        "explanation": "Round Robin rotates processes every time quantum."
+      },
+      {
+        "question_id": "q-3",
+        "question": "[Beginner] In Operating Systems, which concept is defined as: \"Non-preemptive scheduling where processes run strictly in arrival order.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "FCFS (First-Come, First-Served)",
+        "is_correct": false,
+        "explanation": "FCFS (First-Come, First-Served): Non-preemptive scheduling where processes run strictly in arrival order."
+      },
+      {
+        "question_id": "q-4",
+        "question": "[Beginner] In Operating Systems, which concept is defined as: \"Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential a\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "SJF (Shortest Job First)",
+        "is_correct": false,
+        "explanation": "SJF (Shortest Job First): Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential averaging)."
+      },
+      {
+        "question_id": "q-5",
+        "question": "[Beginner] In Operating Systems, which concept is defined as: \"Preemptive scheduling designed for time-sharing systems.\"?",
+        "question_type": "multiple_choice",
+        "topic": "Operating Systems",
+        "user_answer": "Not answered",
+        "correct_answer": "Round Robin (RR)",
+        "is_correct": false,
+        "explanation": "Round Robin (RR): Preemptive scheduling designed for time-sharing systems."
+      }
+    ],
+    "disclaimer": "Practice evaluation only \u2014 does not affect official institutional grades.",
+    "submitted_at": "2026-12-13T20:03:19.813967+00:00",
+    "user_id": "stu-quiz"
   }
 }
