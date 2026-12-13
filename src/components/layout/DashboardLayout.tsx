@@ -8,7 +8,7 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
   const location = useLocation();
 
   return (
-    <div className="h-screen w-full flex bg-background text-foreground overflow-hidden">
+    <div className="h-screen w-full flex app-canvas-bg text-foreground overflow-hidden">
       {/* Desktop Navigation Sidebar */}
       <Sidebar />
 
@@ -18,8 +18,8 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
         <Header />
 
         {/* Scrollable Content Canvas */}
-        <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8 pb-20 md:pb-8 focus:outline-hidden">
-          <div className="max-w-7xl mx-auto w-full">
+        <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8 pb-24 md:pb-10 focus:outline-hidden">
+          <div key={location.pathname} className="max-w-7xl mx-auto w-full animate-in fade-in duration-200">
             {children || <Outlet />}
           </div>
         </main>

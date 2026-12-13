@@ -9,7 +9,6 @@ import {
   Layers, 
   ShieldCheck, 
   Settings, 
-  FileText, 
   QrCode, 
   Clock, 
   ChevronLeft, 
@@ -18,9 +17,9 @@ import {
   User,
   Bell,
   Calendar,
-  Megaphone,
   FileCheck,
-  FileClock
+  FileClock,
+  Sparkles
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
@@ -51,6 +50,7 @@ export const Sidebar: React.FC = () => {
       groupTitle: 'MAIN',
       items: [
         { name: 'Dashboard', path: '/student', icon: Home },
+        { name: 'Upasthiti AI', path: '/ai', icon: Sparkles, badge: 'AI' },
         { name: 'Notifications', path: '/student/notifications', icon: Bell },
       ]
     },
@@ -62,14 +62,6 @@ export const Sidebar: React.FC = () => {
         { name: 'Timetable', path: '/student/timetable', icon: Calendar },
         { name: 'Subjects', path: '/student/subjects', icon: BookOpen },
         { name: 'Performance', path: '/student/performance', icon: BarChart3 },
-      ]
-    },
-    {
-      groupTitle: 'LEARNING',
-      items: [
-        { name: 'Assignments', path: '/student/assignments', icon: FileText },
-        { name: 'Course Materials', path: '/student/materials', icon: BookOpen },
-        { name: 'Announcements', path: '/student/announcements', icon: Megaphone },
       ]
     },
     {
@@ -90,18 +82,35 @@ export const Sidebar: React.FC = () => {
 
   const teacherGroups: NavGroup[] = [
     {
-      groupTitle: 'Operations',
+      groupTitle: 'MAIN',
       items: [
         { name: 'Dashboard', path: '/teacher', icon: Home },
-        { name: 'Sessions & Schedule', path: '/teacher/upasthiti?mode=modal&active=schedule', icon: CalendarCheck },
-        { name: 'Enrolled Students', path: '/teacher/students', icon: Users },
+        { name: 'Upasthiti AI', path: '/ai', icon: Sparkles, badge: 'AI' },
+        { name: 'Notifications', path: '/teacher/upasthiti?mode=modal&active=notifications', icon: Bell },
       ]
     },
     {
-      groupTitle: 'Monitoring',
+      groupTitle: 'TEACHING',
       items: [
-        { name: 'Attendance Alerts', path: '/teacher/upasthiti?mode=modal&active=attendance-alerts', icon: Layers, badge: 'Watch' },
-        { name: 'Pending Approvals', path: '/teacher/upasthiti?mode=modal&active=pending-approvals', icon: Clock },
+        { name: 'My Classes', path: '/teacher/classes', icon: BookOpen },
+        { name: 'Subjects', path: '/teacher/subjects', icon: Layers },
+        { name: 'Timetable', path: '/teacher/timetable', icon: Calendar },
+        { name: 'Attendance', path: '/teacher/attendance', icon: CalendarCheck },
+        { name: 'Students', path: '/teacher/students', icon: Users },
+      ]
+    },
+    {
+      groupTitle: 'REQUESTS',
+      items: [
+        { name: 'Leave Requests', path: '/teacher/upasthiti?mode=modal&active=pending-approvals&tab=leave', icon: FileCheck },
+        { name: 'Attendance Corrections', path: '/teacher/upasthiti?mode=modal&active=pending-approvals&tab=corrections', icon: FileClock },
+      ]
+    },
+    {
+      groupTitle: 'ACCOUNT',
+      items: [
+        { name: 'My Profile', path: '/teacher/profile', icon: User },
+        { name: 'Settings', path: '/teacher/settings', icon: Settings },
       ]
     }
   ];
@@ -111,7 +120,8 @@ export const Sidebar: React.FC = () => {
       groupTitle: 'Academic Operations',
       items: [
         { name: 'Institution Overview', path: '/admin', icon: Home },
-        { name: 'Classes & Courses', path: '/admin/classes', icon: BookOpen },
+        { name: 'Upasthiti AI', path: '/ai', icon: Sparkles, badge: 'AI' },
+        { name: 'Faculty Assignments & Classes', path: '/admin/classes', icon: BookOpen },
         { name: 'Timetable Builder', path: '/admin/timetables', icon: Calendar },
         { name: 'Student Roster', path: '/admin/students', icon: GraduationCap },
         { name: 'Faculty Directory', path: '/admin/teachers', icon: Users },
@@ -131,23 +141,25 @@ export const Sidebar: React.FC = () => {
     <TooltipProvider delayDuration={150}>
       <aside
         className={cn(
-          "hidden md:flex flex-col h-screen bg-card text-card-foreground border-r border-border transition-all duration-200 shrink-0 z-30 select-none",
+          "hidden md:flex flex-col h-screen bg-sidebar/95 backdrop-blur-sm text-sidebar-foreground border-r border-sidebar-border/80 transition-all duration-200 shrink-0 z-30 select-none shadow-subtle",
           collapsed ? "w-16" : "w-64"
         )}
       >
         {/* Institution Brand Header */}
-        <div className="h-16 px-4 border-b border-border flex items-center justify-between">
+        <div className="h-16 px-4 border-b border-sidebar-border/80 flex items-center justify-between bg-gradient-to-r from-primary/[0.04] to-transparent">
           {!collapsed ? (
             <div className="flex items-center gap-2.5 overflow-hidden">
-              <img
-                src="/उpasthiti_SVG.svg"
-                alt="Upasthiti Logo"
-                className="h-8 w-8 object-contain shrink-0"
-              />
+              <div className="h-9 w-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center p-1 shrink-0 shadow-xs">
+                <img
+                  src="/उpasthiti_SVG.svg"
+                  alt="Upasthiti Logo"
+                  className="h-7 w-7 object-contain"
+                />
+              </div>
               <div className="flex flex-col truncate">
                 <span className="font-heading font-bold text-sm tracking-tight text-foreground flex items-center gap-1.5">
                   UPASTHITI
-                  <span className="text-[10px] uppercase font-mono font-medium px-1.5 py-0.2 rounded bg-muted text-muted-foreground">
+                  <span className="text-[10px] uppercase font-mono font-bold px-1.5 py-0.2 rounded-md bg-primary/10 text-primary border border-primary/20">
                     2.0
                   </span>
                 </span>
@@ -157,11 +169,13 @@ export const Sidebar: React.FC = () => {
               </div>
             </div>
           ) : (
-            <img
-              src="/उpasthiti_SVG.svg"
-              alt="Upasthiti Logo"
-              className="mx-auto h-8 w-8 object-contain shrink-0"
-            />
+            <div className="mx-auto h-9 w-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center p-1 shrink-0">
+              <img
+                src="/उpasthiti_SVG.svg"
+                alt="Upasthiti Logo"
+                className="h-7 w-7 object-contain"
+              />
+            </div>
           )}
 
           <button
@@ -237,17 +251,20 @@ export const Sidebar: React.FC = () => {
                   return disabledNode;
                 }
 
-                const isActive = location.pathname === item.path;
+                const currentFull = `${location.pathname}${location.search}`;
+                const isActive = item.path.includes('?')
+                  ? currentFull === item.path
+                  : location.pathname === item.path;
 
                 const linkNode = (
                   <NavLink
-                    key={item.path}
+                    key={item.name}
                     to={item.path}
                     end={item.path === '/student' || item.path === '/teacher' || item.path === '/admin'}
                     className={cn(
-                      "flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors group relative",
+                      "flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 group relative",
                       isActive
-                        ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                        ? "bg-gradient-to-r from-primary to-primary/90 text-primary-foreground font-semibold shadow-brand-soft"
                         : "text-muted-foreground hover:text-foreground hover:bg-muted/70",
                       collapsed && "justify-center px-0"
                     )}
@@ -285,9 +302,9 @@ export const Sidebar: React.FC = () => {
         </div>
 
         {/* User Profile Mini Footer */}
-        <div className="p-3 border-t border-border bg-card/60">
-          <div className={cn("flex items-center gap-3", collapsed ? "justify-center" : "px-2")}>
-            <div className="h-8 w-8 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-xs shrink-0 border border-primary/20 overflow-hidden font-mono">
+        <div className="p-3 border-t border-sidebar-border/80 bg-muted/20">
+          <div className={cn("flex items-center gap-3 rounded-lg p-1.5", collapsed ? "justify-center" : "")}>
+            <div className="h-8 w-8 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 text-primary font-bold flex items-center justify-center text-xs shrink-0 border border-primary/25 overflow-hidden font-mono shadow-xs">
               {user.avatar ? (
                 <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
               ) : (

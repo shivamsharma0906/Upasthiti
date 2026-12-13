@@ -14,9 +14,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/AuthContext';
+import { apiGet, getErrorMessage } from '@/lib/api';
+import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
 
 interface SubjectMarkItem {
   subjectCode: string;
@@ -47,26 +47,27 @@ export const Performance: React.FC = () => {
   const [performance, setPerformance] = useState<PerformanceData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchPerformance = async () => {
+  const fetchPerformance = async (signal?: AbortSignal) => {
     setIsLoading(true);
     try {
-      const token = localStorage.getItem('ems_token');
-      const res = await fetch(`${API_BASE}/performance`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setPerformance(data.performance || null);
-      }
+      const data = await apiGet<{ performance?: PerformanceData | null }>('/performance', { signal });
+      setPerformance(data.performance || null);
     } catch (err) {
-      console.error('Failed to load performance data:', err);
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      toast({
+        title: 'Unable to Load Performance',
+        description: getErrorMessage(err, 'Failed to fetch academic performance records.'),
+        variant: 'destructive',
+      });
     } finally {
-      setIsLoading(false);
+      if (!signal?.aborted) setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchPerformance();
+    const controller = new AbortController();
+    void fetchPerformance(controller.signal);
+    return () => controller.abort();
   }, [user?.id]);
 
   const hasData = performance && performance.subjects && performance.subjects.length > 0;
@@ -101,7 +102,7 @@ export const Performance: React.FC = () => {
           <Button
             variant="outline"
             size="sm"
-            onClick={fetchPerformance}
+            onClick={() => void fetchPerformance()}
             disabled={isLoading}
             className="gap-2 text-xs font-semibold"
           >

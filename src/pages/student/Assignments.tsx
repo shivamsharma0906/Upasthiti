@@ -27,9 +27,8 @@ import {
 } from '@/components/ui/dialog';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
+import { apiGet, apiPost, getErrorMessage } from '@/lib/api';
 import { cn } from '@/lib/utils';
-
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
 
 interface AssignmentItem {
   id: string;
@@ -58,6 +57,7 @@ export const Assignments: React.FC = () => {
 
   const [assignments, setAssignments] = useState<AssignmentItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [apiError, setApiError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'submitted'>('all');
 
@@ -66,64 +66,54 @@ export const Assignments: React.FC = () => {
   const [submissionNotes, setSubmissionNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const fetchAssignments = async () => {
+  const fetchAssignments = async (signal?: AbortSignal) => {
     setIsLoading(true);
+    setApiError(null);
     try {
-      const token = localStorage.getItem('ems_token');
-      const res = await fetch(`${API_BASE}/assignments`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setAssignments(data.assignments || []);
-      }
+      const data = await apiGet<{ assignments?: AssignmentItem[] }>('/assignments', { signal });
+      setAssignments(data.assignments || []);
     } catch (err) {
-      console.error('Failed to load assignments:', err);
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      setApiError(getErrorMessage(err, 'Failed to load assignments.'));
     } finally {
-      setIsLoading(false);
+      if (!signal?.aborted) setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchAssignments();
+    const controller = new AbortController();
+    void fetchAssignments(controller.signal);
+    return () => controller.abort();
   }, [user?.id]);
 
   const handleSubmitResponse = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedAssignment) return;
+    if (!submissionNotes.trim()) {
+      toast({
+        title: 'Notes Required',
+        description: 'Please enter your submission notes or solution summary.',
+        variant: 'destructive',
+      });
+      return;
+    }
 
     setIsSubmitting(true);
     try {
-      const token = localStorage.getItem('ems_token');
-      const res = await fetch(`${API_BASE}/assignments/${selectedAssignment.id}/submit`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ notes: submissionNotes }),
+      await apiPost(`/assignments/${selectedAssignment.id}/submit`, {
+        notes: submissionNotes.trim(),
       });
-
-      if (res.ok) {
-        toast({
-          title: 'Assignment Submitted',
-          description: `Your submission for "${selectedAssignment.title}" has been recorded.`,
-        });
-        setSelectedAssignment(null);
-        setSubmissionNotes('');
-        fetchAssignments();
-      } else {
-        toast({
-          title: 'Submission Failed',
-          description: 'Unable to submit assignment. Please try again.',
-          variant: 'destructive',
-        });
-      }
-    } catch (err) {
-      console.error(err);
       toast({
-        title: 'Network Error',
-        description: 'Failed to communicate with submission service.',
+        title: 'Assignment Submitted',
+        description: `Your submission for "${selectedAssignment.title}" has been recorded.`,
+      });
+      setSelectedAssignment(null);
+      setSubmissionNotes('');
+      void fetchAssignments();
+    } catch (err) {
+      toast({
+        title: 'Submission Failed',
+        description: getErrorMessage(err, 'Unable to submit assignment. Please try again.'),
         variant: 'destructive',
       });
     } finally {
@@ -180,7 +170,7 @@ export const Assignments: React.FC = () => {
           <Button
             variant="outline"
             size="sm"
-            onClick={fetchAssignments}
+            onClick={() => void fetchAssignments()}
             disabled={isLoading}
             className="gap-2 text-xs font-semibold"
           >

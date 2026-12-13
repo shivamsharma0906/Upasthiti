@@ -34,9 +34,8 @@ import {
 } from '@/components/ui/dialog';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
+import { apiGet, apiPost, getErrorMessage } from '@/lib/api';
 import { cn } from '@/lib/utils';
-
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
 
 interface LeaveRequestItem {
   id: string;
@@ -70,26 +69,27 @@ export const LeaveRequests: React.FC = () => {
   const [leaveType, setLeaveType] = useState<'Medical' | 'Academic' | 'Personal' | 'Other'>('Personal');
   const [reason, setReason] = useState('');
 
-  const fetchLeaveRequests = async () => {
+  const fetchLeaveRequests = async (signal?: AbortSignal) => {
     setIsLoading(true);
     try {
-      const token = localStorage.getItem('ems_token');
-      const res = await fetch(`${API_BASE}/leave-requests`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setRequests(data.requests || []);
-      }
+      const data = await apiGet<{ requests?: LeaveRequestItem[] }>('/leave-requests', { signal });
+      setRequests(data.requests || []);
     } catch (err) {
-      console.error('Failed to load leave requests:', err);
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      toast({
+        title: 'Unable to Load Leave Requests',
+        description: getErrorMessage(err, 'Failed to fetch leave requests.'),
+        variant: 'destructive',
+      });
     } finally {
-      setIsLoading(false);
+      if (!signal?.aborted) setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchLeaveRequests();
+    const controller = new AbortController();
+    void fetchLeaveRequests(controller.signal);
+    return () => controller.abort();
   }, [user?.id]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -115,44 +115,26 @@ export const LeaveRequests: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      const token = localStorage.getItem('ems_token');
-      const res = await fetch(`${API_BASE}/leave-requests`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          startDate,
-          endDate,
-          type: leaveType,
-          reason,
-        }),
+      await apiPost('/leave-requests', {
+        startDate,
+        endDate,
+        type: leaveType,
+        reason: reason.trim(),
       });
-
-      if (res.ok) {
-        toast({
-          title: 'Leave Request Submitted',
-          description: 'Your request has been routed to your department head with status: Pending.',
-        });
-        setIsDialogOpen(false);
-        setStartDate('');
-        setEndDate('');
-        setReason('');
-        setLeaveType('Personal');
-        fetchLeaveRequests();
-      } else {
-        toast({
-          title: 'Submission Error',
-          description: 'Failed to record leave application. Please try again.',
-          variant: 'destructive',
-        });
-      }
-    } catch (err) {
-      console.error(err);
       toast({
-        title: 'Network Error',
-        description: 'Failed to connect to university portal.',
+        title: 'Leave Request Submitted',
+        description: 'Your request has been routed to your department head with status: Pending.',
+      });
+      setIsDialogOpen(false);
+      setStartDate('');
+      setEndDate('');
+      setReason('');
+      setLeaveType('Personal');
+      void fetchLeaveRequests();
+    } catch (err) {
+      toast({
+        title: 'Submission Error',
+        description: getErrorMessage(err, 'Failed to record leave application.'),
         variant: 'destructive',
       });
     } finally {
@@ -190,7 +172,7 @@ export const LeaveRequests: React.FC = () => {
           <Button
             variant="outline"
             size="sm"
-            onClick={fetchLeaveRequests}
+            onClick={() => void fetchLeaveRequests()}
             disabled={isLoading}
             className="gap-2 text-xs font-semibold"
           >
@@ -337,7 +319,10 @@ export const LeaveRequests: React.FC = () => {
             <div className="space-y-3.5 py-4 text-xs">
               <div className="space-y-1.5">
                 <Label className="text-[11px] font-semibold text-muted-foreground">Leave Category</Label>
-                <Select value={leaveType} onValueChange={(v) => setLeaveType(v as any)}>
+                <Select
+                  value={leaveType}
+                  onValueChange={(v) => setLeaveType(v as 'Medical' | 'Academic' | 'Personal' | 'Other')}
+                >
                   <SelectTrigger className="h-9 text-xs">
                     <SelectValue />
                   </SelectTrigger>

@@ -197,9 +197,9 @@ export const CompleteProfile: React.FC = () => {
       } else {
         setErrorMsg(result.error || 'Failed to update academic profile. Please try again.');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Profile completion error:', err);
-      setErrorMsg(err?.message || 'Network error occurred while saving profile.');
+      setErrorMsg(err instanceof Error ? err.message : 'Network error occurred while saving profile.');
     } finally {
       setIsSubmitting(false);
     }

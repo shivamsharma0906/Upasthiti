@@ -30,10 +30,10 @@ export const MobileNav: React.FC = () => {
     : isTeacher
     ? [
         { label: 'Overview', path: '/teacher', icon: Home },
-        { label: 'Sessions', path: '/teacher/upasthiti?mode=modal&active=schedule', icon: CalendarCheck },
-        { label: 'Live QR', path: '/teacher/upasthiti?mode=modal&active=schedule', icon: QrCode, isPrimaryAction: true },
+        { label: 'Timetable', path: '/teacher/timetable', icon: CalendarCheck },
+        { label: 'Live QR', path: '/teacher/attendance', icon: QrCode, isPrimaryAction: true },
         { label: 'Students', path: '/teacher/students', icon: Users },
-        { label: 'Alerts', path: '/teacher/upasthiti?mode=modal&active=attendance-alerts', icon: Layers },
+        { label: 'Requests', path: '/teacher/upasthiti?mode=modal&active=pending-approvals', icon: Layers },
       ]
     : [
         { label: 'Overview', path: '/admin', icon: Home },
@@ -44,14 +44,14 @@ export const MobileNav: React.FC = () => {
       ];
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-t border-border px-3 py-1.5 shadow-lg safe-area-pb">
+    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/90 backdrop-blur-lg border-t border-border/80 px-3 py-1.5 shadow-elevated safe-area-pb">
       <div className="flex items-center justify-around max-w-lg mx-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
           if (item.isPrimaryAction) {
             return (
               <NavLink
-                key={item.path}
+                key={item.label}
                 to={item.path}
                 className={({ isActive }) =>
                   cn(
@@ -60,7 +60,7 @@ export const MobileNav: React.FC = () => {
                   )
                 }
               >
-                <div className="h-12 w-12 rounded-full bg-primary text-primary-foreground shadow-md flex items-center justify-center transition-transform active:scale-95 group-hover:scale-105 border-2 border-background">
+                <div className="h-12 w-12 rounded-full bg-gradient-to-b from-primary to-primary/90 text-primary-foreground shadow-brand-soft flex items-center justify-center transition-transform active:scale-95 group-hover:scale-105 border-2 border-background">
                   <Icon className="h-5 w-5" />
                 </div>
                 <span className="text-[10px] font-semibold tracking-tight mt-1 text-primary">
@@ -72,7 +72,7 @@ export const MobileNav: React.FC = () => {
 
           return (
             <NavLink
-              key={item.path}
+              key={item.label}
               to={item.path}
               end={item.path === '/student' || item.path === '/teacher' || item.path === '/admin'}
               className={({ isActive }) =>

@@ -1,26 +1,24 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
-import { 
-  Bell, 
-  Search, 
-  LogOut, 
-  Moon, 
-  Sun, 
-  QrCode, 
-  Plus, 
-  ChevronRight, 
-  CheckCircle2, 
-  AlertTriangle, 
+import {
+  Bell,
+  LogOut,
+  Moon,
+  Sun,
+  QrCode,
+  Plus,
+  ChevronRight,
+  CheckCircle2,
+  AlertTriangle,
   Info,
-  Calendar,
   Layers,
   User,
-  ExternalLink
+  Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/hooks/useTheme';
+import { apiGet, apiPut } from '@/lib/api';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,39 +35,53 @@ import {
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 
+interface HeaderNotification {
+  id: string;
+  title: string;
+  message: string;
+  time: string;
+  type: 'info' | 'warning' | 'success' | 'alert';
+  read: boolean;
+}
+
 export const Header: React.FC = () => {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
-  const [notifications, setNotifications] = useState([
-    {
-      id: 'n1',
-      title: 'Geofence Check Active',
-      message: 'Classroom geofence 50m radius enforced for CS-301 session.',
-      time: '10m ago',
-      type: 'info',
-      read: false
-    },
-    {
-      id: 'n2',
-      title: 'Attendance Alert',
-      message: 'Computer Networks is currently at 68%. Attend upcoming sessions to recover 75%.',
-      time: '2h ago',
-      type: 'warning',
-      read: false
-    },
-    {
-      id: 'n3',
-      title: 'Session Verified',
-      message: 'Data Structures attendance successfully registered via QR verification.',
-      time: 'Yesterday',
-      type: 'success',
-      read: true
-    }
-  ]);
+  const [notifications, setNotifications] = useState<HeaderNotification[]>([]);
+
+  const userId = user?.id;
+
+  useEffect(() => {
+    if (!userId) return;
+    const controller = new AbortController();
+    apiGet<{ notifications?: Array<{ id: string; title: string; message: string; type: string; timestamp: number; isRead: boolean }> }>(
+      '/notifications',
+      { signal: controller.signal }
+    )
+      .then((data) => {
+        const mapped: HeaderNotification[] = (data.notifications || []).slice(0, 8).map((n) => ({
+          id: n.id,
+          title: n.title,
+          message: n.message,
+          time: new Date(n.timestamp).toLocaleDateString(),
+          type: (n.type as HeaderNotification['type']) || 'info',
+          read: Boolean(n.isRead),
+        }));
+        setNotifications(mapped);
+      })
+      .catch(() => {
+        // Non-blocking notification bar
+      });
+
+    return () => controller.abort();
+  }, [userId]);
 
   if (!user) return null;
+
+  const portalHomePath =
+    user.role === 'student' ? '/student' : user.role === 'teacher' ? '/teacher' : '/admin';
 
   // Determine breadcrumb / context
   const getContextInfo = () => {
@@ -80,6 +92,13 @@ export const Header: React.FC = () => {
     if (p === '/student/assignments') return { title: 'Assignments', group: 'Student Portal' };
     if (p === '/student/materials') return { title: 'Course Materials', group: 'Student Portal' };
     if (p === '/teacher') return { title: 'Faculty Operations', group: 'Instructor Portal' };
+    if (p === '/teacher/classes' || p === '/faculty/classes') return { title: 'My Assigned Classes', group: 'Instructor Portal' };
+    if (p.includes('/teacher/classes/') || p.includes('/faculty/classes/')) return { title: 'Class Allotment & Overview', group: 'Instructor Portal' };
+    if (p === '/teacher/subjects' || p === '/faculty/subjects') return { title: 'Assigned Subjects', group: 'Instructor Portal' };
+    if (p === '/teacher/timetable' || p === '/faculty/timetable') return { title: 'Faculty Instructional Timetable', group: 'Instructor Portal' };
+    if (p === '/teacher/attendance' || p === '/faculty/attendance') return { title: 'Attendance Control Center', group: 'Instructor Portal' };
+    if (p === '/teacher/profile') return { title: 'Faculty Profile', group: 'Instructor Portal' };
+    if (p === '/teacher/settings') return { title: 'Account & Security Settings', group: 'Instructor Portal' };
     if (p.includes('/teacher/students')) return { title: 'Enrolled Students', group: 'Instructor Portal' };
     if (p.includes('/teacher/upasthiti')) return { title: 'Attendance Management', group: 'Instructor Portal' };
     if (p === '/admin') return { title: 'Institution Governance', group: 'Administrative Control' };
@@ -88,6 +107,7 @@ export const Header: React.FC = () => {
     if (p === '/admin/classes') return { title: 'Course Offerings', group: 'Administrative Control' };
     if (p === '/admin/system') return { title: 'System Diagnostics & Audit', group: 'Administrative Control' };
     if (p === '/qr-scanner') return { title: 'Live QR Scanner', group: 'Attendance Handshake' };
+    if (p === '/ai' || p.endsWith('/ai')) return { title: 'Upasthiti AI Copilot', group: 'Intelligent Workspace' };
     return { title: 'Dashboard', group: 'Upasthiti' };
   };
 
@@ -96,22 +116,25 @@ export const Header: React.FC = () => {
 
   const markAllRead = () => {
     setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    void apiPut('/notifications/read-all').catch(() => {});
   };
 
   return (
-    <header className="h-16 bg-card border-b border-border px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 shrink-0">
+    <header className="h-16 bg-card/80 backdrop-blur-md border-b border-border/80 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 shrink-0 shadow-subtle">
       {/* Left: Breadcrumbs & Page Context */}
       <div className="flex items-center gap-3 min-w-0">
-        <Link to="/" className="md:hidden shrink-0">
-          <img src="/उpasthiti_SVG.svg" alt="Upasthiti" className="h-7 w-7 object-contain" />
+        <Link to={portalHomePath} className="md:hidden shrink-0 h-8 w-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center p-1">
+          <img src="/उpasthiti_SVG.svg" alt="Upasthiti" className="h-6 w-6 object-contain" />
         </Link>
         <div className="flex flex-col min-w-0">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span className="font-medium truncate">{context.group}</span>
+          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            <span className="font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/10 text-primary truncate">
+              {context.group}
+            </span>
             <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground/60" />
-            <span className="text-foreground font-semibold truncate">{context.title}</span>
+            <span className="text-foreground/90 font-medium truncate">{context.title}</span>
           </div>
-          <h1 className="text-sm font-bold font-heading text-foreground tracking-tight truncate hidden sm:block">
+          <h1 className="text-sm font-bold font-heading text-foreground tracking-tight truncate hidden sm:block mt-0.5">
             {context.title}
           </h1>
         </div>
@@ -141,6 +164,21 @@ export const Header: React.FC = () => {
             <Plus className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">New Session</span>
             <span className="sm:hidden">Session</span>
+          </Button>
+        )}
+
+        {/* Upasthiti AI Quick Access */}
+        {location.pathname !== '/ai' && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate('/ai')}
+            aria-label="Open Upasthiti AI"
+            className="gap-1.5 h-8 text-xs font-medium border-primary/30 text-primary hover:bg-primary/10"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Upasthiti AI</span>
+            <span className="sm:hidden">AI</span>
           </Button>
         )}
 
@@ -197,32 +235,38 @@ export const Header: React.FC = () => {
               )}
             </div>
             <div className="divide-y divide-border/60 max-h-72 overflow-y-auto">
-              {notifications.map((n) => (
-                <div
-                  key={n.id}
-                  className={cn(
-                    "p-3 text-xs flex gap-2.5 transition-colors",
-                    !n.read ? "bg-muted/40" : "hover:bg-muted/20"
-                  )}
-                >
-                  <div className="mt-0.5 shrink-0">
-                    {n.type === 'warning' ? (
-                      <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
-                    ) : n.type === 'success' ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                    ) : (
-                      <Info className="h-3.5 w-3.5 text-sky-500" />
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-foreground leading-tight">{n.title}</p>
-                    <p className="text-muted-foreground mt-0.5 leading-snug line-clamp-2">{n.message}</p>
-                    <span className="text-[10px] text-muted-foreground/70 mt-1 inline-block font-mono">
-                      {n.time}
-                    </span>
-                  </div>
+              {notifications.length === 0 ? (
+                <div className="p-6 text-center text-xs text-muted-foreground">
+                  No new notifications.
                 </div>
-              ))}
+              ) : (
+                notifications.map((n) => (
+                  <div
+                    key={n.id}
+                    className={cn(
+                      "p-3 text-xs flex gap-2.5 transition-colors",
+                      !n.read ? "bg-muted/40" : "hover:bg-muted/20"
+                    )}
+                  >
+                    <div className="mt-0.5 shrink-0">
+                      {n.type === 'warning' || n.type === 'alert' ? (
+                        <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
+                      ) : n.type === 'success' ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                      ) : (
+                        <Info className="h-3.5 w-3.5 text-sky-500" />
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-foreground leading-tight">{n.title}</p>
+                      <p className="text-muted-foreground mt-0.5 leading-snug line-clamp-2">{n.message}</p>
+                      <span className="text-[10px] text-muted-foreground/70 mt-1 inline-block font-mono">
+                        {n.time}
+                      </span>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </PopoverContent>
         </Popover>
@@ -274,7 +318,7 @@ export const Header: React.FC = () => {
             <DropdownMenuItem
               onClick={() => {
                 if (user.role === 'student') navigate('/student/profile');
-                else if (user.role === 'teacher') navigate('/teacher');
+                else if (user.role === 'teacher') navigate('/teacher/profile');
                 else navigate('/admin/system');
               }}
               className="text-xs cursor-pointer gap-2 py-2"
@@ -291,7 +335,7 @@ export const Header: React.FC = () => {
               onClick={() => {
                 if (user.role === 'student') navigate('/student');
                 else if (user.role === 'teacher') navigate('/teacher');
-                else navigate('/admin/system');
+                else navigate('/admin');
               }}
               className="text-xs cursor-pointer gap-2 py-2"
             >

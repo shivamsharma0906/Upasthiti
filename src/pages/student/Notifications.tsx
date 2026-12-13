@@ -16,9 +16,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
+import { apiGet, apiPut, getErrorMessage } from '@/lib/api';
 import { cn } from '@/lib/utils';
-
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
 
 interface NotificationItem {
   id: string;
@@ -39,55 +38,56 @@ export const Notifications: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
 
-  const fetchNotifications = async () => {
+  const fetchNotifications = async (signal?: AbortSignal) => {
     setIsLoading(true);
     try {
-      const token = localStorage.getItem('ems_token');
-      const res = await fetch(`${API_BASE}/notifications`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setNotifications(data.notifications || []);
-      }
+      const data = await apiGet<{ notifications?: NotificationItem[] }>('/notifications', { signal });
+      setNotifications(data.notifications || []);
     } catch (err) {
-      console.error('Failed to load notifications:', err);
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      toast({
+        title: 'Unable to Load Notifications',
+        description: getErrorMessage(err, 'Failed to fetch notifications.'),
+        variant: 'destructive',
+      });
     } finally {
-      setIsLoading(false);
+      if (!signal?.aborted) setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchNotifications();
+    const controller = new AbortController();
+    void fetchNotifications(controller.signal);
+    return () => controller.abort();
   }, [user?.id]);
 
   const markAsRead = async (id: string) => {
     try {
-      const token = localStorage.getItem('ems_token');
-      await fetch(`${API_BASE}/notifications/${id}/read`, {
-        method: 'PUT',
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
+      await apiPut(`/notifications/${id}/read`);
       setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n));
-    } catch (e) {
-      console.error(e);
+    } catch (err) {
+      toast({
+        title: 'Error',
+        description: getErrorMessage(err, 'Could not mark notification as read.'),
+        variant: 'destructive',
+      });
     }
   };
 
   const markAllAsRead = async () => {
     try {
-      const token = localStorage.getItem('ems_token');
-      await fetch(`${API_BASE}/notifications/read-all`, {
-        method: 'PUT',
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
+      await apiPut('/notifications/read-all');
       setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
       toast({
         title: 'All Notifications Marked Read',
         description: 'Your notification center has been updated.',
       });
-    } catch (e) {
-      console.error(e);
+    } catch (err) {
+      toast({
+        title: 'Error',
+        description: getErrorMessage(err, 'Could not update notifications.'),
+        variant: 'destructive',
+      });
     }
   };
 
@@ -140,7 +140,7 @@ export const Notifications: React.FC = () => {
           <Button
             variant="ghost"
             size="sm"
-            onClick={fetchNotifications}
+            onClick={() => void fetchNotifications()}
             className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
           >
             <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} />

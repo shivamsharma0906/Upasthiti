@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   BookOpen, 
@@ -39,12 +39,12 @@ export const Subjects: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<'ALL' | 'Theory' | 'Lab'>('ALL');
 
-  const loadSubjects = async () => {
+  const loadSubjects = useCallback(async (signal?: AbortSignal) => {
     setIsLoading(true);
     setHasError(false);
     setErrorMessage('');
     try {
-      const res = await fetchStudentSubjects(user);
+      const res = await fetchStudentSubjects(user, signal);
       if (res.error) {
         setHasError(true);
         setErrorMessage(res.error);
@@ -52,18 +52,20 @@ export const Subjects: React.FC = () => {
         setSubjects(res.subjects);
         setTimetable(res.timetable);
       }
-    } catch (e: any) {
-      console.error('Failed to load subjects:', e);
+    } catch (e: unknown) {
+      if (e instanceof DOMException && e.name === 'AbortError') return;
       setHasError(true);
-      setErrorMessage(e.message || 'Unable to retrieve enrolled subjects.');
+      setErrorMessage(e instanceof Error ? e.message : 'Unable to retrieve enrolled subjects.');
     } finally {
-      setIsLoading(false);
+      if (!signal?.aborted) setIsLoading(false);
     }
-  };
+  }, [user]);
 
   useEffect(() => {
-    loadSubjects();
-  }, [user?.id, user?.program, user?.semester, user?.section]);
+    const controller = new AbortController();
+    void loadSubjects(controller.signal);
+    return () => controller.abort();
+  }, [loadSubjects]);
 
   // Filtered subjects based on search query and type filter
   const filteredSubjects = useMemo(() => {
@@ -115,7 +117,7 @@ export const Subjects: React.FC = () => {
           <Button
             variant="outline"
             size="sm"
-            onClick={loadSubjects}
+            onClick={() => void loadSubjects()}
             disabled={isLoading}
             className="gap-2 text-xs font-semibold"
           >
@@ -225,7 +227,7 @@ export const Subjects: React.FC = () => {
           <p className="text-xs text-muted-foreground max-w-md mx-auto">
             {errorMessage || 'There was an issue communicating with the institutional academic registry.'}
           </p>
-          <Button size="sm" onClick={loadSubjects} className="text-xs gap-1.5">
+          <Button size="sm" onClick={() => void loadSubjects()} className="text-xs gap-1.5">
             <RefreshCw className="h-3.5 w-3.5" />
             <span>Try Again</span>
           </Button>

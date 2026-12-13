@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { 
   Calendar as CalendarIcon, 
   Plus, 
@@ -134,29 +134,7 @@ export const Timetables: React.FC = () => {
   // Delete Timetable Confirmation Dialog state
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
-  // Load all saved timetables from backend on mount
-  useEffect(() => {
-    loadTimetables();
-  }, []);
-
-  const loadTimetables = async () => {
-    setIsLoading(true);
-    try {
-      const records = await fetchAllTimetables();
-      if (records && records.length > 0) {
-        setTimetables(records);
-        // Select first or existing selected
-        const current = records.find(r => r.id === selectedTimetableId) || records[0];
-        loadRecordIntoEditor(current);
-      }
-    } catch (e) {
-      console.error('Error loading timetables:', e);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const loadRecordIntoEditor = (rec: TimetableRecord) => {
+  const loadRecordIntoEditor = useCallback((rec: TimetableRecord) => {
     setSelectedTimetableId(rec.id);
     setProgram(rec.program);
     setDepartment(rec.department);
@@ -165,7 +143,27 @@ export const Timetables: React.FC = () => {
     setSection(rec.section);
     setAcademicSession(rec.academicSession);
     setClasses(rec.classes || []);
-  };
+  }, []);
+
+  const loadTimetables = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const records = await fetchAllTimetables();
+      if (records && records.length > 0) {
+        setTimetables(records);
+        loadRecordIntoEditor(records[0]);
+      }
+    } catch (e) {
+      console.error('Error loading timetables:', e);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [loadRecordIntoEditor]);
+
+  // Load all saved timetables from backend on mount
+  useEffect(() => {
+    void loadTimetables();
+  }, [loadTimetables]);
 
   // Switch to a new empty routine
   const handleStartNewTimetable = () => {
@@ -358,10 +356,10 @@ export const Timetables: React.FC = () => {
       if (res.timetable) {
         setSelectedTimetableId(res.timetable.id);
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast({
         title: 'Network Error',
-        description: e.message || 'Failed to persist timetable.',
+        description: e instanceof Error ? e.message : 'Failed to persist timetable.',
         variant: 'destructive',
       });
     } finally {
@@ -392,10 +390,10 @@ export const Timetables: React.FC = () => {
       if (updated.length > 0) {
         loadRecordIntoEditor(updated[0]);
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast({
         title: 'Delete Failed',
-        description: e.message || 'Error deleting routine.',
+        description: e instanceof Error ? e.message : 'Error deleting routine.',
         variant: 'destructive',
       });
     } finally {

@@ -9,108 +9,107 @@
 
 @layer base {
   :root {
-    /* Canvas & Surfaces — Tinted with subtle cool indigo resonance */
-    --background: 240 20% 98%;          /* #f8f9fd */
+    /* Canvas & Surfaces — Soft Indigo-Slate Depth */
+    --background: 234 32% 97%;          /* #f5f6fb */
     --surface: 0 0% 100%;               /* #ffffff */
-    --surface-elevated: 0 0% 100%;      /* #ffffff with elevated shadow */
-    --foreground: 245 45% 11%;          /* #0f1026 - High contrast deep indigo text */
+    --surface-elevated: 0 0% 100%;
+    --foreground: 242 47% 11%;          /* #101129 */
 
     --card: 0 0% 100%;
-    --card-foreground: 245 45% 11%;
+    --card-foreground: 242 47% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 245 45% 11%;
+    --popover-foreground: 242 47% 11%;
 
-    /* Brand Primary — Exact match to Upasthiti Logo (#2300ff / #1800ad Ultramarine Indigo) */
-    --primary: 248 100% 48%;             /* #2000f5 - Electric Ultramarine from Logo */
-    --primary-foreground: 0 0% 100%;    /* #ffffff - Crisp white */
-    --primary-subtle: 248 100% 97%;     /* #f2f4ff - Soft cool indigo tint */
+    /* Brand Primary — Refined Institutional Ultramarine Indigo */
+    --primary: 245 86% 54%;             /* #3825f2 */
+    --primary-foreground: 0 0% 100%;
+    --primary-subtle: 245 100% 97%;
 
     /* Secondary */
-    --secondary: 245 30% 96%;
-    --secondary-foreground: 245 45% 11%;
+    --secondary: 242 28% 95%;
+    --secondary-foreground: 242 47% 11%;
 
     /* Muted Elements & Text */
-    --muted: 245 25% 96%;               /* #f2f3f9 */
-    --muted-foreground: 245 15% 46%;    /* #6a6e88 */
+    --muted: 242 25% 95%;
+    --muted-foreground: 242 15% 44%;
 
     /* Accent & Hover */
-    --accent: 248 100% 97%;
-    --accent-foreground: 248 100% 45%;
+    --accent: 245 85% 96%;
+    --accent-foreground: 245 86% 48%;
 
     /* Borders & Inputs */
-    --border: 245 25% 91%;              /* #e2e4f2 */
-    --input: 245 25% 91%;
-    --ring: 248 100% 50%;               /* #2300ff */
+    --border: 240 22% 90%;
+    --input: 240 22% 89%;
+    --ring: 245 86% 54%;
 
     /* Semantic Status Tokens */
-    --success: 152 76% 36%;             /* Emerald */
+    --success: 152 74% 36%;
     --success-foreground: 0 0% 100%;
     --success-subtle: 152 76% 96%;
     --success-border: 149 60% 80%;
 
-    --warning: 38 92% 44%;              /* Amber */
+    --warning: 38 92% 45%;
     --warning-foreground: 0 0% 100%;
     --warning-subtle: 48 100% 96%;
     --warning-border: 48 96% 78%;
 
-    --danger: 346 84% 53%;              /* Crimson / Rose */
+    --danger: 346 84% 53%;
     --danger-foreground: 0 0% 100%;
     --danger-subtle: 355 100% 97%;
     --danger-border: 353 90% 86%;
 
-    --info: 248 100% 50%;               /* Electric Blue / Logo Info */
+    --info: 245 86% 54%;
     --info-foreground: 0 0% 100%;
-    --info-subtle: 248 100% 97%;
-    --info-border: 248 80% 88%;
+    --info-subtle: 245 100% 97%;
+    --info-border: 245 80% 88%;
 
     --destructive: 346 84% 53%;
     --destructive-foreground: 0 0% 100%;
 
-    /* Restrained Radii (0.5rem = 8px) */
-    --radius: 0.5rem;
+    --radius: 0.625rem;
 
     /* Sidebar Tokens */
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 245 45% 11%;
-    --sidebar-primary: 248 100% 48%;
+    --sidebar-foreground: 242 47% 11%;
+    --sidebar-primary: 245 86% 54%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 248 100% 97%;
-    --sidebar-accent-foreground: 248 100% 45%;
-    --sidebar-border: 245 25% 91%;
-    --sidebar-ring: 248 100% 50%;
+    --sidebar-accent: 245 85% 96%;
+    --sidebar-accent-foreground: 245 86% 48%;
+    --sidebar-border: 240 22% 91%;
+    --sidebar-ring: 245 86% 54%;
   }
 
   .dark {
-    /* Canvas & Surfaces (Deep Midnight Space Indigo matching #1800ad depths) */
-    --background: 248 45% 6%;           /* #070817 */
-    --surface: 248 40% 9%;              /* #0d0f22 */
-    --surface-elevated: 248 35% 13%;    /* #141733 */
-    --foreground: 240 20% 98%;          /* #f8fafc */
+    /* Canvas & Surfaces — Deep Obsidian Indigo */
+    --background: 242 44% 6%;           /* #090a18 */
+    --surface: 242 38% 10%;             /* #101224 */
+    --surface-elevated: 242 34% 14%;
+    --foreground: 240 20% 98%;
 
-    --card: 248 40% 9%;
+    --card: 242 38% 10%;
     --card-foreground: 240 20% 98%;
 
-    --popover: 248 40% 9%;
+    --popover: 242 38% 10%;
     --popover-foreground: 240 20% 98%;
 
-    /* Brand Primary — Vivid Electric Ultramarine for Dark Mode */
-    --primary: 248 100% 64%;            /* #4f35ff - Luminous logo ultramarine */
+    /* Brand Primary — Luminous Electric Indigo */
+    --primary: 245 96% 66%;
     --primary-foreground: 0 0% 100%;
-    --primary-subtle: 248 70% 14%;      /* #13163a */
+    --primary-subtle: 245 65% 15%;
 
-    --secondary: 248 30% 14%;
+    --secondary: 242 28% 15%;
     --secondary-foreground: 240 20% 98%;
 
-    --muted: 248 30% 13%;
-    --muted-foreground: 245 20% 65%;    /* #9498bd */
+    --muted: 242 28% 14%;
+    --muted-foreground: 242 18% 66%;
 
-    --accent: 248 30% 14%;
+    --accent: 242 30% 16%;
     --accent-foreground: 240 20% 98%;
 
-    --border: 248 25% 18%;              /* #1c2044 */
-    --input: 248 25% 18%;
-    --ring: 248 100% 64%;
+    --border: 242 26% 18%;
+    --input: 242 26% 19%;
+    --ring: 245 96% 66%;
 
     /* Semantic Status Tokens (Dark) */
     --success: 152 70% 45%;
@@ -128,22 +127,22 @@
     --danger-subtle: 346 60% 12%;
     --danger-border: 346 50% 22%;
 
-    --info: 248 100% 64%;
+    --info: 245 96% 66%;
     --info-foreground: 0 0% 100%;
-    --info-subtle: 248 60% 12%;
-    --info-border: 248 50% 25%;
+    --info-subtle: 245 60% 12%;
+    --info-border: 245 50% 25%;
 
     --destructive: 346 84% 58%;
     --destructive-foreground: 0 0% 100%;
 
-    --sidebar-background: 248 45% 8%;   /* #0a0c1f */
+    --sidebar-background: 242 42% 8%;
     --sidebar-foreground: 240 20% 98%;
-    --sidebar-primary: 248 100% 64%;
+    --sidebar-primary: 245 96% 66%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 248 30% 13%;
+    --sidebar-accent: 242 30% 15%;
     --sidebar-accent-foreground: 240 20% 98%;
-    --sidebar-border: 248 25% 16%;
-    --sidebar-ring: 248 100% 64%;
+    --sidebar-border: 242 26% 17%;
+    --sidebar-ring: 245 96% 66%;
   }
 }
 
@@ -161,24 +160,81 @@
     @apply font-heading tracking-tight text-foreground font-semibold;
   }
 
-  /* Monospaced numeric alignment for metrics & tabular data */
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Subtle polished scrollbars */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.22);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.38);
   }
 }
 
 @layer components {
+  /* Atmospheric Canvas Backdrop */
+  .app-canvas-bg {
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(ellipse 75% 55% at 10% -5%, hsl(var(--primary) / 0.08), transparent 65%),
+      radial-gradient(ellipse 60% 50% at 95% 105%, rgba(16, 185, 129, 0.05), transparent 65%);
+  }
+
+  .dark .app-canvas-bg {
+    background-image:
+      radial-gradient(ellipse 75% 55% at 10% -5%, hsl(var(--primary) / 0.14), transparent 65%),
+      radial-gradient(ellipse 60% 50% at 95% 105%, rgba(56, 189, 248, 0.07), transparent 65%);
+  }
+
+  /* Geometric Grid Overlay for Auth / Highlight Panels */
+  .auth-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  /* Portal Hero Banner Surface */
+  .hero-surface {
+    @apply relative overflow-hidden rounded-2xl border border-border/80 bg-card shadow-soft;
+    background-image: linear-gradient(
+      135deg,
+      hsl(var(--card)) 0%,
+      hsl(var(--card)) 55%,
+      hsl(var(--primary) / 0.055) 100%
+    );
+  }
+
+  .dark .hero-surface {
+    background-image: linear-gradient(
+      135deg,
+      hsl(var(--card)) 0%,
+      hsl(var(--card)) 50%,
+      hsl(var(--primary) / 0.12) 100%
+    );
+  }
+
   /* Institutional Product Cards */
   .product-card {
-    @apply bg-card text-card-foreground border border-border rounded-lg shadow-subtle transition-all duration-150;
+    @apply bg-card/95 text-card-foreground border border-border/80 rounded-xl shadow-subtle transition-all duration-200;
   }
 
   .product-card-hover {
-    @apply product-card hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-soft;
+    @apply product-card hover:border-primary/30 hover:shadow-soft hover:-translate-y-0.5;
   }
 
   .product-card-elevated {
-    @apply bg-card text-card-foreground border border-border rounded-xl shadow-soft;
+    @apply bg-card text-card-foreground border border-border/80 rounded-2xl shadow-soft;
   }
 
   /* Status Pill Base */

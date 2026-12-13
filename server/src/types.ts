@@ -16,13 +16,77 @@ export interface UserRecord {
   semester?: string;
   section?: string;
   academicSession?: string;
+  employeeId?: string;
+  designation?: string;
+  joiningDate?: string;
+  passwordChangedAt?: number;
+  tokenVersion?: number;
+}
+
+export interface ClassRecord {
+  id: string;
+  facultyId: string;
+  facultyName?: string;
+  subject: string;
+  subjectCode: string;
+  program: string;
+  department: string;
+  year: string;
+  semester: string;
+  section: string;
+  academicSession: string;
+  type: "theory" | "lab" | "tutorial";
+  room?: string;
+  schedule?: string;
+  day?: string;
+  startTime?: string;
+  endTime?: string;
+  slots?: Array<{
+    day: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday';
+    startTime: string;
+    endTime: string;
+    room?: string;
+  }>;
+  createdAt: number;
+}
+
+export interface FacultyTimetablePeriod {
+  id: string;
+  classId?: string;
+  day: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday';
+  startTime: string; // HH:mm
+  endTime: string;   // HH:mm
+  displayTime: string; // "14:00–15:40"
+  subject: string;
+  subjectCode: string;
+  section: string;
+  program: string;
+  department: string;
+  year?: string;
+  semester: string;
+  academicSession: string;
+  room: string;
+  type: 'theory' | 'lab' | 'tutorial';
+  facultyName?: string;
+  conflict?: boolean;
+  conflictWith?: string[];
 }
 
 export interface SessionRecord {
   id: string;
+  sessionCode?: string;
   teacherId: string;
   department: string;
+  program?: string;
+  year?: string;
+  semester?: string;
+  academicSession?: string;
   subject: string;
+  subjectCode?: string;
+  section?: string;
+  room?: string;
+  classId?: string;
+  status?: 'active' | 'completed' | 'cancelled';
   startTime: string; // HH:mm
   endTime: string;   // HH:mm
   startDate: string; // YYYY-MM-DD
@@ -71,6 +135,7 @@ export interface TimetableRecord {
   semester: string;
   section: string;
   academicSession: string;
+  isPublished?: boolean;
   classes: TimetableClassEntry[];
   createdAt: number;
   updatedAt: number;

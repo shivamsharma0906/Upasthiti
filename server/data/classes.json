@@ -1,0 +1,114 @@
+[
+  {
+    "id": "cls-os-aiml-a",
+    "facultyId": "teacher-demo-id",
+    "facultyName": "Teacher Demo",
+    "subject": "Operating Systems",
+    "subjectCode": "CS301",
+    "program": "B.Tech Computer Science & Engineering",
+    "department": "Computer Science & Engineering",
+    "year": "3rd Year",
+    "semester": "5th Semester",
+    "section": "AIML-A",
+    "academicSession": "2024-2025",
+    "type": "theory",
+    "room": "7009",
+    "schedule": "Tuesday, Friday 14:00 - 15:40",
+    "day": "Tuesday",
+    "startTime": "14:00",
+    "endTime": "15:40",
+    "slots": [
+      {
+        "day": "Tuesday",
+        "startTime": "14:00",
+        "endTime": "15:40",
+        "room": "7009"
+      },
+      {
+        "day": "Friday",
+        "startTime": "14:00",
+        "endTime": "15:40",
+        "room": "7009"
+      }
+    ],
+    "createdAt": 1727913600000
+  },
+  {
+    "id": "cls-oop-aiml-a",
+    "facultyId": "teacher-demo-id",
+    "facultyName": "Teacher Demo",
+    "subject": "Object Oriented Programming",
+    "subjectCode": "CS501",
+    "program": "B.Tech Computer Science & Engineering",
+    "department": "Computer Science & Engineering",
+    "year": "3rd Year",
+    "semester": "5th Semester",
+    "section": "AIML-A",
+    "academicSession": "2024-2025",
+    "type": "theory",
+    "room": "7009",
+    "schedule": "Tuesday 15:40 - 17:20, Friday 11:30 - 13:10",
+    "day": "Tuesday",
+    "startTime": "15:40",
+    "endTime": "17:20",
+    "slots": [
+      {
+        "day": "Tuesday",
+        "startTime": "15:40",
+        "endTime": "17:20",
+        "room": "7009"
+      },
+      {
+        "day": "Friday",
+        "startTime": "11:30",
+        "endTime": "13:10",
+        "room": "7009"
+      }
+    ],
+    "createdAt": 1727913600000
+  },
+  {
+    "id": "cls-ooplab-aiml-a",
+    "facultyId": "6a99ac8e-2e05-48a6-b07e-b78630d0e08d",
+    "facultyName": "rajesh",
+    "subject": "Object Oriented Programming Lab",
+    "subjectCode": "CS501L",
+    "program": "B.Tech Computer Science & Engineering",
+    "department": "Computer Science & Engineering",
+    "year": "3rd Year",
+    "semester": "5th Semester",
+    "section": "AIML-A",
+    "academicSession": "2024-2025",
+    "type": "lab",
+    "room": "13013",
+    "schedule": "Tuesday 09:00 - 11:30",
+    "day": "Tuesday",
+    "startTime": "09:00",
+    "endTime": "11:30",
+    "slots": [
+      {
+        "day": "Tuesday",
+        "startTime": "09:00",
+        "endTime": "11:30",
+        "room": "13013"
+      }
+    ],
+    "createdAt": 1727913600000
+  },
+  {
+    "id": "c8450cda-6e2f-48ec-885c-ccdf72c11551",
+    "facultyId": "6a99ac8e-2e05-48a6-b07e-b78630d0e08d",
+    "facultyName": "rajesh",
+    "subject": "da",
+    "subjectCode": "PCCC203",
+    "program": "B.Tech Computer Science & Engineering",
+    "department": "Computer Science & Engineering",
+    "year": "3rd Year",
+    "semester": "5th Semester",
+    "section": "Section A",
+    "academicSession": "2024-2025",
+    "type": "theory",
+    "room": "Room 101",
+    "createdAt": 1797141521806
+  }
+]

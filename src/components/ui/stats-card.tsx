@@ -26,15 +26,15 @@ export const StatsCard: React.FC<StatsCardProps> = ({
   return (
     <div
       className={cn(
-        "bg-card text-card-foreground border border-border rounded-lg p-5 shadow-subtle hover:border-border/80 transition-all duration-150 flex flex-col justify-between",
+        "relative overflow-hidden bg-gradient-to-br from-card via-card to-primary/[0.03] dark:to-primary/[0.07] text-card-foreground border border-border/80 rounded-xl p-5 shadow-subtle hover:shadow-soft hover:border-primary/30 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between group",
         className
       )}
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
           {title}
         </span>
-        <div className="h-8 w-8 rounded-md bg-muted/60 dark:bg-muted/40 border border-border/50 flex items-center justify-center text-muted-foreground">
+        <div className="h-9 w-9 rounded-lg bg-primary/10 text-primary border border-primary/15 flex items-center justify-center group-hover:scale-105 group-hover:bg-primary/15 transition-all duration-200 shrink-0">
           <Icon className="h-4 w-4" />
         </div>
       </div>

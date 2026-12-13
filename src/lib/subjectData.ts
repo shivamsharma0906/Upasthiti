@@ -1,4 +1,16 @@
-import { DayOfWeek, TimetableRecord, fetchAllTimetables, matchStudentTimetable } from './timetableData';
+import { apiGet, getErrorMessage } from '@/lib/api';
+import {
+  AuthoritativeAttendanceLog,
+  AuthoritativeSession,
+  calculateAttendanceSummary,
+} from '@/lib/attendanceStatus';
+import {
+  DayOfWeek,
+  StudentAcademicProfile,
+  TimetableRecord,
+  fetchTimetablesWithStatus,
+  matchStudentTimetable,
+} from './timetableData';
 
 export interface SubjectScheduleItem {
   day: DayOfWeek;
@@ -16,28 +28,30 @@ export interface StudentSubject {
   semester: string;
   section: string;
   academicSession: string;
-  attendancePercentage: number | null; // null if real attendance is unavailable -> shows '--'
+  attendancePercentage: number | null;
   classesConducted: number;
   classesAttended: number;
   schedule: SubjectScheduleItem[];
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
+function normKey(value = ''): string {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
 
 /**
- * Extracts unique academic subjects from the student's assigned timetable,
- * and attaches real attendance rates if sessions & attendance logs are present.
+ * Extracts unique academic subjects from the student's matched timetable,
+ * and computes real attendance using the unified attendance rules.
  */
 export function getSubjectsFromTimetable(
   timetable: TimetableRecord | null | undefined,
-  sessions: any[] = [],
-  attendanceLogs: any[] = []
+  sessions: AuthoritativeSession[] = [],
+  attendanceLogs: AuthoritativeAttendanceLog[] = [],
+  studentId?: string
 ): StudentSubject[] {
   if (!timetable || !timetable.classes || timetable.classes.length === 0) {
     return [];
   }
 
-  // Filter out non-academic periods like recess and free slots
   const academicPeriods = timetable.classes.filter(
     (c) => c.type !== 'recess' && c.type !== 'free' && c.subject && c.subject.trim() !== ''
   );
@@ -56,9 +70,10 @@ export function getSubjectsFromTimetable(
 
     if (existing) {
       existing.schedule.push(scheduleItem);
-      // Merge faculty if not already listed
       if (period.faculty && !existing.faculty.includes(period.faculty)) {
-        existing.faculty = existing.faculty ? `${existing.faculty}, ${period.faculty}` : period.faculty;
+        existing.faculty = existing.faculty
+          ? `${existing.faculty}, ${period.faculty}`
+          : period.faculty;
       }
       if ((!existing.code || existing.code === 'ACAD') && period.subjectCode) {
         existing.code = period.subjectCode;
@@ -77,7 +92,7 @@ export function getSubjectsFromTimetable(
         semester: timetable.semester,
         section: timetable.section,
         academicSession: timetable.academicSession,
-        attendancePercentage: null, // default '--'
+        attendancePercentage: null,
         classesConducted: 0,
         classesAttended: 0,
         schedule: [scheduleItem],
@@ -85,23 +100,31 @@ export function getSubjectsFromTimetable(
     }
   }
 
-  // Calculate real attendance for each subject from sessions and logs if available
   if (sessions.length > 0) {
     subjectMap.forEach((subject) => {
+      const subNameNorm = normKey(subject.name);
+      const subCodeNorm = normKey(subject.code);
+
       const matchingSessions = sessions.filter((s) => {
-        const sSub = (s.subject || '').toLowerCase().trim();
-        const subName = subject.name.toLowerCase().trim();
-        return sSub === subName || sSub.includes(subName) || subName.includes(sSub);
+        if (s.status === 'cancelled') return false;
+        const sSubNorm = normKey(s.subject || '');
+        const sCodeNorm = normKey(s.subjectCode || '');
+        return (
+          (subNameNorm && sSubNorm === subNameNorm) ||
+          (subCodeNorm && subCodeNorm !== 'acad' && (sCodeNorm === subCodeNorm || sSubNorm === subCodeNorm))
+        );
       });
 
       if (matchingSessions.length > 0) {
-        const matchingIds = new Set(matchingSessions.map((s) => s.id));
-        const attendedCount = attendanceLogs.filter((log) => matchingIds.has(log.sessionId)).length;
-        const conductedCount = matchingSessions.length;
+        const summary = calculateAttendanceSummary({
+          sessions: matchingSessions,
+          logs: attendanceLogs,
+          studentId,
+        });
 
-        subject.classesConducted = conductedCount;
-        subject.classesAttended = attendedCount;
-        subject.attendancePercentage = conductedCount > 0 ? Math.round((attendedCount / conductedCount) * 100) : null;
+        subject.classesConducted = summary.total;
+        subject.classesAttended = summary.attended;
+        subject.attendancePercentage = summary.total > 0 ? summary.rate : null;
       }
     });
   }
@@ -110,53 +133,56 @@ export function getSubjectsFromTimetable(
 }
 
 /**
- * Loads real subject data for the logged-in student using their academic profile,
- * assigned timetable, and attendance records.
+ * Loads real subject data for the logged-in student using their matched timetable
+ * and authoritative attendance records. Never fabricates or falls back to another department.
  */
-export async function fetchStudentSubjects(user: any): Promise<{
+export async function fetchStudentSubjects(
+  user: StudentAcademicProfile | null | undefined,
+  signal?: AbortSignal
+): Promise<{
   subjects: StudentSubject[];
   timetable: TimetableRecord | null;
+  isTimetableMatched: boolean;
   error?: string;
 }> {
   try {
-    const token = localStorage.getItem('ems_token');
-    const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
-
-    // Parallel fetch of timetables, sessions, and student attendance logs
-    const [timetables, attRes, sessRes] = await Promise.all([
-      fetchAllTimetables(),
-      fetch(`${API_BASE}/attendance`, { headers }).catch(() => null),
-      fetch(`${API_BASE}/sessions`, { headers }).catch(() => null),
+    const [ttResult, attData, sessData] = await Promise.all([
+      fetchTimetablesWithStatus({ signal, user }),
+      apiGet<{ attendance?: AuthoritativeAttendanceLog[] }>('/attendance', { signal }),
+      apiGet<{ sessions?: AuthoritativeSession[] }>('/sessions', { signal }),
     ]);
 
-    let attendanceLogs: any[] = [];
-    let sessions: any[] = [];
-
-    if (attRes && attRes.ok) {
-      const attData = await attRes.json();
-      const studentId = user?.id;
-      const allLogs = attData.attendance || [];
-      attendanceLogs = studentId ? allLogs.filter((l: any) => l.studentId === studentId) : allLogs;
+    if (ttResult.error && ttResult.timetables.length === 0) {
+      return {
+        subjects: [],
+        timetable: null,
+        isTimetableMatched: false,
+        error: ttResult.error,
+      };
     }
 
-    if (sessRes && sessRes.ok) {
-      const sessData = await sessRes.json();
-      sessions = sessData.sessions || [];
+    const allLogs = attData.attendance || [];
+    const attendanceLogs = user?.id
+      ? allLogs.filter((l) => l.studentId === user.id)
+      : allLogs;
+    const sessions = sessData.sessions || [];
+
+    const { timetable, isMatched } = matchStudentTimetable(ttResult.timetables, user);
+    if (!timetable || !isMatched) {
+      return { subjects: [], timetable: null, isTimetableMatched: false };
     }
 
-    // Match student's assigned timetable
-    const { timetable } = matchStudentTimetable(timetables, user);
-
-    // If student has no assigned profile or no timetable, return empty subjects list
-    if (!timetable) {
-      return { subjects: [], timetable: null };
+    const subjects = getSubjectsFromTimetable(timetable, sessions, attendanceLogs, user?.id);
+    return { subjects, timetable, isTimetableMatched: true };
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err;
     }
-
-    const subjects = getSubjectsFromTimetable(timetable, sessions, attendanceLogs);
-
-    return { subjects, timetable };
-  } catch (err: any) {
-    console.error('Error fetching student subjects:', err);
-    return { subjects: [], timetable: null, error: err.message || 'Failed to fetch student subjects' };
+    return {
+      subjects: [],
+      timetable: null,
+      isTimetableMatched: false,
+      error: getErrorMessage(err, 'Failed to load enrolled subjects.'),
+    };
   }
 }

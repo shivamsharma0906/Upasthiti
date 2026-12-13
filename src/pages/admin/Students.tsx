@@ -1,224 +1,338 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { 
-  GraduationCap, 
-  Search, 
-  UserPlus, 
-  Trash2, 
-  Mail, 
-  BookOpen, 
-  Plus
+import {
+  GraduationCap,
+  Search,
+  UserPlus,
+  Trash2,
+  Mail,
+  BookOpen,
+  Plus,
+  RefreshCw,
+  AlertCircle,
 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
-
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
+import { apiDelete, apiGet, apiPost, getErrorMessage } from '@/lib/api';
 
 interface Student {
   id: string;
   name: string;
   email: string;
-  class: string;
+  department: string;
+  program: string;
+  section: string;
   rollNumber: string;
-  status: 'active' | 'suspended';
 }
 
 export const Students = () => {
   const [search, setSearch] = useState('');
   const [students, setStudents] = useState<Student[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [newName, setNewName] = useState('');
   const [newEmail, setNewEmail] = useState('');
-  const [newClass, setNewClass] = useState('');
+  const [newPassword, setNewPassword] = useState('student123');
+  const [newDepartment, setNewDepartment] = useState('Computer Science & Engineering');
+  const [newRollNumber, setNewRollNumber] = useState('');
 
-  useEffect(() => {
-    let isMounted = true;
-    const fetchUsers = async () => {
-      try {
-        const token = localStorage.getItem('ems_token');
-        const res = await fetch(`${API_BASE}/users`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        });
-        if (res.ok) {
-          const data = await res.json();
-          const studentList: Student[] = (data.users || [])
-            .filter((u: any) => u.role === 'student')
-            .map((u: any) => ({
-              id: u.id,
-              name: u.name,
-              email: u.email,
-              class: 'Not assigned yet',
-              rollNumber: 'Not assigned yet',
-              status: 'active' as const,
-            }));
-          if (isMounted) setStudents(studentList);
-        }
-      } catch (err) {
-        console.error('Failed to load students:', err);
-      } finally {
-        if (isMounted) setIsLoading(false);
-      }
-    };
-
-    fetchUsers();
-    return () => {
-      isMounted = false;
-    };
+  const fetchUsers = useCallback(async (signal?: AbortSignal) => {
+    setIsLoading(true);
+    setApiError(null);
+    try {
+      const data = await apiGet<{
+        users?: Array<{
+          id: string;
+          name: string;
+          email: string;
+          role: string;
+          department?: string;
+          program?: string;
+          section?: string;
+          rollNumber?: string;
+        }>;
+      }>('/users', { signal });
+      const studentList: Student[] = (data.users || [])
+        .filter((u) => u.role === 'student')
+        .map((u) => ({
+          id: u.id,
+          name: u.name,
+          email: u.email,
+          department: u.department || 'Not assigned yet',
+          program: u.program || '',
+          section: u.section || '',
+          rollNumber: u.rollNumber || 'Not assigned yet',
+        }));
+      setStudents(studentList);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      setApiError(getErrorMessage(err, 'Failed to load student records.'));
+    } finally {
+      if (!signal?.aborted) setIsLoading(false);
+    }
   }, []);
 
-  const handleAddStudent = (e: React.FormEvent) => {
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetchUsers(controller.signal);
+    return () => controller.abort();
+  }, [fetchUsers]);
+
+  const handleAddStudent = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newName || !newEmail) {
+    if (!newName.trim() || !newEmail.trim() || !newPassword.trim()) {
       toast({
-        title: "Validation Error",
-        description: "Please fill in the student details.",
-        variant: "destructive",
+        title: 'Validation Error',
+        description: 'Please enter student name, email, and initial password.',
+        variant: 'destructive',
       });
       return;
     }
 
-    const newStudent: Student = {
-      id: Date.now().toString(),
-      name: newName,
-      email: newEmail.toLowerCase(),
-      class: newClass.trim() || 'Not assigned yet',
-      rollNumber: 'Not assigned yet',
-      status: 'active'
-    };
+    setIsSubmitting(true);
+    try {
+      const res = await apiPost<{
+        user: {
+          id: string;
+          name: string;
+          email: string;
+          department?: string;
+          program?: string;
+          section?: string;
+          rollNumber?: string;
+        };
+      }>('/admin/users', {
+        name: newName.trim(),
+        email: newEmail.trim().toLowerCase(),
+        password: newPassword,
+        role: 'student',
+        department: newDepartment.trim(),
+        rollNumber: newRollNumber.trim() || undefined,
+      });
 
-    setStudents([...students, newStudent]);
-    setNewName('');
-    setNewEmail('');
-    setNewClass('');
-
-    toast({
-      title: "Student Added",
-      description: `Successfully enrolled ${newStudent.name}.`,
-    });
+      setStudents((prev) => [
+        ...prev,
+        {
+          id: res.user.id,
+          name: res.user.name,
+          email: res.user.email,
+          department: res.user.department || 'Not assigned yet',
+          program: res.user.program || '',
+          section: res.user.section || '',
+          rollNumber: res.user.rollNumber || 'Not assigned yet',
+        },
+      ]);
+      setNewName('');
+      setNewEmail('');
+      setNewRollNumber('');
+      toast({
+        title: 'Student Provisioned',
+        description: `Successfully created institutional account for ${res.user.name}.`,
+      });
+    } catch (err) {
+      toast({
+        title: 'Provisioning Failed',
+        description: getErrorMessage(err, 'Could not create student record.'),
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleDelete = (id: string, name: string) => {
-    setStudents(students.filter(s => s.id !== id));
-    toast({
-      title: "Student Removed",
-      description: `Successfully deleted ${name} from records.`,
-      variant: "destructive"
-    });
+  const handleDelete = async (id: string, name: string) => {
+    try {
+      await apiDelete(`/admin/users/${id}`);
+      setStudents((prev) => prev.filter((s) => s.id !== id));
+      toast({
+        title: 'Student Removed',
+        description: `Successfully deleted ${name} from institutional records.`,
+      });
+    } catch (err) {
+      toast({
+        title: 'Removal Failed',
+        description: getErrorMessage(err, 'Could not delete student account.'),
+        variant: 'destructive',
+      });
+    }
   };
 
-  const filteredStudents = students.filter(s => 
-    s.name.toLowerCase().includes(search.toLowerCase()) || 
-    s.email.toLowerCase().includes(search.toLowerCase()) || 
-    s.class.toLowerCase().includes(search.toLowerCase())
+  const filteredStudents = students.filter(
+    (s) =>
+      s.name.toLowerCase().includes(search.toLowerCase()) ||
+      s.email.toLowerCase().includes(search.toLowerCase()) ||
+      s.department.toLowerCase().includes(search.toLowerCase()) ||
+      s.rollNumber.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold font-heading text-foreground tracking-tight">Student Directory & Enrollment</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">Manage institutional student registrations, roll assignments, and enrollment credentials.</p>
+          <h1 className="text-2xl font-bold font-heading text-foreground tracking-tight">
+            Student Enrollment & Directory
+          </h1>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Administer institutional student registrations, academic allocations, and roll assignments.
+          </p>
         </div>
+        <Button variant="outline" size="sm" onClick={() => void fetchUsers()} disabled={isLoading}>
+          <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${isLoading ? 'animate-spin' : ''}`} />
+          Refresh
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column: Search & List */}
         <div className="lg:col-span-2 space-y-4">
           <div className="relative">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input 
-              placeholder="Search students by name, email..." 
-              value={search} 
-              onChange={(e) => setSearch(e.target.value)} 
+            <Input
+              placeholder="Search students by name, email, roll number, or department..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
               className="pl-9"
             />
           </div>
 
-          <div className="space-y-3">
-            {filteredStudents.length > 0 ? (
-              filteredStudents.map((student) => (
-                <Card key={student.id} className="hover:shadow-sm transition-shadow">
-                  <CardContent className="p-4 flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 bg-primary/10 text-primary rounded-full flex items-center justify-center font-bold font-mono text-sm">
-                        {student.name.charAt(0)}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">
+                Registered Students ({filteredStudents.length})
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {isLoading ? (
+                <p className="text-xs text-muted-foreground py-6 text-center">Loading student directory...</p>
+              ) : apiError ? (
+                <div className="text-center py-6 space-y-2">
+                  <AlertCircle className="h-6 w-6 text-destructive mx-auto" />
+                  <p className="text-xs text-destructive">{apiError}</p>
+                  <Button size="sm" variant="outline" onClick={() => void fetchUsers()}>
+                    Retry
+                  </Button>
+                </div>
+              ) : filteredStudents.length === 0 ? (
+                <div className="text-center py-8 text-xs text-muted-foreground">
+                  <GraduationCap className="h-8 w-8 mx-auto mb-2 opacity-40" />
+                  No students match your search query.
+                </div>
+              ) : (
+                filteredStudents.map((student) => (
+                  <div
+                    key={student.id}
+                    className="flex items-center justify-between p-3.5 border border-border rounded-lg gap-3"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-semibold text-sm text-foreground">{student.name}</span>
+                        <Badge variant="outline" className="text-[10px] font-mono">
+                          {student.rollNumber}
+                        </Badge>
                       </div>
-                      <div>
-                        <h4 className="font-semibold text-sm text-foreground">{student.name}</h4>
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground mt-0.5">
-                          <span className="flex items-center gap-1"><Mail className="h-3 w-3" /> {student.email}</span>
-                          <span>•</span>
-                          <span className="flex items-center gap-1"><BookOpen className="h-3 w-3" /> {student.class}</span>
-                          <span>•</span>
-                          <span className="font-mono">Roll: {student.rollNumber}</span>
-                        </div>
-                      </div>
+                      <p className="text-xs text-muted-foreground flex items-center gap-1.5 truncate">
+                        <Mail className="h-3 w-3 shrink-0" />
+                        {student.email}
+                      </p>
+                      <p className="text-xs text-muted-foreground flex items-center gap-1.5 truncate">
+                        <BookOpen className="h-3 w-3 shrink-0" />
+                        {student.department}
+                        {student.section ? ` • ${student.section}` : ''}
+                      </p>
                     </div>
-
-                    <div className="flex items-center gap-2">
-                      <Badge className={`text-xs border-0 ${student.status === 'active' ? 'bg-emerald-500 hover:bg-emerald-600 text-white' : 'bg-amber-500 hover:bg-amber-600 text-white'}`}>
-                        {student.status}
-                      </Badge>
-                      <Button variant="ghost" size="icon" onClick={() => handleDelete(student.id, student.name)} className="text-destructive hover:bg-destructive/10">
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
-            ) : (
-              <div className="text-center p-12 border border-dashed rounded-2xl bg-muted/20">
-                <p className="text-muted-foreground text-sm">
-                  {students.length === 0 ? 'No students enrolled yet.' : 'No students found matching search filters.'}
-                </p>
-              </div>
-            )}
-          </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => void handleDelete(student.id, student.name)}
+                      className="text-destructive hover:bg-destructive/10 shrink-0"
+                      aria-label={`Delete ${student.name}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))
+              )}
+            </CardContent>
+          </Card>
         </div>
 
-        {/* Right Column: Register Student */}
         <div>
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
-                <UserPlus className="h-5 w-5 text-primary" /> Register Student
+                <UserPlus className="h-5 w-5 text-primary" />
+                Provision Student
               </CardTitle>
-              <CardDescription>Add a new student profile</CardDescription>
+              <CardDescription>Create a persistent student record</CardDescription>
             </CardHeader>
             <CardContent>
-              <form onSubmit={handleAddStudent} className="space-y-4">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-foreground">Full Name</label>
-                  <Input 
-                    placeholder="Enter full name" 
-                    value={newName} 
-                    onChange={(e) => setNewName(e.target.value)} 
+              <form onSubmit={handleAddStudent} className="space-y-3.5">
+                <div className="space-y-1">
+                  <label htmlFor="admin-stu-name" className="text-xs font-semibold text-foreground">
+                    Full Name
+                  </label>
+                  <Input
+                    id="admin-stu-name"
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    placeholder="e.g. Ananya Roy"
                     required
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-foreground">Email Address</label>
-                  <Input 
-                    type="email" 
-                    placeholder="student@school.com" 
-                    value={newEmail} 
-                    onChange={(e) => setNewEmail(e.target.value)} 
+                <div className="space-y-1">
+                  <label htmlFor="admin-stu-email" className="text-xs font-semibold text-foreground">
+                    Institutional Email
+                  </label>
+                  <Input
+                    id="admin-stu-email"
+                    type="email"
+                    value={newEmail}
+                    onChange={(e) => setNewEmail(e.target.value)}
+                    placeholder="student@college.edu"
                     required
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-foreground">Class / Section (Optional)</label>
-                  <Input 
-                    placeholder="e.g. Grade 10 - A" 
-                    value={newClass} 
-                    onChange={(e) => setNewClass(e.target.value)} 
+                <div className="space-y-1">
+                  <label htmlFor="admin-stu-roll" className="text-xs font-semibold text-foreground">
+                    Roll Number
+                  </label>
+                  <Input
+                    id="admin-stu-roll"
+                    value={newRollNumber}
+                    onChange={(e) => setNewRollNumber(e.target.value)}
+                    placeholder="e.g. 13030824099"
                   />
                 </div>
-                <Button type="submit" className="w-full mt-2 gap-2">
-                  <Plus className="h-4 w-4" /> Register Student
+                <div className="space-y-1">
+                  <label htmlFor="admin-stu-dept" className="text-xs font-semibold text-foreground">
+                    Department
+                  </label>
+                  <Input
+                    id="admin-stu-dept"
+                    value={newDepartment}
+                    onChange={(e) => setNewDepartment(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="admin-stu-pass" className="text-xs font-semibold text-foreground">
+                    Initial Password
+                  </label>
+                  <Input
+                    id="admin-stu-pass"
+                    type="password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    minLength={6}
+                    required
+                  />
+                </div>
+                <Button type="submit" disabled={isSubmitting} className="w-full gap-1.5">
+                  <Plus className="h-4 w-4" />
+                  {isSubmitting ? 'Creating...' : 'Create Student'}
                 </Button>
               </form>
             </CardContent>

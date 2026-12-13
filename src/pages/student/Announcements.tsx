@@ -17,9 +17,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
+import { apiGet, getErrorMessage } from '@/lib/api';
 import { cn } from '@/lib/utils';
-
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
 
 interface AnnouncementItem {
   id: string;
@@ -41,29 +40,28 @@ export const Announcements: React.FC = () => {
 
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [apiError, setApiError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [priorityFilter, setPriorityFilter] = useState<'all' | 'urgent' | 'important' | 'general'>('all');
 
-  const fetchAnnouncements = async () => {
+  const fetchAnnouncements = async (signal?: AbortSignal) => {
     setIsLoading(true);
+    setApiError(null);
     try {
-      const token = localStorage.getItem('ems_token');
-      const res = await fetch(`${API_BASE}/announcements`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setAnnouncements(data.announcements || []);
-      }
+      const data = await apiGet<{ announcements?: AnnouncementItem[] }>('/announcements', { signal });
+      setAnnouncements(data.announcements || []);
     } catch (err) {
-      console.error('Failed to load announcements:', err);
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      setApiError(getErrorMessage(err, 'Failed to load announcements.'));
     } finally {
-      setIsLoading(false);
+      if (!signal?.aborted) setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchAnnouncements();
+    const controller = new AbortController();
+    void fetchAnnouncements(controller.signal);
+    return () => controller.abort();
   }, [user?.id]);
 
   const filteredAnnouncements = useMemo(() => {
@@ -110,7 +108,7 @@ export const Announcements: React.FC = () => {
           <Button
             variant="outline"
             size="sm"
-            onClick={fetchAnnouncements}
+            onClick={() => void fetchAnnouncements()}
             disabled={isLoading}
             className="gap-2 text-xs font-semibold"
           >

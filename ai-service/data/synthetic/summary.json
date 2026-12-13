@@ -1,0 +1,20 @@
+{
+  "university": "Nalanda Synthetic Institute of Technology",
+  "reference_date": "2026-10-15",
+  "seed": 2026,
+  "counts": {
+    "departments": 5,
+    "sections": 15,
+    "subjects": 30,
+    "faculty": 30,
+    "students": 500,
+    "faculty_assignments": 90,
+    "timetables": 15,
+    "sessions": 1365,
+    "attendance_records": 37052,
+    "assignments": 60,
+    "exams": 60,
+    "leave_requests": 60
+  },
+  "is_synthetic_demo": true
+}

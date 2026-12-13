@@ -1,164 +1,160 @@
 import jwt, { SignOptions, JwtPayload } from "jsonwebtoken";
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import { Request, Response, NextFunction } from "express";
 import { Role, UserRecord } from "./types";
 import { readUsers } from "./storage";
 
-// Move this to environment variables in production
-const JWT_SECRET = process.env.JWT_SECRET || "dev_secret_change_me";
+const DEFAULT_DEV_SECRET = "dev_secret_change_me";
+
+function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET?.trim();
+  if (process.env.NODE_ENV === "production") {
+    if (!secret || secret === DEFAULT_DEV_SECRET || secret.length < 16) {
+      throw new Error(
+        "FATAL: JWT_SECRET must be configured with a strong secret (>= 16 chars) in production."
+      );
+    }
+    return secret;
+  }
+  return secret || DEFAULT_DEV_SECRET;
+}
+
+export function validateSecurityConfig(): void {
+  // Triggers production secret validation at startup
+  getJwtSecret();
+}
 
 export interface AuthRequest extends Request {
   user?: Omit<UserRecord, "passwordHash">;
 }
 
-// Improved JWT payload interface
-interface JWTPayload extends JwtPayload {
-  id: string;
+interface BaseJwtPayload extends JwtPayload {
+  id?: string;
   sub?: string;
-  name?: string;
-  admin?: boolean;
+  tokenVersion?: number;
 }
 
 export function signJwt<T extends object>(
   payload: T,
-  expiresIn: string | number = "2h"
+  expiresIn: SignOptions["expiresIn"] = (process.env.JWT_EXPIRES_IN as SignOptions["expiresIn"]) || "7d"
 ): string {
   try {
-    // Validate JWT_SECRET
-    if (!JWT_SECRET || JWT_SECRET === "dev_secret_change_me") {
-      console.warn("Using default JWT secret - not recommended for production");
-    }
-
-    // Add standard JWT claims to the payload
-    const jwtPayload = {
-      ...payload,
-      iat: Math.floor(Date.now() / 1000), // Issued at time
-      sub: (payload as any).id || (payload as any).sub, // Subject (user ID)
+    const secret = getJwtSecret();
+    const record = payload as Record<string, unknown>;
+    const jwtPayload: Record<string, unknown> = {
+      ...record,
+      iat: Math.floor(Date.now() / 1000),
+      ...(typeof record.id === "string" ? { sub: record.id } : {}),
     };
 
-    const options = {
+    const options: SignOptions = {
       expiresIn,
-      algorithm: "HS256" as const,
+      algorithm: "HS256",
       issuer: "upasthiti",
-    } satisfies SignOptions;
+    };
 
-    const token = jwt.sign(jwtPayload, JWT_SECRET, options);
-    
+    const token = jwt.sign(jwtPayload, secret, options);
     if (!token) {
       throw new Error("Failed to generate JWT token");
     }
-    
     return token;
   } catch (error) {
-    // Better error handling
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    console.error(`JWT signing error: ${errorMessage}`);
     throw new Error(`Error signing JWT: ${errorMessage}`);
   }
 }
 
-
-
+/**
+ * Cryptographically verifies a JWT signature and expiration.
+ * Never falls back to unverified jwt.decode().
+ */
 export function verifyJwt<T extends object>(token: string): T | null {
   try {
     if (!token || token.trim() === "") {
       return null;
     }
 
-    const decoded = jwt.verify(token, JWT_SECRET, {
-      algorithms: ["HS256"], // Specify allowed algorithms for security
-      issuer: "upasthiti", // Verify issuer matches
+    const secret = getJwtSecret();
+    const decoded = jwt.verify(token, secret, {
+      algorithms: ["HS256"],
     }) as T;
 
     return decoded;
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    console.error(`JWT verification failed: ${errorMessage}`);
+  } catch {
     return null;
   }
 }
 
-export function hashPassword(plain: string): string {
-  try {
-    if (!plain || plain.trim() === "") {
-      throw new Error("Password cannot be empty");
-    }
-
-    const salt = bcrypt.genSaltSync(10);
-    const hash = bcrypt.hashSync(plain, salt);
-    
-    if (!hash) {
-      throw new Error("Failed to generate password hash");
-    }
-    
-    return hash;
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    console.error(`Password hashing error: ${errorMessage}`);
-    throw new Error(`Password hashing failed: ${errorMessage}`);
+export function hashPassword(password: string): string {
+  if (!password || password.trim().length < 1) {
+    throw new Error("Invalid password provided");
   }
+  const salt = bcrypt.genSaltSync(10);
+  return bcrypt.hashSync(password, salt);
 }
 
-export function comparePassword(plain: string, hash: string): boolean {
+export function comparePassword(password: string, hash: string): boolean {
+  if (!password || !hash) return false;
   try {
-    if (!plain || !hash) {
-      return false;
-    }
-    
-    return bcrypt.compareSync(plain, hash);
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    console.error(`Password comparison failed: ${errorMessage}`);
+    return bcrypt.compareSync(password, hash);
+  } catch {
     return false;
   }
 }
 
+export function hashOtpCode(code: string): string {
+  return crypto.createHash("sha256").update(code.trim()).digest("hex");
+}
+
 export function requireAuth(allowedRoles?: Role[]) {
-  return async (req: AuthRequest, res: Response, next: NextFunction) => {
+  return (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      const auth = req.headers.authorization;
-      
-      if (!auth?.startsWith("Bearer ")) {
-        return res
-          .status(401)
-          .json({ error: "Missing or invalid authorization header" });
+      const authHeader = req.headers.authorization || "";
+      if (!authHeader.startsWith("Bearer ")) {
+        return res.status(401).json({ error: "Authentication required" });
       }
 
-      const token = auth.slice(7);
-      
-      if (!token || token.trim() === "") {
-        return res.status(401).json({ error: "Token is required" });
+      const token = authHeader.slice(7).trim();
+      if (!token) {
+        return res.status(401).json({ error: "Authentication token missing" });
       }
 
-      const payload = verifyJwt<JWTPayload>(token);
-
-      if (!payload || !payload.id) {
-        return res.status(401).json({ error: "Invalid or expired token" });
+      const payload = verifyJwt<BaseJwtPayload>(token);
+      const userId = payload?.id || payload?.sub;
+      if (!payload || !userId) {
+        return res.status(401).json({ error: "Invalid or expired session token" });
       }
 
-      const users = await readUsers();
-      const user = users.find((u) => u.id === payload.id);
-
+      const users = readUsers();
+      const user = users.find((u) => u.id === userId);
       if (!user) {
-        return res.status(401).json({ error: "User not found" });
+        return res.status(401).json({ error: "Authenticated account no longer exists" });
       }
 
-      const { passwordHash, ...publicUser } = user;
-
-      if (allowedRoles && !allowedRoles.includes(publicUser.role)) {
-        return res.status(403).json({ error: "Insufficient permissions" });
+      // Invalidate tokens issued prior to a password change or session revocation
+      const currentTokenVersion = user.tokenVersion ?? 0;
+      const payloadTokenVersion = typeof payload.tokenVersion === "number" ? payload.tokenVersion : 0;
+      if (payloadTokenVersion !== currentTokenVersion) {
+        return res.status(401).json({ error: "Session expired after password update. Please sign in again." });
+      }
+      const passwordChangedAt = user.passwordChangedAt;
+      if (passwordChangedAt && typeof payload.iat === "number") {
+        if (payload.iat * 1000 < Math.floor(passwordChangedAt / 1000) * 1000) {
+          return res.status(401).json({ error: "Session expired after password update. Please sign in again." });
+        }
       }
 
-      req.user = publicUser;
+      if (allowedRoles && !allowedRoles.includes(user.role)) {
+        return res.status(403).json({ error: "Forbidden: insufficient role permissions" });
+      }
+
+      const { passwordHash: _ph, ...safeUser } = user;
+      req.user = safeUser;
       next();
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      console.error(`Authentication error: ${errorMessage}`);
-      return res
-        .status(500)
-        .json({
-          error: "Internal server error during authentication",
-        });
+      console.error("Authentication middleware error:", error instanceof Error ? error.message : error);
+      return res.status(401).json({ error: "Authentication failed" });
     }
   };
 }

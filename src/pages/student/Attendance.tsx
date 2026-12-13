@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Search, 
@@ -22,20 +22,22 @@ import { AttendanceBadge } from '@/components/ui/StatusBadge';
 import { StatsCard } from '@/components/ui/stats-card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useAuth } from '@/contexts/AuthContext';
-import { 
-  getAttendanceStatus, 
-  getAttendanceAdvice, 
-  INSTITUTIONAL_MIN_ATTENDANCE 
+import {
+  getAttendanceStatus,
+  getAttendanceAdvice,
+  calculateAttendanceSummary,
+  INSTITUTIONAL_MIN_ATTENDANCE,
 } from '@/lib/attendanceStatus';
+import { apiGet, getErrorMessage } from '@/lib/api';
 import { cn } from '@/lib/utils';
-
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
 
 interface RealSession {
   id: string;
   teacherId: string;
   department: string;
   subject: string;
+  subjectCode?: string;
+  status?: 'active' | 'completed' | 'cancelled';
   startTime: string;
   endTime: string;
   startDate: string;
@@ -88,48 +90,38 @@ export const Attendance: React.FC = () => {
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
 
   // Fetch real attendance records and sessions for logged-in student
-  const fetchData = async () => {
+  const fetchData = useCallback(async (signal?: AbortSignal) => {
     setIsLoading(true);
     setHasError(false);
     setErrorMessage('');
     try {
-      const token = localStorage.getItem('ems_token');
-      const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
-
-      const [attRes, sessRes] = await Promise.all([
-        fetch(`${API_BASE}/attendance`, { headers }),
-        fetch(`${API_BASE}/sessions`, { headers })
+      const [attData, sessData] = await Promise.all([
+        apiGet<{ attendance?: RealAttendanceLog[] }>('/attendance', { signal }),
+        apiGet<{ sessions?: RealSession[] }>('/sessions', { signal }),
       ]);
 
-      if (!attRes.ok) {
-        throw new Error(`Failed to load attendance records (status: ${attRes.status})`);
-      }
-      if (!sessRes.ok) {
-        throw new Error(`Failed to load academic session data (status: ${sessRes.status})`);
-      }
-
-      const attData = await attRes.json();
-      const sessData = await sessRes.json();
-
-      // Ensure defensive filtering: logged-in student only sees their own logs
       const studentId = user?.id;
       const allLogs: RealAttendanceLog[] = attData.attendance || [];
       const userLogs = studentId ? allLogs.filter((log) => log.studentId === studentId) : allLogs;
 
       setAttendanceLogs(userLogs);
       setSessions(sessData.sessions || []);
-    } catch (err: any) {
-      console.error('Failed to fetch attendance data:', err);
+    } catch (err: unknown) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
       setHasError(true);
-      setErrorMessage(err?.message || 'Network error communicating with attendance service.');
+      setErrorMessage(getErrorMessage(err, 'Network error communicating with attendance service.'));
     } finally {
-      setIsLoading(false);
+      if (!signal?.aborted) {
+        setIsLoading(false);
+      }
     }
-  };
+  }, [user?.id]);
 
   useEffect(() => {
-    fetchData();
-  }, [user?.id]);
+    const controller = new AbortController();
+    void fetchData(controller.signal);
+    return () => controller.abort();
+  }, [fetchData]);
 
   // Format real records
   const records = useMemo<FormattedRecord[]>(() => {
@@ -165,66 +157,60 @@ export const Attendance: React.FC = () => {
     return Array.from(set);
   }, [records, sessions]);
 
-  // Overview Attendance Calculation
+  // Overview Attendance Calculation (authoritative, deduplicated, excludes cancelled/unfinalized)
   const stats = useMemo(() => {
-    const present = records.length;
-    // Total classes held is the number of scheduled sessions held
-    const totalHeld = sessions.length;
-    // Absent is classes conducted minus classes attended
-    const absent = Math.max(0, totalHeld - present);
-    // Rate is real attended over conducted, or 0 if no classes
-    const rate = totalHeld > 0 ? Math.round((present / totalHeld) * 1000) / 10 : 0;
-    // Late check-ins if recorded
-    const late = 0; // Existing backend logs are binary Present check-ins
-    return { total: totalHeld, present, absent, late, rate };
-  }, [records, sessions]);
+    const summary = calculateAttendanceSummary({
+      sessions,
+      logs: attendanceLogs,
+      studentId: user?.id,
+    });
+    return {
+      total: summary.total,
+      present: summary.attended,
+      absent: summary.absent,
+      late: 0,
+      rate: summary.rate,
+    };
+  }, [sessions, attendanceLogs, user?.id]);
 
-  const hasAttendanceRecords = records.length > 0;
+  const hasAttendanceRecords = stats.present > 0 || stats.total > 0;
   const overallStatus = getAttendanceStatus(stats.rate);
   const overallAdvice = getAttendanceAdvice(stats.present, stats.total);
 
   // Subject-wise Breakdown Computation
   const subjectBreakdown = useMemo<SubjectAttendanceStat[]>(() => {
-    if (sessions.length === 0) return [];
+    const validSessions = sessions.filter((s) => s.status !== 'cancelled');
+    if (validSessions.length === 0) return [];
 
-    const map = new Map<string, { sessions: RealSession[]; attended: number }>();
-    sessions.forEach((s) => {
+    const map = new Map<string, RealSession[]>();
+    validSessions.forEach((s) => {
       const key = s.subject || 'General Course';
       if (!map.has(key)) {
-        map.set(key, { sessions: [], attended: 0 });
+        map.set(key, []);
       }
-      map.get(key)!.sessions.push(s);
-    });
-
-    attendanceLogs.forEach((log) => {
-      const matched = sessions.find((s) => s.id === log.sessionId);
-      if (matched) {
-        const key = matched.subject || 'General Course';
-        if (map.has(key)) {
-          map.get(key)!.attended += 1;
-        }
-      }
+      map.get(key)!.push(s);
     });
 
     const result: SubjectAttendanceStat[] = [];
-    map.forEach((val, key) => {
-      const conducted = val.sessions.length;
-      const attended = val.attended;
-      const missed = Math.max(0, conducted - attended);
-      const rate = conducted > 0 ? Math.round((attended / conducted) * 100) : 0;
+    map.forEach((subjSessions, key) => {
+      const calc = calculateAttendanceSummary({
+        sessions: subjSessions,
+        logs: attendanceLogs,
+        studentId: user?.id,
+      });
 
       result.push({
         subject: key,
-        code: val.sessions[0]?.department || 'ACAD',
-        conducted,
-        attended,
-        missed,
-        rate
+        code: subjSessions[0]?.subjectCode || subjSessions[0]?.department || 'ACAD',
+        conducted: calc.total,
+        attended: calc.attended,
+        missed: calc.absent,
+        rate: calc.total > 0 ? Math.round(calc.rate) : 0,
       });
     });
 
     return result;
-  }, [sessions, attendanceLogs]);
+  }, [sessions, attendanceLogs, user?.id]);
 
   // Courses needing attention (rate < 75%)
   const criticalSubjects = useMemo(() => {
@@ -321,7 +307,7 @@ export const Attendance: React.FC = () => {
           <Button
             variant="ghost"
             size="sm"
-            onClick={fetchData}
+            onClick={() => void fetchData()}
             disabled={isLoading}
             className="h-8 w-8 p-0"
             title="Refresh Data"
@@ -341,7 +327,7 @@ export const Attendance: React.FC = () => {
           <Button 
             variant="outline" 
             size="sm" 
-            onClick={fetchData}
+            onClick={() => void fetchData()}
             className="h-7 text-xs border-destructive/30 hover:bg-destructive/10"
           >
             Retry
@@ -349,40 +335,42 @@ export const Attendance: React.FC = () => {
         </div>
       )}
 
-      {/* 2. ATTENDANCE OVERVIEW METRIC CARDS */}
+      {/* 2. ATTENDANCE OVERVIEW METRIC CARDS (never show 0% / safe status on API failure) */}
+      {!hasError && (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <StatsCard
           title="Overall Attendance"
-          value={hasAttendanceRecords ? `${stats.rate}%` : '0%'}
+          value={isLoading ? '...' : hasAttendanceRecords ? `${stats.rate}%` : '0%'}
           icon={CheckCircle2}
-          description={hasAttendanceRecords ? overallStatus.description : "No attendance recorded"}
-          statusBadge={hasAttendanceRecords ? <AttendanceBadge percentage={stats.rate} size="sm" /> : undefined}
+          description={isLoading ? 'Loading records...' : hasAttendanceRecords ? overallStatus.description : "No attendance recorded"}
+          statusBadge={!isLoading && hasAttendanceRecords ? <AttendanceBadge percentage={stats.rate} size="sm" /> : undefined}
         />
         <StatsCard
           title="Total Classes"
-          value={stats.total}
+          value={isLoading ? '...' : stats.total}
           icon={BookOpen}
           description="Held in current term"
         />
         <StatsCard
           title="Classes Attended"
-          value={stats.present}
+          value={isLoading ? '...' : stats.present}
           icon={CheckCircle2}
           description="Verified check-ins"
         />
         <StatsCard
           title="Classes Missed"
-          value={stats.absent}
+          value={isLoading ? '...' : stats.absent}
           icon={XCircle}
           description="Unexcused absences"
         />
         <StatsCard
           title="Late Arrivals"
-          value={stats.late}
+          value={isLoading ? '...' : stats.late}
           icon={Clock}
           description="Grace window exceeded"
         />
       </div>
+      )}
 
       {/* 3. ATTENDANCE THRESHOLD WARNING BANNER */}
       {criticalSubjects.length > 0 ? (

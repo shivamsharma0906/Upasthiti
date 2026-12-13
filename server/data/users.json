@@ -21,7 +21,13 @@
     "name": "Teacher Demo",
     "email": "teacher@edu.com",
     "role": "teacher",
-    "passwordHash": "$2b$10$21vQ6vxrhdOaKPtT2.jR.u1KhOLaizprRMyvs2lmFTrGq26wHSIni"
+    "passwordHash": "$2b$10$21vQ6vxrhdOaKPtT2.jR.u1KhOLaizprRMyvs2lmFTrGq26wHSIni",
+    "employeeId": "EMP-CSE-1042",
+    "department": "Computer Science & Engineering",
+    "designation": "Associate Professor",
+    "program": "B.Tech Computer Science & Engineering",
+    "academicSession": "2024-2025",
+    "joiningDate": "2021-08-16"
   },
   {
     "id": "admin-demo-id",
@@ -36,5 +42,14 @@
     "email": "shivam17sharma2004@gmail.com",
     "role": "student",
     "passwordHash": "$2b$10$.VbRaWguPJRRa0mD2ViWeulMOAn2WC/Ren3WqUQakm4B4OSpUrCfO"
+  },
+  {
+    "id": "6a99ac8e-2e05-48a6-b07e-b78630d0e08d",
+    "name": "rajesh",
+    "email": "rakesh@gmail.com",
+    "role": "teacher",
+    "passwordHash": "$2b$10$Gozx7DNhk5gR0zroc3q7aeJjOa9IQIwr2ZAKsKJax0ECUjapzaLqK",
+    "department": "Computer Science & Engineering",
+    "designation": "Assistant Professor"
   }
 ]

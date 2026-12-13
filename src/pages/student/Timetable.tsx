@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Calendar as CalendarIcon, 
@@ -17,41 +17,58 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/AuthContext';
-import { 
-  DayOfWeek, 
-  PeriodType, 
-  TimetablePeriod, 
+import {
+  DayOfWeek,
+  PeriodType,
+  TimetablePeriod,
   TimetableRecord,
-  DEFAULT_AIML_A_RECORD,
   ALL_TIMETABLE_DAYS,
-  TIMETABLE_WEEKDAYS, 
-  fetchAllTimetables,
+  TIMETABLE_WEEKDAYS,
+  fetchTimetablesWithStatus,
   matchStudentTimetable,
-  getClassesForDay, 
+  getClassesForDay,
   getTodayClassStatus,
-  timeToMinutes 
+  timeToMinutes,
 } from '@/lib/timetableData';
+import { AlertCircle, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const Timetable: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  // Load all timetables from server or cache
-  const [timetables, setTimetables] = useState<TimetableRecord[]>([DEFAULT_AIML_A_RECORD]);
+  // Load all timetables from server or user-isolated cache
+  const [timetables, setTimetables] = useState<TimetableRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [apiError, setApiError] = useState<string | null>(null);
+
+  const loadTimetableData = useCallback(async (signal?: AbortSignal) => {
+    setIsLoading(true);
+    setApiError(null);
+    try {
+      const res = await fetchTimetablesWithStatus({ signal, user });
+      setTimetables(res.timetables);
+      if (
+        res.error &&
+        (res.timetables.length === 0 || !matchStudentTimetable(res.timetables, user).isMatched)
+      ) {
+        setApiError(res.error);
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      setApiError('Unable to connect to timetable service.');
+    } finally {
+      if (!signal?.aborted) setIsLoading(false);
+    }
+  }, [user]);
 
   useEffect(() => {
-    fetchAllTimetables()
-      .then((records) => {
-        if (records && records.length > 0) {
-          setTimetables(records);
-        }
-      })
-      .finally(() => setIsLoading(false));
-  }, []);
+    const controller = new AbortController();
+    void loadTimetableData(controller.signal);
+    return () => controller.abort();
+  }, [loadTimetableData]);
 
-  // Match the student's assigned timetable
+  // Match the student's assigned timetable strictly
   const { timetable: activeTimetable, isMatched } = useMemo(() => {
     return matchStudentTimetable(timetables, user);
   }, [timetables, user]);
@@ -73,39 +90,42 @@ export const Timetable: React.FC = () => {
 
   // Determine weekdays to display (include Saturday if any classes exist on Saturday)
   const displayDays = useMemo<DayOfWeek[]>(() => {
-    const hasSaturdayClasses = (activeTimetable.classes || []).some((c) => c.day === 'Saturday');
+    const hasSaturdayClasses = Boolean(activeTimetable && (activeTimetable.classes || []).some((c) => c.day === 'Saturday'));
     return hasSaturdayClasses ? ALL_TIMETABLE_DAYS : TIMETABLE_WEEKDAYS;
   }, [activeTimetable]);
 
   // Determine current weekday name
   const currentDayName = useMemo<DayOfWeek | null>(() => {
     const dayIdx = new Date().getDay();
-    // 0 is Sunday, 1 is Monday ... 5 is Friday, 6 is Saturday
     if (dayIdx >= 1 && dayIdx <= 5) {
       return TIMETABLE_WEEKDAYS[dayIdx - 1];
     }
     if (dayIdx === 6) {
       return 'Saturday';
     }
-    return null; // Sunday / Weekend
+    return null;
   }, []);
 
-  // Selected tab for day view
   const [activeDay, setActiveDay] = useState<DayOfWeek>(currentDayName || 'Monday');
 
-  // Today's classes and status from resolved timetable
+  useEffect(() => {
+    if (!displayDays.includes(activeDay)) {
+      setActiveDay(displayDays[0]);
+    }
+  }, [displayDays, activeDay]);
+
   const todayClasses = useMemo(() => {
-    if (!currentDayName) return [];
+    if (!currentDayName || !activeTimetable) return [];
     return getClassesForDay(currentDayName, activeTimetable.classes);
   }, [currentDayName, activeTimetable]);
 
   const { currentClass, nextClass } = useMemo(() => {
-    if (!currentDayName) return { currentClass: null, nextClass: null };
+    if (!currentDayName || !activeTimetable) return { currentClass: null, nextClass: null };
     return getTodayClassStatus(currentDayName, currentMinutes, activeTimetable.classes);
   }, [currentDayName, currentMinutes, activeTimetable]);
 
-  // Classes for active tab
   const activeDayClasses = useMemo(() => {
+    if (!activeTimetable) return [];
     return getClassesForDay(activeDay, activeTimetable.classes);
   }, [activeDay, activeTimetable]);
 
@@ -129,7 +149,7 @@ export const Timetable: React.FC = () => {
             Official Academic Timetable
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Departmental lecture routine and laboratory schedule for {activeTimetable.program}.
+            Departmental lecture routine and laboratory schedule for {activeTimetable?.program || user?.program || 'your academic program'}.
           </p>
         </div>
 
@@ -145,6 +165,31 @@ export const Timetable: React.FC = () => {
         </div>
       </div>
 
+      {isLoading ? (
+        <div className="bg-card border border-border rounded-xl p-10 text-center space-y-3 shadow-xs">
+          <RefreshCw className="h-7 w-7 text-primary animate-spin mx-auto" />
+          <p className="text-xs font-medium text-muted-foreground">Loading your official academic timetable...</p>
+        </div>
+      ) : apiError ? (
+        <div className="bg-card border border-destructive/30 rounded-xl p-10 text-center space-y-3 shadow-xs">
+          <AlertCircle className="h-8 w-8 text-destructive mx-auto" />
+          <h3 className="text-sm font-bold text-foreground">Unable to Connect to Timetable Service</h3>
+          <p className="text-xs text-muted-foreground max-w-md mx-auto">{apiError}</p>
+          <Button size="sm" variant="outline" onClick={() => void loadTimetableData()} className="gap-1.5 text-xs">
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span>Retry</span>
+          </Button>
+        </div>
+      ) : !isMatched || !activeTimetable ? (
+        <div className="bg-card border border-dashed border-border rounded-xl p-12 text-center space-y-3 shadow-xs">
+          <CalendarDays className="h-10 w-10 text-muted-foreground/40 mx-auto" />
+          <h3 className="text-base font-bold text-foreground">Timetable Not Published</h3>
+          <p className="text-xs text-muted-foreground max-w-md mx-auto">
+            Your timetable has not been published yet. Please contact your department coordinator.
+          </p>
+        </div>
+      ) : (
+      <>
       {/* 2. PROGRAM & SECTION METADATA BAR */}
       <div className="bg-card border border-border rounded-xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-2">
@@ -606,6 +651,8 @@ export const Timetable: React.FC = () => {
           </div>
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 };

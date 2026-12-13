@@ -1,0 +1,866 @@
+{
+  "quiz-a32c6aedae61": {
+    "quiz_id": "quiz-a32c6aedae61",
+    "subject": "Operating Systems",
+    "topic": "Operating Systems",
+    "difficulty": "Beginner",
+    "question_type": "multiple_choice",
+    "question_count": 5,
+    "language": "english",
+    "timed_minutes": null,
+    "is_assessment_mode": true,
+    "provider_used": "gemini",
+    "disclaimer": "Practice material only \u2014 quiz scores do not modify official academic grades.",
+    "citations": [
+      {
+        "index": 1,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 1,
+        "chunk_id": "sample-operating_systems_notes-chk-0",
+        "score": 0.2828,
+        "excerpt": "# Operating Systems \u2014 Core Concepts & Process Scheduling\n## 1.\nCPU Scheduling Algorithms\nCPU scheduling selects which process in the ready queue executes next on a processor core.\n- **FCFS (First-Come, First-Served):** Non-preemptive schedu...",
+        "source_type": "document"
+      },
+      {
+        "index": 2,
+        "document_id": "sample-dbms_notes",
+        "filename": "dbms_notes.md",
+        "subject": "Database Management Systems",
+        "page": 1,
+        "chunk_id": "sample-dbms_notes-chk-0",
+        "score": 0.1565,
+        "excerpt": "# Database Management Systems (DBMS) \u2014 Transactions & Normalization\n## 1.\nACID Properties of Transactions\nA database transaction is a logical unit of work that must preserve consistency even under concurrency or system crashes.\nThe **ACID p...",
+        "source_type": "document"
+      },
+      {
+        "index": 3,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 1,
+        "chunk_id": "sample-operating_systems_notes-chk-1",
+        "score": 0.1561,
+        "excerpt": "future burst lengths (often estimated with exponential averaging).\n- **Round Robin (RR):** Preemptive scheduling designed for time-sharing systems. Each process receives a fixed **time quantum** `q` (typically 10\u2013100 ms).\nIf `q` is too larg...",
+        "source_type": "document"
+      },
+      {
+        "index": 4,
+        "document_id": "sample-computer_networks_notes",
+        "filename": "computer_networks_notes.md",
+        "subject": "Computer Networks",
+        "page": 1,
+        "chunk_id": "sample-computer_networks_notes-chk-0",
+        "score": 0.0161,
+        "excerpt": "# Computer Networks \u2014 TCP/IP, Congestion Control & Routing\n## 1.\nOSI Model & TCP vs UDP\n- **TCP (Transmission Control Protocol):** Connection-oriented transport using a **3-way handshake (`SYN`, `SYN-ACK`, `ACK`)**, reliable ordered deliver...",
+        "source_type": "document"
+      },
+      {
+        "index": 5,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 3,
+        "chunk_id": "sample-operating_systems_notes-chk-4",
+        "score": 0.0159,
+        "excerpt": "## 3.\nDisk Scheduling & Synchronization\nDisk arm scheduling reduces seek time across cylinders:\n- **SSTF (Shortest Seek Time First):** Services the pending request closest to the current disk head position, minimizing immediate head movemen...",
+        "source_type": "document"
+      }
+    ],
+    "questions": [
+      {
+        "question_id": "q-1",
+        "question": "Which condition is mandatory for Deadlock?",
+        "options": [
+          "Circular Wait",
+          "Paging",
+          "Swapping",
+          "Interrupt"
+        ],
+        "correct_answer": "Circular Wait",
+        "explanation": "Coffman lists Circular Wait as one of four deadlock conditions.",
+        "topic": "Deadlock",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-2",
+        "question": "Which CPU scheduling algorithm uses a time quantum?",
+        "options": [
+          "Round Robin",
+          "FCFS",
+          "SJF",
+          "FIFO"
+        ],
+        "correct_answer": "Round Robin",
+        "explanation": "Round Robin rotates processes every time quantum.",
+        "topic": "Scheduling",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-3",
+        "question": "Which concept matches this description from Operating Systems? \"** Non-preemptive scheduling where processes run strictly in arrival order.\"",
+        "options": [
+          "FCFS (First-Come, First-Served)",
+          "SJF (Shortest Job First)",
+          "Round Robin (RR)",
+          "The **ACID properties** guarantee correctness"
+        ],
+        "correct_answer": "FCFS (First-Come, First-Served)",
+        "explanation": "FCFS (First-Come, First-Served): ** Non-preemptive scheduling where processes run strictly in arrival order.",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-4",
+        "question": "Which concept matches this description from Operating Systems? \"** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential ave\"",
+        "options": [
+          "FCFS (First-Come, First-Served)",
+          "Round Robin (RR)",
+          "The **ACID properties** guarantee correctness",
+          "SJF (Shortest Job First)"
+        ],
+        "correct_answer": "SJF (Shortest Job First)",
+        "explanation": "SJF (Shortest Job First): ** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential averaging).",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-5",
+        "question": "Which concept matches this description from Operating Systems? \"** Preemptive scheduling designed for time-sharing systems.\"",
+        "options": [
+          "SJF (Shortest Job First)",
+          "The **ACID properties** guarantee correctness",
+          "Round Robin (RR)",
+          "FCFS (First-Come, First-Served)"
+        ],
+        "correct_answer": "Round Robin (RR)",
+        "explanation": "Round Robin (RR): ** Preemptive scheduling designed for time-sharing systems.",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      }
+    ],
+    "created_at": "2026-12-13T06:34:02.945399+00:00",
+    "user_id": "stu-quiz"
+  },
+  "quiz-a66503677f51": {
+    "quiz_id": "quiz-a66503677f51",
+    "subject": "Operating Systems",
+    "topic": "Operating Systems",
+    "difficulty": "Beginner",
+    "question_type": "multiple_choice",
+    "question_count": 5,
+    "language": "english",
+    "timed_minutes": null,
+    "is_assessment_mode": true,
+    "provider_used": "gemini",
+    "disclaimer": "Practice material only \u2014 quiz scores do not modify official academic grades.",
+    "citations": [
+      {
+        "index": 1,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 1,
+        "chunk_id": "sample-operating_systems_notes-chk-0",
+        "score": 0.2828,
+        "excerpt": "# Operating Systems \u2014 Core Concepts & Process Scheduling\n## 1.\nCPU Scheduling Algorithms\nCPU scheduling selects which process in the ready queue executes next on a processor core.\n- **FCFS (First-Come, First-Served):** Non-preemptive schedu...",
+        "source_type": "document"
+      },
+      {
+        "index": 2,
+        "document_id": "sample-dbms_notes",
+        "filename": "dbms_notes.md",
+        "subject": "Database Management Systems",
+        "page": 1,
+        "chunk_id": "sample-dbms_notes-chk-0",
+        "score": 0.1565,
+        "excerpt": "# Database Management Systems (DBMS) \u2014 Transactions & Normalization\n## 1.\nACID Properties of Transactions\nA database transaction is a logical unit of work that must preserve consistency even under concurrency or system crashes.\nThe **ACID p...",
+        "source_type": "document"
+      },
+      {
+        "index": 3,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 1,
+        "chunk_id": "sample-operating_systems_notes-chk-1",
+        "score": 0.1561,
+        "excerpt": "future burst lengths (often estimated with exponential averaging).\n- **Round Robin (RR):** Preemptive scheduling designed for time-sharing systems. Each process receives a fixed **time quantum** `q` (typically 10\u2013100 ms).\nIf `q` is too larg...",
+        "source_type": "document"
+      },
+      {
+        "index": 4,
+        "document_id": "sample-computer_networks_notes",
+        "filename": "computer_networks_notes.md",
+        "subject": "Computer Networks",
+        "page": 1,
+        "chunk_id": "sample-computer_networks_notes-chk-0",
+        "score": 0.0161,
+        "excerpt": "# Computer Networks \u2014 TCP/IP, Congestion Control & Routing\n## 1.\nOSI Model & TCP vs UDP\n- **TCP (Transmission Control Protocol):** Connection-oriented transport using a **3-way handshake (`SYN`, `SYN-ACK`, `ACK`)**, reliable ordered deliver...",
+        "source_type": "document"
+      },
+      {
+        "index": 5,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 3,
+        "chunk_id": "sample-operating_systems_notes-chk-4",
+        "score": 0.0159,
+        "excerpt": "## 3.\nDisk Scheduling & Synchronization\nDisk arm scheduling reduces seek time across cylinders:\n- **SSTF (Shortest Seek Time First):** Services the pending request closest to the current disk head position, minimizing immediate head movemen...",
+        "source_type": "document"
+      }
+    ],
+    "questions": [
+      {
+        "question_id": "q-1",
+        "question": "Which condition is mandatory for Deadlock?",
+        "options": [
+          "Circular Wait",
+          "Paging",
+          "Swapping",
+          "Interrupt"
+        ],
+        "correct_answer": "Circular Wait",
+        "explanation": "Coffman lists Circular Wait as one of four deadlock conditions.",
+        "topic": "Deadlock",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-2",
+        "question": "Which CPU scheduling algorithm uses a time quantum?",
+        "options": [
+          "Round Robin",
+          "FCFS",
+          "SJF",
+          "FIFO"
+        ],
+        "correct_answer": "Round Robin",
+        "explanation": "Round Robin rotates processes every time quantum.",
+        "topic": "Scheduling",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-3",
+        "question": "Which concept matches this description from Operating Systems? \"** Non-preemptive scheduling where processes run strictly in arrival order.\"",
+        "options": [
+          "FCFS (First-Come, First-Served)",
+          "SJF (Shortest Job First)",
+          "Round Robin (RR)",
+          "The **ACID properties** guarantee correctness"
+        ],
+        "correct_answer": "FCFS (First-Come, First-Served)",
+        "explanation": "FCFS (First-Come, First-Served): ** Non-preemptive scheduling where processes run strictly in arrival order.",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-4",
+        "question": "Which concept matches this description from Operating Systems? \"** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential ave\"",
+        "options": [
+          "FCFS (First-Come, First-Served)",
+          "Round Robin (RR)",
+          "The **ACID properties** guarantee correctness",
+          "SJF (Shortest Job First)"
+        ],
+        "correct_answer": "SJF (Shortest Job First)",
+        "explanation": "SJF (Shortest Job First): ** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential averaging).",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-5",
+        "question": "Which concept matches this description from Operating Systems? \"** Preemptive scheduling designed for time-sharing systems.\"",
+        "options": [
+          "SJF (Shortest Job First)",
+          "The **ACID properties** guarantee correctness",
+          "Round Robin (RR)",
+          "FCFS (First-Come, First-Served)"
+        ],
+        "correct_answer": "Round Robin (RR)",
+        "explanation": "Round Robin (RR): ** Preemptive scheduling designed for time-sharing systems.",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      }
+    ],
+    "created_at": "2026-12-13T06:34:59.323625+00:00",
+    "user_id": "stu-quiz"
+  },
+  "quiz-9fe30c83eab1": {
+    "quiz_id": "quiz-9fe30c83eab1",
+    "subject": "Operating Systems",
+    "topic": "Operating Systems",
+    "difficulty": "Beginner",
+    "question_type": "multiple_choice",
+    "question_count": 5,
+    "language": "english",
+    "timed_minutes": null,
+    "is_assessment_mode": true,
+    "provider_used": "gemini",
+    "disclaimer": "Practice material only \u2014 quiz scores do not modify official academic grades.",
+    "citations": [
+      {
+        "index": 1,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 1,
+        "chunk_id": "sample-operating_systems_notes-chk-0",
+        "score": 0.2828,
+        "excerpt": "# Operating Systems \u2014 Core Concepts & Process Scheduling\n## 1.\nCPU Scheduling Algorithms\nCPU scheduling selects which process in the ready queue executes next on a processor core.\n- **FCFS (First-Come, First-Served):** Non-preemptive schedu...",
+        "source_type": "document"
+      },
+      {
+        "index": 2,
+        "document_id": "sample-dbms_notes",
+        "filename": "dbms_notes.md",
+        "subject": "Database Management Systems",
+        "page": 1,
+        "chunk_id": "sample-dbms_notes-chk-0",
+        "score": 0.1565,
+        "excerpt": "# Database Management Systems (DBMS) \u2014 Transactions & Normalization\n## 1.\nACID Properties of Transactions\nA database transaction is a logical unit of work that must preserve consistency even under concurrency or system crashes.\nThe **ACID p...",
+        "source_type": "document"
+      },
+      {
+        "index": 3,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 1,
+        "chunk_id": "sample-operating_systems_notes-chk-1",
+        "score": 0.1561,
+        "excerpt": "future burst lengths (often estimated with exponential averaging).\n- **Round Robin (RR):** Preemptive scheduling designed for time-sharing systems. Each process receives a fixed **time quantum** `q` (typically 10\u2013100 ms).\nIf `q` is too larg...",
+        "source_type": "document"
+      },
+      {
+        "index": 4,
+        "document_id": "sample-computer_networks_notes",
+        "filename": "computer_networks_notes.md",
+        "subject": "Computer Networks",
+        "page": 1,
+        "chunk_id": "sample-computer_networks_notes-chk-0",
+        "score": 0.0161,
+        "excerpt": "# Computer Networks \u2014 TCP/IP, Congestion Control & Routing\n## 1.\nOSI Model & TCP vs UDP\n- **TCP (Transmission Control Protocol):** Connection-oriented transport using a **3-way handshake (`SYN`, `SYN-ACK`, `ACK`)**, reliable ordered deliver...",
+        "source_type": "document"
+      },
+      {
+        "index": 5,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 3,
+        "chunk_id": "sample-operating_systems_notes-chk-4",
+        "score": 0.0159,
+        "excerpt": "## 3.\nDisk Scheduling & Synchronization\nDisk arm scheduling reduces seek time across cylinders:\n- **SSTF (Shortest Seek Time First):** Services the pending request closest to the current disk head position, minimizing immediate head movemen...",
+        "source_type": "document"
+      }
+    ],
+    "questions": [
+      {
+        "question_id": "q-1",
+        "question": "Which condition is mandatory for Deadlock?",
+        "options": [
+          "Circular Wait",
+          "Paging",
+          "Swapping",
+          "Interrupt"
+        ],
+        "correct_answer": "Circular Wait",
+        "explanation": "Coffman lists Circular Wait as one of four deadlock conditions.",
+        "topic": "Deadlock",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-2",
+        "question": "Which CPU scheduling algorithm uses a time quantum?",
+        "options": [
+          "Round Robin",
+          "FCFS",
+          "SJF",
+          "FIFO"
+        ],
+        "correct_answer": "Round Robin",
+        "explanation": "Round Robin rotates processes every time quantum.",
+        "topic": "Scheduling",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-3",
+        "question": "Which concept matches this description from Operating Systems? \"** Non-preemptive scheduling where processes run strictly in arrival order.\"",
+        "options": [
+          "FCFS (First-Come, First-Served)",
+          "SJF (Shortest Job First)",
+          "Round Robin (RR)",
+          "The **ACID properties** guarantee correctness"
+        ],
+        "correct_answer": "FCFS (First-Come, First-Served)",
+        "explanation": "FCFS (First-Come, First-Served): ** Non-preemptive scheduling where processes run strictly in arrival order.",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-4",
+        "question": "Which concept matches this description from Operating Systems? \"** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential ave\"",
+        "options": [
+          "FCFS (First-Come, First-Served)",
+          "Round Robin (RR)",
+          "The **ACID properties** guarantee correctness",
+          "SJF (Shortest Job First)"
+        ],
+        "correct_answer": "SJF (Shortest Job First)",
+        "explanation": "SJF (Shortest Job First): ** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential averaging).",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-5",
+        "question": "Which concept matches this description from Operating Systems? \"** Preemptive scheduling designed for time-sharing systems.\"",
+        "options": [
+          "SJF (Shortest Job First)",
+          "The **ACID properties** guarantee correctness",
+          "Round Robin (RR)",
+          "FCFS (First-Come, First-Served)"
+        ],
+        "correct_answer": "Round Robin (RR)",
+        "explanation": "Round Robin (RR): ** Preemptive scheduling designed for time-sharing systems.",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      }
+    ],
+    "created_at": "2026-12-13T06:39:54.366738+00:00",
+    "user_id": "stu-quiz"
+  },
+  "quiz-5ff7a12e25e4": {
+    "quiz_id": "quiz-5ff7a12e25e4",
+    "subject": "Operating Systems",
+    "topic": "Operating Systems",
+    "difficulty": "Beginner",
+    "question_type": "multiple_choice",
+    "question_count": 5,
+    "language": "english",
+    "timed_minutes": null,
+    "is_assessment_mode": true,
+    "provider_used": "gemini",
+    "disclaimer": "Practice material only \u2014 quiz scores do not modify official academic grades.",
+    "citations": [
+      {
+        "index": 1,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 1,
+        "chunk_id": "sample-operating_systems_notes-chk-0",
+        "score": 0.2828,
+        "excerpt": "# Operating Systems \u2014 Core Concepts & Process Scheduling\n## 1.\nCPU Scheduling Algorithms\nCPU scheduling selects which process in the ready queue executes next on a processor core.\n- **FCFS (First-Come, First-Served):** Non-preemptive schedu...",
+        "source_type": "document"
+      },
+      {
+        "index": 2,
+        "document_id": "sample-dbms_notes",
+        "filename": "dbms_notes.md",
+        "subject": "Database Management Systems",
+        "page": 1,
+        "chunk_id": "sample-dbms_notes-chk-0",
+        "score": 0.1565,
+        "excerpt": "# Database Management Systems (DBMS) \u2014 Transactions & Normalization\n## 1.\nACID Properties of Transactions\nA database transaction is a logical unit of work that must preserve consistency even under concurrency or system crashes.\nThe **ACID p...",
+        "source_type": "document"
+      },
+      {
+        "index": 3,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 1,
+        "chunk_id": "sample-operating_systems_notes-chk-1",
+        "score": 0.1561,
+        "excerpt": "future burst lengths (often estimated with exponential averaging).\n- **Round Robin (RR):** Preemptive scheduling designed for time-sharing systems. Each process receives a fixed **time quantum** `q` (typically 10\u2013100 ms).\nIf `q` is too larg...",
+        "source_type": "document"
+      },
+      {
+        "index": 4,
+        "document_id": "sample-computer_networks_notes",
+        "filename": "computer_networks_notes.md",
+        "subject": "Computer Networks",
+        "page": 1,
+        "chunk_id": "sample-computer_networks_notes-chk-0",
+        "score": 0.0161,
+        "excerpt": "# Computer Networks \u2014 TCP/IP, Congestion Control & Routing\n## 1.\nOSI Model & TCP vs UDP\n- **TCP (Transmission Control Protocol):** Connection-oriented transport using a **3-way handshake (`SYN`, `SYN-ACK`, `ACK`)**, reliable ordered deliver...",
+        "source_type": "document"
+      },
+      {
+        "index": 5,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 3,
+        "chunk_id": "sample-operating_systems_notes-chk-4",
+        "score": 0.0159,
+        "excerpt": "## 3.\nDisk Scheduling & Synchronization\nDisk arm scheduling reduces seek time across cylinders:\n- **SSTF (Shortest Seek Time First):** Services the pending request closest to the current disk head position, minimizing immediate head movemen...",
+        "source_type": "document"
+      }
+    ],
+    "questions": [
+      {
+        "question_id": "q-1",
+        "question": "Which condition is mandatory for Deadlock?",
+        "options": [
+          "Circular Wait",
+          "Paging",
+          "Swapping",
+          "Interrupt"
+        ],
+        "correct_answer": "Circular Wait",
+        "explanation": "Coffman lists Circular Wait as one of four deadlock conditions.",
+        "topic": "Deadlock",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-2",
+        "question": "Which CPU scheduling algorithm uses a time quantum?",
+        "options": [
+          "Round Robin",
+          "FCFS",
+          "SJF",
+          "FIFO"
+        ],
+        "correct_answer": "Round Robin",
+        "explanation": "Round Robin rotates processes every time quantum.",
+        "topic": "Scheduling",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-3",
+        "question": "Which concept matches this description from Operating Systems? \"** Non-preemptive scheduling where processes run strictly in arrival order.\"",
+        "options": [
+          "FCFS (First-Come, First-Served)",
+          "SJF (Shortest Job First)",
+          "Round Robin (RR)",
+          "The **ACID properties** guarantee correctness"
+        ],
+        "correct_answer": "FCFS (First-Come, First-Served)",
+        "explanation": "FCFS (First-Come, First-Served): ** Non-preemptive scheduling where processes run strictly in arrival order.",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-4",
+        "question": "Which concept matches this description from Operating Systems? \"** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential ave\"",
+        "options": [
+          "FCFS (First-Come, First-Served)",
+          "Round Robin (RR)",
+          "The **ACID properties** guarantee correctness",
+          "SJF (Shortest Job First)"
+        ],
+        "correct_answer": "SJF (Shortest Job First)",
+        "explanation": "SJF (Shortest Job First): ** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential averaging).",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-5",
+        "question": "Which concept matches this description from Operating Systems? \"** Preemptive scheduling designed for time-sharing systems.\"",
+        "options": [
+          "SJF (Shortest Job First)",
+          "The **ACID properties** guarantee correctness",
+          "Round Robin (RR)",
+          "FCFS (First-Come, First-Served)"
+        ],
+        "correct_answer": "Round Robin (RR)",
+        "explanation": "Round Robin (RR): ** Preemptive scheduling designed for time-sharing systems.",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      }
+    ],
+    "created_at": "2026-12-13T06:43:07.136589+00:00",
+    "user_id": "stu-quiz"
+  },
+  "quiz-3103409371fb": {
+    "quiz_id": "quiz-3103409371fb",
+    "subject": "Operating Systems",
+    "topic": "Operating Systems",
+    "difficulty": "Beginner",
+    "question_type": "multiple_choice",
+    "question_count": 5,
+    "language": "english",
+    "timed_minutes": null,
+    "is_assessment_mode": true,
+    "provider_used": "gemini",
+    "disclaimer": "Practice material only \u2014 quiz scores do not modify official academic grades.",
+    "citations": [
+      {
+        "index": 1,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 1,
+        "chunk_id": "sample-operating_systems_notes-chk-0",
+        "score": 0.2828,
+        "excerpt": "# Operating Systems \u2014 Core Concepts & Process Scheduling\n## 1.\nCPU Scheduling Algorithms\nCPU scheduling selects which process in the ready queue executes next on a processor core.\n- **FCFS (First-Come, First-Served):** Non-preemptive schedu...",
+        "source_type": "document"
+      },
+      {
+        "index": 2,
+        "document_id": "sample-dbms_notes",
+        "filename": "dbms_notes.md",
+        "subject": "Database Management Systems",
+        "page": 1,
+        "chunk_id": "sample-dbms_notes-chk-0",
+        "score": 0.1565,
+        "excerpt": "# Database Management Systems (DBMS) \u2014 Transactions & Normalization\n## 1.\nACID Properties of Transactions\nA database transaction is a logical unit of work that must preserve consistency even under concurrency or system crashes.\nThe **ACID p...",
+        "source_type": "document"
+      },
+      {
+        "index": 3,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 1,
+        "chunk_id": "sample-operating_systems_notes-chk-1",
+        "score": 0.1561,
+        "excerpt": "future burst lengths (often estimated with exponential averaging).\n- **Round Robin (RR):** Preemptive scheduling designed for time-sharing systems. Each process receives a fixed **time quantum** `q` (typically 10\u2013100 ms).\nIf `q` is too larg...",
+        "source_type": "document"
+      },
+      {
+        "index": 4,
+        "document_id": "sample-computer_networks_notes",
+        "filename": "computer_networks_notes.md",
+        "subject": "Computer Networks",
+        "page": 1,
+        "chunk_id": "sample-computer_networks_notes-chk-0",
+        "score": 0.0161,
+        "excerpt": "# Computer Networks \u2014 TCP/IP, Congestion Control & Routing\n## 1.\nOSI Model & TCP vs UDP\n- **TCP (Transmission Control Protocol):** Connection-oriented transport using a **3-way handshake (`SYN`, `SYN-ACK`, `ACK`)**, reliable ordered deliver...",
+        "source_type": "document"
+      },
+      {
+        "index": 5,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 3,
+        "chunk_id": "sample-operating_systems_notes-chk-4",
+        "score": 0.0159,
+        "excerpt": "## 3.\nDisk Scheduling & Synchronization\nDisk arm scheduling reduces seek time across cylinders:\n- **SSTF (Shortest Seek Time First):** Services the pending request closest to the current disk head position, minimizing immediate head movemen...",
+        "source_type": "document"
+      }
+    ],
+    "questions": [
+      {
+        "question_id": "q-1",
+        "question": "Which condition is mandatory for Deadlock?",
+        "options": [
+          "Circular Wait",
+          "Paging",
+          "Swapping",
+          "Interrupt"
+        ],
+        "correct_answer": "Circular Wait",
+        "explanation": "Coffman lists Circular Wait as one of four deadlock conditions.",
+        "topic": "Deadlock",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-2",
+        "question": "Which CPU scheduling algorithm uses a time quantum?",
+        "options": [
+          "Round Robin",
+          "FCFS",
+          "SJF",
+          "FIFO"
+        ],
+        "correct_answer": "Round Robin",
+        "explanation": "Round Robin rotates processes every time quantum.",
+        "topic": "Scheduling",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-3",
+        "question": "Which concept matches this description from Operating Systems? \"** Non-preemptive scheduling where processes run strictly in arrival order.\"",
+        "options": [
+          "FCFS (First-Come, First-Served)",
+          "SJF (Shortest Job First)",
+          "Round Robin (RR)",
+          "The **ACID properties** guarantee correctness"
+        ],
+        "correct_answer": "FCFS (First-Come, First-Served)",
+        "explanation": "FCFS (First-Come, First-Served): ** Non-preemptive scheduling where processes run strictly in arrival order.",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-4",
+        "question": "Which concept matches this description from Operating Systems? \"** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential ave\"",
+        "options": [
+          "FCFS (First-Come, First-Served)",
+          "Round Robin (RR)",
+          "The **ACID properties** guarantee correctness",
+          "SJF (Shortest Job First)"
+        ],
+        "correct_answer": "SJF (Shortest Job First)",
+        "explanation": "SJF (Shortest Job First): ** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential averaging).",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-5",
+        "question": "Which concept matches this description from Operating Systems? \"** Preemptive scheduling designed for time-sharing systems.\"",
+        "options": [
+          "SJF (Shortest Job First)",
+          "The **ACID properties** guarantee correctness",
+          "Round Robin (RR)",
+          "FCFS (First-Come, First-Served)"
+        ],
+        "correct_answer": "Round Robin (RR)",
+        "explanation": "Round Robin (RR): ** Preemptive scheduling designed for time-sharing systems.",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      }
+    ],
+    "created_at": "2026-12-13T06:47:36.355450+00:00",
+    "user_id": "stu-quiz"
+  },
+  "quiz-2b5ef0daf4fa": {
+    "quiz_id": "quiz-2b5ef0daf4fa",
+    "subject": "Operating Systems",
+    "topic": "Operating Systems",
+    "difficulty": "Beginner",
+    "question_type": "multiple_choice",
+    "question_count": 5,
+    "language": "english",
+    "timed_minutes": null,
+    "is_assessment_mode": true,
+    "provider_used": "local_grounded",
+    "disclaimer": "Practice material only \u2014 quiz scores do not modify official academic grades.",
+    "citations": [
+      {
+        "index": 1,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 1,
+        "chunk_id": "sample-operating_systems_notes-chk-0",
+        "score": 0.2828,
+        "excerpt": "# Operating Systems \u2014 Core Concepts & Process Scheduling\n## 1.\nCPU Scheduling Algorithms\nCPU scheduling selects which process in the ready queue executes next on a processor core.\n- **FCFS (First-Come, First-Served):** Non-preemptive schedu...",
+        "source_type": "document"
+      },
+      {
+        "index": 2,
+        "document_id": "sample-dbms_notes",
+        "filename": "dbms_notes.md",
+        "subject": "Database Management Systems",
+        "page": 1,
+        "chunk_id": "sample-dbms_notes-chk-0",
+        "score": 0.1567,
+        "excerpt": "# Database Management Systems (DBMS) \u2014 Transactions & Normalization\n## 1.\nACID Properties of Transactions\nA database transaction is a logical unit of work that must preserve consistency even under concurrency or system crashes.\nThe **ACID p...",
+        "source_type": "document"
+      },
+      {
+        "index": 3,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 1,
+        "chunk_id": "sample-operating_systems_notes-chk-1",
+        "score": 0.155,
+        "excerpt": "future burst lengths (often estimated with exponential averaging).\n- **Round Robin (RR):** Preemptive scheduling designed for time-sharing systems. Each process receives a fixed **time quantum** `q` (typically 10\u2013100 ms).\nIf `q` is too larg...",
+        "source_type": "document"
+      },
+      {
+        "index": 4,
+        "document_id": "sample-operating_systems_notes",
+        "filename": "operating_systems_notes.md",
+        "subject": "Operating Systems",
+        "page": 3,
+        "chunk_id": "sample-operating_systems_notes-chk-4",
+        "score": 0.0161,
+        "excerpt": "## 3.\nDisk Scheduling & Synchronization\nDisk arm scheduling reduces seek time across cylinders:\n- **SSTF (Shortest Seek Time First):** Services the pending request closest to the current disk head position, minimizing immediate head movemen...",
+        "source_type": "document"
+      },
+      {
+        "index": 5,
+        "document_id": "sample-computer_networks_notes",
+        "filename": "computer_networks_notes.md",
+        "subject": "Computer Networks",
+        "page": 1,
+        "chunk_id": "sample-computer_networks_notes-chk-0",
+        "score": 0.0156,
+        "excerpt": "# Computer Networks \u2014 TCP/IP, Congestion Control & Routing\n## 1.\nOSI Model & TCP vs UDP\n- **TCP (Transmission Control Protocol):** Connection-oriented transport using a **3-way handshake (`SYN`, `SYN-ACK`, `ACK`)**, reliable ordered deliver...",
+        "source_type": "document"
+      }
+    ],
+    "questions": [
+      {
+        "question_id": "q-1",
+        "question": "Which concept matches this description from Operating Systems? \"** Non-preemptive scheduling where processes run strictly in arrival order.\"",
+        "options": [
+          "FCFS (First-Come, First-Served)",
+          "SJF (Shortest Job First)",
+          "Round Robin (RR)",
+          "The **ACID properties** guarantee correctness"
+        ],
+        "correct_answer": "FCFS (First-Come, First-Served)",
+        "explanation": "FCFS (First-Come, First-Served): ** Non-preemptive scheduling where processes run strictly in arrival order.",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-2",
+        "question": "Which concept matches this description from Operating Systems? \"** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential ave\"",
+        "options": [
+          "FCFS (First-Come, First-Served)",
+          "Round Robin (RR)",
+          "The **ACID properties** guarantee correctness",
+          "SJF (Shortest Job First)"
+        ],
+        "correct_answer": "SJF (Shortest Job First)",
+        "explanation": "SJF (Shortest Job First): ** Executes the process with the smallest next CPU burst; provably minimizes average waiting time but requires predicting future burst lengths (often estimated with exponential averaging).",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-3",
+        "question": "Which concept matches this description from Operating Systems? \"** Preemptive scheduling designed for time-sharing systems.\"",
+        "options": [
+          "SJF (Shortest Job First)",
+          "The **ACID properties** guarantee correctness",
+          "Round Robin (RR)",
+          "FCFS (First-Come, First-Served)"
+        ],
+        "correct_answer": "Round Robin (RR)",
+        "explanation": "Round Robin (RR): ** Preemptive scheduling designed for time-sharing systems.",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-4",
+        "question": "Which concept matches this description from Operating Systems? \"\"",
+        "options": [
+          "Round Robin (RR)",
+          "The **ACID properties** guarantee correctness",
+          "FCFS (First-Come, First-Served)",
+          "SJF (Shortest Job First)"
+        ],
+        "correct_answer": "The **ACID properties** guarantee correctness",
+        "explanation": "The **ACID properties** guarantee correctness: ",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      },
+      {
+        "question_id": "q-5",
+        "question": "Which concept matches this description from Operating Systems? \"** All operations in a transaction either commit together or roll back completely (\"all or nothing\"), enforced by write-ahead logging (WAL).\"",
+        "options": [
+          "Atomicity",
+          "FCFS (First-Come, First-Served)",
+          "SJF (Shortest Job First)",
+          "Round Robin (RR)"
+        ],
+        "correct_answer": "Atomicity",
+        "explanation": "Atomicity: ** All operations in a transaction either commit together or roll back completely (\"all or nothing\"), enforced by write-ahead logging (WAL).",
+        "topic": "Operating Systems",
+        "question_type": "multiple_choice"
+      }
+    ],
+    "created_at": "2026-12-13T06:52:19.836545+00:00",
+    "user_id": "student-demo-id"
+  }
+}

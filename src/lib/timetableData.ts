@@ -1,3 +1,5 @@
+import { apiDelete, apiGet, apiPost, apiPut, getErrorMessage } from '@/lib/api';
+
 export type DayOfWeek = 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday';
 export type PeriodType = 'theory' | 'lab' | 'tutorial' | 'recess' | 'free';
 
@@ -26,6 +28,7 @@ export interface TimetableRecord {
   semester: string;
   section: string;
   academicSession: string;
+  isPublished?: boolean;
   classes: TimetablePeriod[];
   createdAt: number;
   updatedAt: number;
@@ -46,12 +49,12 @@ export const TIME_SLOTS = [
   '09:50–10:40',
   '10:40–11:30',
   '11:30–12:20',
-  '12:20–01:10',
-  '01:10–02:00', // RECESS
-  '02:00–02:50',
-  '02:50–03:40',
-  '03:40–04:30',
-  '04:30–05:20'
+  '12:20–13:10',
+  '13:10–14:00', // RECESS
+  '14:00–14:50',
+  '14:50–15:40',
+  '15:40–16:30',
+  '16:30–17:20'
 ];
 
 export const TIMETABLE_WEEKDAYS: DayOfWeek[] = [
@@ -487,42 +490,142 @@ export function getTodayClassStatus(
   return { currentClass, nextClass };
 }
 
-// ======================= API CLIENT METHODS =======================
+// ======================= API CLIENT & MATCHING HELPERS =======================
 
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
-
-function getAuthHeaders() {
-  const token = localStorage.getItem('ems_token');
-  return {
-    'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {})
-  };
+function normAlphaNum(value = ''): string {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
-export async function fetchAllTimetables(): Promise<TimetableRecord[]> {
+function stripSectionPrefix(value = ''): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/^section[\s_-]*/i, '')
+    .replace(/[^a-z0-9]/g, '');
+}
+
+function extractNumberToken(value = ''): string | null {
+  const m = value.match(/\d+/);
+  return m ? m[0] : null;
+}
+
+function semestersMatch(a = '', b = ''): boolean {
+  const na = normAlphaNum(a);
+  const nb = normAlphaNum(b);
+  if (!na || !nb) return false;
+  if (na === nb) return true;
+  const numA = extractNumberToken(a);
+  const numB = extractNumberToken(b);
+  return Boolean(numA && numB && numA === numB);
+}
+
+function sectionsMatch(a = '', b = ''): boolean {
+  const sa = stripSectionPrefix(a);
+  const sb = stripSectionPrefix(b);
+  if (!sa || !sb) return false;
+  return sa === sb;
+}
+
+function departmentsMatch(a = '', b = ''): boolean {
+  const na = normAlphaNum(a);
+  const nb = normAlphaNum(b);
+  if (!na || !nb) return false;
+  return na === nb;
+}
+
+function programsMatch(
+  studentProgram = '',
+  targetProgram = '',
+  studentDept = '',
+  targetDept = ''
+): boolean {
+  const sp = normAlphaNum(studentProgram);
+  const tp = normAlphaNum(targetProgram);
+  if (!sp || !tp) return false;
+  if (sp === tp) return true;
+
+  if (studentDept && targetDept && departmentsMatch(studentDept, targetDept)) {
+    return tp.startsWith(sp) || sp.startsWith(tp);
+  }
+  return false;
+}
+
+export interface StudentAcademicProfile {
+  id?: string;
+  program?: string;
+  department?: string;
+  year?: string;
+  semester?: string;
+  section?: string;
+  academicSession?: string;
+}
+
+function getTimetableCacheKey(profile?: StudentAcademicProfile | null): string {
+  if (!profile?.id) return 'cached_timetables_anon';
+  const groupKey = [
+    normAlphaNum(profile.department),
+    normAlphaNum(profile.program),
+    normAlphaNum(profile.semester),
+    stripSectionPrefix(profile.section),
+    normAlphaNum(profile.academicSession),
+  ].join('_');
+  return `cached_timetables_${profile.id}_${groupKey}`;
+}
+
+export interface FetchTimetablesResult {
+  timetables: TimetableRecord[];
+  fromCache: boolean;
+  error: string | null;
+}
+
+export async function fetchTimetablesWithStatus(options?: {
+  signal?: AbortSignal;
+  user?: StudentAcademicProfile | null;
+}): Promise<FetchTimetablesResult> {
+  const cacheKey = getTimetableCacheKey(options?.user);
   try {
-    const res = await fetch(`${API_BASE}/timetables`, {
-      headers: getAuthHeaders()
+    const data = await apiGet<{ timetables?: TimetableRecord[] }>('/timetables', {
+      signal: options?.signal,
     });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data.timetables) && data.timetables.length > 0) {
-        localStorage.setItem('cached_timetables', JSON.stringify(data.timetables));
-        return data.timetables;
+    const list = Array.isArray(data.timetables) ? data.timetables : [];
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify(list));
+    } catch {
+      // Ignore storage quota errors
+    }
+    return { timetables: list, fromCache: false, error: null };
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err;
+    }
+
+    const cached = localStorage.getItem(cacheKey);
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed)) {
+          return {
+            timetables: parsed,
+            fromCache: true,
+            error: getErrorMessage(err, 'Unable to reach timetable service.'),
+          };
+        }
+      } catch {
+        // Ignore corrupted cache
       }
     }
-  } catch (err) {
-    console.warn('API fetch for timetables failed, falling back to cache/default', err);
-  }
 
-  const cached = localStorage.getItem('cached_timetables');
-  if (cached) {
-    try {
-      const parsed = JSON.parse(cached);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    } catch {}
+    return {
+      timetables: [],
+      fromCache: false,
+      error: getErrorMessage(err, 'Unable to connect to timetable service.'),
+    };
   }
-  return [DEFAULT_AIML_A_RECORD];
+}
+
+export async function fetchAllTimetables(signal?: AbortSignal): Promise<TimetableRecord[]> {
+  const res = await fetchTimetablesWithStatus({ signal });
+  return res.timetables;
 }
 
 export async function saveTimetableApi(
@@ -530,91 +633,101 @@ export async function saveTimetableApi(
   id?: string
 ): Promise<{ ok: boolean; timetable?: TimetableRecord; error?: string }> {
   try {
-    const url = id ? `${API_BASE}/timetables/${id}` : `${API_BASE}/timetables`;
-    const method = id ? 'PUT' : 'POST';
-    const res = await fetch(url, {
-      method,
-      headers: getAuthHeaders(),
-      body: JSON.stringify(record)
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      return { ok: false, error: data.error || 'Failed to save timetable' };
-    }
+    const data = id
+      ? await apiPut<{ timetable?: TimetableRecord }>(`/timetables/${id}`, record)
+      : await apiPost<{ timetable?: TimetableRecord }>('/timetables', record);
     return { ok: true, timetable: data.timetable };
-  } catch (err: any) {
-    return { ok: false, error: err.message || 'Network error while saving timetable' };
+  } catch (err) {
+    return { ok: false, error: getErrorMessage(err, 'Failed to save timetable') };
   }
 }
 
 export async function deleteTimetableApi(id: string): Promise<{ ok: boolean; error?: string }> {
   try {
-    const res = await fetch(`${API_BASE}/timetables/${id}`, {
-      method: 'DELETE',
-      headers: getAuthHeaders()
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      return { ok: false, error: data.error || 'Failed to delete timetable' };
-    }
+    await apiDelete(`/timetables/${id}`);
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, error: err.message || 'Network error while deleting timetable' };
+  } catch (err) {
+    return { ok: false, error: getErrorMessage(err, 'Failed to delete timetable') };
   }
 }
 
+/**
+ * Matches a student's official timetable strictly by institution/department,
+ * program, academic year, academic session, semester, and section.
+ * Never returns another department's timetable or an arbitrary fallback.
+ */
 export function matchStudentTimetable(
   timetables: TimetableRecord[],
-  student: {
-    program?: string;
-    department?: string;
-    year?: string;
-    semester?: string;
-    section?: string;
-    academicSession?: string;
-  } | null | undefined
-): { timetable: TimetableRecord; isMatched: boolean } {
-  if (!timetables || timetables.length === 0) {
-    return { timetable: DEFAULT_AIML_A_RECORD, isMatched: false };
+  student: StudentAcademicProfile | null | undefined
+): { timetable: TimetableRecord | null; isMatched: boolean } {
+  if (!timetables || timetables.length === 0 || !student) {
+    return { timetable: null, isMatched: false };
   }
 
-  if (!student) {
-    return { timetable: timetables[0], isMatched: false };
+  if (!student.program?.trim() || !student.semester?.trim() || !student.section?.trim()) {
+    return { timetable: null, isMatched: false };
   }
 
-  const norm = (s: string = '') => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const published = timetables.filter((t) => t.isPublished !== false);
 
-  const prog = norm(student.program);
-  const sem = norm(student.semester);
-  const sec = norm(student.section);
+  const exact = published.find((t) => {
+    if (t.department && student.department && !departmentsMatch(student.department, t.department)) {
+      return false;
+    }
+    if (!programsMatch(student.program, t.program, student.department, t.department)) {
+      return false;
+    }
+    if (student.year && t.year && normAlphaNum(student.year) !== normAlphaNum(t.year)) {
+      return false;
+    }
+    if (!semestersMatch(student.semester, t.semester)) {
+      return false;
+    }
+    if (!sectionsMatch(student.section, t.section)) {
+      return false;
+    }
+    if (
+      student.academicSession &&
+      t.academicSession &&
+      normAlphaNum(student.academicSession) !== normAlphaNum(t.academicSession)
+    ) {
+      return false;
+    }
+    return true;
+  });
 
-  if (sem && sec) {
-    // 1. Exact match on Program + Sem + Sec
-    const exact = timetables.find((t) => {
-      const tProg = norm(t.program);
-      const tSem = norm(t.semester);
-      const tSec = norm(t.section);
-      return (
-        (tProg === prog || tProg.includes(prog) || prog.includes(tProg)) &&
-        (tSem === sem || tSem.includes(sem) || sem.includes(tSem)) &&
-        (tSec === sec || tSec.includes(sec) || sec.includes(tSec))
-      );
-    });
-    if (exact) return { timetable: exact, isMatched: true };
-
-    // 2. Match on Sem + Sec
-    const semSec = timetables.find((t) => {
-      const tSem = norm(t.semester);
-      const tSec = norm(t.section);
-      return (
-        (tSem === sem || tSem.includes(sem) || sem.includes(tSem)) &&
-        (tSec === sec || tSec.includes(sec) || sec.includes(tSec))
-      );
-    });
-    if (semSec) return { timetable: semSec, isMatched: true };
+  if (exact) {
+    return { timetable: exact, isMatched: true };
   }
 
-  // Fallback to default routine
-  return { timetable: timetables[0] || DEFAULT_AIML_A_RECORD, isMatched: false };
+  return { timetable: null, isMatched: false };
+}
+
+export function getNextScheduledLecture(
+  timetable: TimetableRecord | null | undefined,
+  now: Date = new Date()
+): { day: DayOfWeek; period: TimetablePeriod } | null {
+  if (!timetable || !timetable.classes || timetable.classes.length === 0) return null;
+
+  const daysMap: DayOfWeek[] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const jsDay = now.getDay(); // 0 Sun .. 6 Sat
+  const currentMins = now.getHours() * 60 + now.getMinutes();
+
+  for (let offset = 0; offset < 7; offset++) {
+    const checkJsDay = (jsDay + offset) % 7;
+    if (checkJsDay === 0) continue; // Sunday
+    const dayName = daysMap[checkJsDay - 1];
+    const dayClasses = getClassesForDay(dayName, timetable.classes).filter(
+      (c) => c.type !== 'recess' && c.type !== 'free'
+    );
+
+    for (const period of dayClasses) {
+      if (offset === 0 && timeToMinutes(period.startTime) <= currentMins) {
+        continue;
+      }
+      return { day: dayName, period };
+    }
+  }
+  return null;
 }
 

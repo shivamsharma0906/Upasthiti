@@ -19,12 +19,11 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
+import { apiGet, apiPut, getErrorMessage } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
-
 export const Settings: React.FC = () => {
-  const { user } = useAuth();
+  const { user, changePassword } = useAuth();
   const navigate = useNavigate();
 
   // Notification Preferences State (Persisted)
@@ -43,30 +42,33 @@ export const Settings: React.FC = () => {
 
   // Load persisted settings on mount
   useEffect(() => {
+    const controller = new AbortController();
     const fetchSettings = async () => {
       setIsLoadingSettings(true);
       try {
-        const token = localStorage.getItem('ems_token');
-        const res = await fetch(`${API_BASE}/settings`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        const data = await apiGet<{ settings?: Record<string, unknown> }>('/settings', {
+          signal: controller.signal,
         });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.settings) {
-            setEmailNotifications(Boolean(data.settings.emailNotifications));
-            setAttendanceAlerts(Boolean(data.settings.attendanceAlerts));
-            setAssignmentReminders(Boolean(data.settings.assignmentReminders));
-            setAnnouncementAlerts(Boolean(data.settings.announcementAlerts));
-          }
+        if (data.settings) {
+          setEmailNotifications(Boolean(data.settings.emailNotifications));
+          setAttendanceAlerts(Boolean(data.settings.attendanceAlerts));
+          setAssignmentReminders(Boolean(data.settings.assignmentReminders));
+          setAnnouncementAlerts(Boolean(data.settings.announcementAlerts));
         }
       } catch (err) {
-        console.error('Failed to load settings:', err);
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        toast({
+          title: 'Failed to Load Settings',
+          description: getErrorMessage(err, 'Could not fetch saved account preferences.'),
+          variant: 'destructive',
+        });
       } finally {
-        setIsLoadingSettings(false);
+        if (!controller.signal.aborted) setIsLoadingSettings(false);
       }
     };
 
-    fetchSettings();
+    void fetchSettings();
+    return () => controller.abort();
   }, [user?.id]);
 
   // Save notification preferences
@@ -74,38 +76,20 @@ export const Settings: React.FC = () => {
     e.preventDefault();
     setIsSavingSettings(true);
     try {
-      const token = localStorage.getItem('ems_token');
-      const res = await fetch(`${API_BASE}/settings`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          emailNotifications,
-          attendanceAlerts,
-          assignmentReminders,
-          announcementAlerts,
-        }),
+      await apiPut('/settings', {
+        emailNotifications,
+        attendanceAlerts,
+        assignmentReminders,
+        announcementAlerts,
       });
-
-      if (res.ok) {
-        toast({
-          title: 'Preferences Saved',
-          description: 'Your notification preferences have been persisted to your account.',
-        });
-      } else {
-        toast({
-          title: 'Update Failed',
-          description: 'Could not update preferences. Please try again.',
-          variant: 'destructive',
-        });
-      }
-    } catch (err) {
-      console.error(err);
       toast({
-        title: 'Network Error',
-        description: 'Failed to communicate with settings service.',
+        title: 'Preferences Saved',
+        description: 'Your notification preferences have been persisted to your account.',
+      });
+    } catch (err) {
+      toast({
+        title: 'Update Failed',
+        description: getErrorMessage(err, 'Could not update preferences. Please try again.'),
         variant: 'destructive',
       });
     } finally {
@@ -113,7 +97,7 @@ export const Settings: React.FC = () => {
     }
   };
 
-  // Change password
+  // Change password via AuthContext
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -126,7 +110,7 @@ export const Settings: React.FC = () => {
       return;
     }
 
-    if (newPassword.length < 6) {
+    if (newPassword.trim().length < 6) {
       toast({
         title: 'Password Too Short',
         description: 'New password must contain at least 6 characters.',
@@ -146,18 +130,8 @@ export const Settings: React.FC = () => {
 
     setIsUpdatingPassword(true);
     try {
-      const token = localStorage.getItem('ems_token');
-      const res = await fetch(`${API_BASE}/auth/change-password`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ currentPassword, newPassword }),
-      });
-
-      const data = await res.json();
-      if (res.ok) {
+      const result = await changePassword(currentPassword, newPassword);
+      if (result.success) {
         toast({
           title: 'Password Updated Successfully',
           description: 'Your account credentials have been updated securely.',
@@ -168,7 +142,7 @@ export const Settings: React.FC = () => {
       } else {
         toast({
           title: 'Security Error',
-          description: data.error || 'Failed to verify current password.',
+          description: result.error || 'Failed to verify current password.',
           variant: 'destructive',
         });
       }

@@ -1,0 +1,1965 @@
+{
+  "conv-baa83c7f775c": {
+    "conversation_id": "conv-baa83c7f775c",
+    "user_id": "stu-local-1",
+    "title": "What is my current attendance?",
+    "pinned": false,
+    "created_at": "2026-12-13T06:32:53.237665+00:00",
+    "updated_at": "2026-12-13T06:32:53.577324+00:00",
+    "messages": [
+      {
+        "message_id": "msg-34c544f3506f",
+        "role": "user",
+        "content": "What is my current attendance?",
+        "created_at": "2026-12-13T06:32:53.255453+00:00"
+      },
+      {
+        "message_id": "msg-ff06c1d49a58",
+        "role": "assistant",
+        "content": "**Overall Attendance:** `73.33%` (66/90 lectures)\n**Safe Miss Buffer (\u226575%):** `0` additional class(es)\n**Lowest Subject:** Database Management Systems (`57.14%` \u2014 8/14)\n**Below 75% Requirement:** Database Management Systems (57.14%), Computer Networks (70.59%), Object-Oriented Programming (73.33%)",
+        "created_at": "2026-12-13T06:32:53.577324+00:00",
+        "intent": "ATTENDANCE_SUMMARY",
+        "source_kind": "synthetic_demo",
+        "citations": [],
+        "structured_cards": [
+          {
+            "card_type": "AttendanceSummaryCard",
+            "title": "Overall Attendance Summary",
+            "data": {
+              "data_mode": "synthetic_demo",
+              "student_id": "syn-stu-0001",
+              "attended": 66,
+              "total": 90,
+              "overall_percentage": 73.33,
+              "required_percentage": 75.0,
+              "missable_overall": 0,
+              "classes_needed_overall": 6,
+              "below_threshold_subjects": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 57.14,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 10
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 70.59,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 3
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "late_count": 3,
+                  "excused_count": 1,
+                  "percentage": 73.33,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 1
+                }
+              ],
+              "lowest_subject": {
+                "subject": "Database Management Systems",
+                "subjectCode": "CS502",
+                "attended": 8,
+                "total": 14,
+                "late_count": 1,
+                "excused_count": 0,
+                "percentage": 57.14,
+                "status": "critical",
+                "missable": 0,
+                "needed_for_required": 10
+              },
+              "subjects": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 57.14,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 10
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 70.59,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 3
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "late_count": 3,
+                  "excused_count": 1,
+                  "percentage": 73.33,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 1
+                },
+                {
+                  "subject": "Data Structures & Algorithms",
+                  "subjectCode": "CS505",
+                  "attended": 11,
+                  "total": 14,
+                  "late_count": 2,
+                  "excused_count": 1,
+                  "percentage": 78.57,
+                  "status": "warning",
+                  "missable": 0,
+                  "needed_for_required": 0
+                },
+                {
+                  "subject": "Operating Systems",
+                  "subjectCode": "CS501",
+                  "attended": 12,
+                  "total": 15,
+                  "late_count": 2,
+                  "excused_count": 0,
+                  "percentage": 80.0,
+                  "status": "safe",
+                  "missable": 1,
+                  "needed_for_required": 0
+                },
+                {
+                  "subject": "Systems Programming Lab",
+                  "subjectCode": "CS506L",
+                  "attended": 12,
+                  "total": 15,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 80.0,
+                  "status": "safe",
+                  "missable": 1,
+                  "needed_for_required": 0
+                }
+              ],
+              "has_records": true
+            }
+          }
+        ],
+        "tools_invoked": [
+          "get_attendance_summary"
+        ]
+      }
+    ]
+  },
+  "conv-2b4f54d39c64": {
+    "conversation_id": "conv-2b4f54d39c64",
+    "user_id": "stu-local-1",
+    "title": "What is my current attendance?",
+    "pinned": false,
+    "created_at": "2026-12-13T06:33:55.682358+00:00",
+    "updated_at": "2026-12-13T06:33:56.065574+00:00",
+    "messages": [
+      {
+        "message_id": "msg-38e7bfbefcbd",
+        "role": "user",
+        "content": "What is my current attendance?",
+        "created_at": "2026-12-13T06:33:55.716836+00:00"
+      },
+      {
+        "message_id": "msg-0fe3ddab7c48",
+        "role": "assistant",
+        "content": "**Overall Attendance:** `73.33%` (66/90 lectures)\n**Safe Miss Buffer (\u226575%):** `0` additional class(es)\n**Lowest Subject:** Database Management Systems (`57.14%` \u2014 8/14)\n**Below 75% Requirement:** Database Management Systems (57.14%), Computer Networks (70.59%), Object-Oriented Programming (73.33%)",
+        "created_at": "2026-12-13T06:33:56.065574+00:00",
+        "intent": "ATTENDANCE_SUMMARY",
+        "source_kind": "synthetic_demo",
+        "citations": [],
+        "structured_cards": [
+          {
+            "card_type": "AttendanceSummaryCard",
+            "title": "Overall Attendance Summary",
+            "data": {
+              "data_mode": "synthetic_demo",
+              "student_id": "syn-stu-0001",
+              "attended": 66,
+              "total": 90,
+              "overall_percentage": 73.33,
+              "required_percentage": 75.0,
+              "missable_overall": 0,
+              "classes_needed_overall": 6,
+              "below_threshold_subjects": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 57.14,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 10
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 70.59,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 3
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "late_count": 3,
+                  "excused_count": 1,
+                  "percentage": 73.33,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 1
+                }
+              ],
+              "lowest_subject": {
+                "subject": "Database Management Systems",
+                "subjectCode": "CS502",
+                "attended": 8,
+                "total": 14,
+                "late_count": 1,
+                "excused_count": 0,
+                "percentage": 57.14,
+                "status": "critical",
+                "missable": 0,
+                "needed_for_required": 10
+              },
+              "subjects": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 57.14,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 10
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 70.59,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 3
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "late_count": 3,
+                  "excused_count": 1,
+                  "percentage": 73.33,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 1
+                },
+                {
+                  "subject": "Data Structures & Algorithms",
+                  "subjectCode": "CS505",
+                  "attended": 11,
+                  "total": 14,
+                  "late_count": 2,
+                  "excused_count": 1,
+                  "percentage": 78.57,
+                  "status": "warning",
+                  "missable": 0,
+                  "needed_for_required": 0
+                },
+                {
+                  "subject": "Operating Systems",
+                  "subjectCode": "CS501",
+                  "attended": 12,
+                  "total": 15,
+                  "late_count": 2,
+                  "excused_count": 0,
+                  "percentage": 80.0,
+                  "status": "safe",
+                  "missable": 1,
+                  "needed_for_required": 0
+                },
+                {
+                  "subject": "Systems Programming Lab",
+                  "subjectCode": "CS506L",
+                  "attended": 12,
+                  "total": 15,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 80.0,
+                  "status": "safe",
+                  "missable": 1,
+                  "needed_for_required": 0
+                }
+              ],
+              "has_records": true
+            }
+          }
+        ],
+        "tools_invoked": [
+          "get_attendance_summary"
+        ]
+      }
+    ]
+  },
+  "conv-fd803eab0c2b": {
+    "conversation_id": "conv-fd803eab0c2b",
+    "user_id": "stu-local-1",
+    "title": "What is my current attendance?",
+    "pinned": false,
+    "created_at": "2026-12-13T06:34:54.044666+00:00",
+    "updated_at": "2026-12-13T06:34:54.424951+00:00",
+    "messages": [
+      {
+        "message_id": "msg-3919a31c2774",
+        "role": "user",
+        "content": "What is my current attendance?",
+        "created_at": "2026-12-13T06:34:54.057891+00:00"
+      },
+      {
+        "message_id": "msg-14eacbf6920f",
+        "role": "assistant",
+        "content": "**Overall Attendance:** `73.33%` (66/90 lectures)\n**Safe Miss Buffer (\u226575%):** `0` additional class(es)\n**Lowest Subject:** Database Management Systems (`57.14%` \u2014 8/14)\n**Below 75% Requirement:** Database Management Systems (57.14%), Computer Networks (70.59%), Object-Oriented Programming (73.33%)",
+        "created_at": "2026-12-13T06:34:54.424951+00:00",
+        "intent": "ATTENDANCE_SUMMARY",
+        "source_kind": "synthetic_demo",
+        "citations": [],
+        "structured_cards": [
+          {
+            "card_type": "AttendanceSummaryCard",
+            "title": "Overall Attendance Summary",
+            "data": {
+              "data_mode": "synthetic_demo",
+              "student_id": "syn-stu-0001",
+              "attended": 66,
+              "total": 90,
+              "overall_percentage": 73.33,
+              "required_percentage": 75.0,
+              "missable_overall": 0,
+              "classes_needed_overall": 6,
+              "below_threshold_subjects": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 57.14,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 10
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 70.59,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 3
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "late_count": 3,
+                  "excused_count": 1,
+                  "percentage": 73.33,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 1
+                }
+              ],
+              "lowest_subject": {
+                "subject": "Database Management Systems",
+                "subjectCode": "CS502",
+                "attended": 8,
+                "total": 14,
+                "late_count": 1,
+                "excused_count": 0,
+                "percentage": 57.14,
+                "status": "critical",
+                "missable": 0,
+                "needed_for_required": 10
+              },
+              "subjects": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 57.14,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 10
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 70.59,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 3
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "late_count": 3,
+                  "excused_count": 1,
+                  "percentage": 73.33,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 1
+                },
+                {
+                  "subject": "Data Structures & Algorithms",
+                  "subjectCode": "CS505",
+                  "attended": 11,
+                  "total": 14,
+                  "late_count": 2,
+                  "excused_count": 1,
+                  "percentage": 78.57,
+                  "status": "warning",
+                  "missable": 0,
+                  "needed_for_required": 0
+                },
+                {
+                  "subject": "Operating Systems",
+                  "subjectCode": "CS501",
+                  "attended": 12,
+                  "total": 15,
+                  "late_count": 2,
+                  "excused_count": 0,
+                  "percentage": 80.0,
+                  "status": "safe",
+                  "missable": 1,
+                  "needed_for_required": 0
+                },
+                {
+                  "subject": "Systems Programming Lab",
+                  "subjectCode": "CS506L",
+                  "attended": 12,
+                  "total": 15,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 80.0,
+                  "status": "safe",
+                  "missable": 1,
+                  "needed_for_required": 0
+                }
+              ],
+              "has_records": true
+            }
+          }
+        ],
+        "tools_invoked": [
+          "get_attendance_summary"
+        ]
+      }
+    ]
+  },
+  "conv-e7b59c516470": {
+    "conversation_id": "conv-e7b59c516470",
+    "user_id": "stu-local-1",
+    "title": "What is my current attendance?",
+    "pinned": false,
+    "created_at": "2026-12-13T06:39:51.290250+00:00",
+    "updated_at": "2026-12-13T06:39:51.560398+00:00",
+    "messages": [
+      {
+        "message_id": "msg-95e03f4497c0",
+        "role": "user",
+        "content": "What is my current attendance?",
+        "created_at": "2026-12-13T06:39:51.301198+00:00"
+      },
+      {
+        "message_id": "msg-d233ee1bdfb0",
+        "role": "assistant",
+        "content": "**Overall Attendance:** `73.33%` (66/90 lectures)\n**Safe Miss Buffer (\u226575%):** `0` additional class(es)\n**Lowest Subject:** Database Management Systems (`57.14%` \u2014 8/14)\n**Below 75% Requirement:** Database Management Systems (57.14%), Computer Networks (70.59%), Object-Oriented Programming (73.33%)",
+        "created_at": "2026-12-13T06:39:51.560398+00:00",
+        "intent": "ATTENDANCE_SUMMARY",
+        "source_kind": "synthetic_demo",
+        "citations": [],
+        "structured_cards": [
+          {
+            "card_type": "AttendanceSummaryCard",
+            "title": "Overall Attendance Summary",
+            "data": {
+              "data_mode": "synthetic_demo",
+              "student_id": "syn-stu-0001",
+              "attended": 66,
+              "total": 90,
+              "overall_percentage": 73.33,
+              "required_percentage": 75.0,
+              "missable_overall": 0,
+              "classes_needed_overall": 6,
+              "below_threshold_subjects": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 57.14,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 10
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 70.59,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 3
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "late_count": 3,
+                  "excused_count": 1,
+                  "percentage": 73.33,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 1
+                }
+              ],
+              "lowest_subject": {
+                "subject": "Database Management Systems",
+                "subjectCode": "CS502",
+                "attended": 8,
+                "total": 14,
+                "late_count": 1,
+                "excused_count": 0,
+                "percentage": 57.14,
+                "status": "critical",
+                "missable": 0,
+                "needed_for_required": 10
+              },
+              "subjects": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 57.14,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 10
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 70.59,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 3
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "late_count": 3,
+                  "excused_count": 1,
+                  "percentage": 73.33,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 1
+                },
+                {
+                  "subject": "Data Structures & Algorithms",
+                  "subjectCode": "CS505",
+                  "attended": 11,
+                  "total": 14,
+                  "late_count": 2,
+                  "excused_count": 1,
+                  "percentage": 78.57,
+                  "status": "warning",
+                  "missable": 0,
+                  "needed_for_required": 0
+                },
+                {
+                  "subject": "Operating Systems",
+                  "subjectCode": "CS501",
+                  "attended": 12,
+                  "total": 15,
+                  "late_count": 2,
+                  "excused_count": 0,
+                  "percentage": 80.0,
+                  "status": "safe",
+                  "missable": 1,
+                  "needed_for_required": 0
+                },
+                {
+                  "subject": "Systems Programming Lab",
+                  "subjectCode": "CS506L",
+                  "attended": 12,
+                  "total": 15,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 80.0,
+                  "status": "safe",
+                  "missable": 1,
+                  "needed_for_required": 0
+                }
+              ],
+              "has_records": true
+            }
+          }
+        ],
+        "tools_invoked": [
+          "get_attendance_summary"
+        ]
+      }
+    ]
+  },
+  "conv-1c712238b974": {
+    "conversation_id": "conv-1c712238b974",
+    "user_id": "stu-local-1",
+    "title": "What is my current attendance?",
+    "pinned": false,
+    "created_at": "2026-12-13T06:43:02.684180+00:00",
+    "updated_at": "2026-12-13T06:43:03.155895+00:00",
+    "messages": [
+      {
+        "message_id": "msg-4828a2df300d",
+        "role": "user",
+        "content": "What is my current attendance?",
+        "created_at": "2026-12-13T06:43:02.710122+00:00"
+      },
+      {
+        "message_id": "msg-ea41a4f452c9",
+        "role": "assistant",
+        "content": "**Overall Attendance:** `73.33%` (66/90 lectures)\n**Safe Miss Buffer (\u226575%):** `0` additional class(es)\n**Lowest Subject:** Database Management Systems (`57.14%` \u2014 8/14)\n**Below 75% Requirement:** Database Management Systems (57.14%), Computer Networks (70.59%), Object-Oriented Programming (73.33%)",
+        "created_at": "2026-12-13T06:43:03.155895+00:00",
+        "intent": "ATTENDANCE_SUMMARY",
+        "source_kind": "synthetic_demo",
+        "citations": [],
+        "structured_cards": [
+          {
+            "card_type": "AttendanceSummaryCard",
+            "title": "Overall Attendance Summary",
+            "data": {
+              "data_mode": "synthetic_demo",
+              "student_id": "syn-stu-0001",
+              "attended": 66,
+              "total": 90,
+              "overall_percentage": 73.33,
+              "required_percentage": 75.0,
+              "missable_overall": 0,
+              "classes_needed_overall": 6,
+              "below_threshold_subjects": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 57.14,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 10
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 70.59,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 3
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "late_count": 3,
+                  "excused_count": 1,
+                  "percentage": 73.33,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 1
+                }
+              ],
+              "lowest_subject": {
+                "subject": "Database Management Systems",
+                "subjectCode": "CS502",
+                "attended": 8,
+                "total": 14,
+                "late_count": 1,
+                "excused_count": 0,
+                "percentage": 57.14,
+                "status": "critical",
+                "missable": 0,
+                "needed_for_required": 10
+              },
+              "subjects": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 57.14,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 10
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 70.59,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 3
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "late_count": 3,
+                  "excused_count": 1,
+                  "percentage": 73.33,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 1
+                },
+                {
+                  "subject": "Data Structures & Algorithms",
+                  "subjectCode": "CS505",
+                  "attended": 11,
+                  "total": 14,
+                  "late_count": 2,
+                  "excused_count": 1,
+                  "percentage": 78.57,
+                  "status": "warning",
+                  "missable": 0,
+                  "needed_for_required": 0
+                },
+                {
+                  "subject": "Operating Systems",
+                  "subjectCode": "CS501",
+                  "attended": 12,
+                  "total": 15,
+                  "late_count": 2,
+                  "excused_count": 0,
+                  "percentage": 80.0,
+                  "status": "safe",
+                  "missable": 1,
+                  "needed_for_required": 0
+                },
+                {
+                  "subject": "Systems Programming Lab",
+                  "subjectCode": "CS506L",
+                  "attended": 12,
+                  "total": 15,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 80.0,
+                  "status": "safe",
+                  "missable": 1,
+                  "needed_for_required": 0
+                }
+              ],
+              "has_records": true
+            }
+          }
+        ],
+        "tools_invoked": [
+          "get_attendance_summary"
+        ]
+      }
+    ]
+  },
+  "conv-27d2564523a6": {
+    "conversation_id": "conv-27d2564523a6",
+    "user_id": "student-demo-id",
+    "title": "How many classes can I miss for 75% attendance?",
+    "pinned": false,
+    "created_at": "2026-12-13T06:45:00.851076+00:00",
+    "updated_at": "2026-12-13T06:45:01.229937+00:00",
+    "messages": [
+      {
+        "message_id": "msg-1442f4a0ac52",
+        "role": "user",
+        "content": "How many classes can I miss for 75% attendance?",
+        "created_at": "2026-12-13T06:45:00.859286+00:00"
+      },
+      {
+        "message_id": "msg-78b1fdd5ece6",
+        "role": "assistant",
+        "content": "**Current Overall Attendance:** `73.33%` (66/90 lectures)\n**Maximum Additional Classes You Can Miss (at 75% threshold):** `0`\n**Consecutive Classes Needed for 75%:** `6`\n\n_Note: Projected numbers are mathematical simulations, not official recorded attendance._",
+        "created_at": "2026-12-13T06:45:01.229937+00:00",
+        "intent": "ATTENDANCE_SIMULATION",
+        "source_kind": "mathematical_simulation",
+        "citations": [],
+        "structured_cards": [
+          {
+            "card_type": "AttendanceProjectionCard",
+            "title": "Attendance Impact & Simulation",
+            "data": {
+              "data_mode": "synthetic_demo",
+              "reference_date": "2026-10-15",
+              "tomorrow_date": "2026-10-16",
+              "tomorrow_day": "Friday",
+              "tomorrow_scheduled_count": 2,
+              "tomorrow_classes": [
+                {
+                  "id": "tt-sec-cse-section-a-cs503-fri",
+                  "day": "Friday",
+                  "startTime": "11:30",
+                  "endTime": "12:30",
+                  "displayTime": "11:30\u201312:30",
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "faculty": "Prof. Harshil Kapoor",
+                  "room": "Block-3 R-303",
+                  "type": "theory"
+                },
+                {
+                  "id": "tt-sec-cse-section-a-cs505-fri",
+                  "day": "Friday",
+                  "startTime": "15:15",
+                  "endTime": "16:15",
+                  "displayTime": "15:15\u201316:15",
+                  "subject": "Data Structures & Algorithms",
+                  "subjectCode": "CS505",
+                  "faculty": "Prof. Ridhi Khatri",
+                  "room": "Block-2 R-305",
+                  "type": "theory"
+                }
+              ],
+              "overall": {
+                "attended": 66,
+                "total": 90,
+                "current_percentage": 73.33,
+                "required_percentage": 75.0,
+                "target_percentage": 75.0,
+                "missable_classes": 0,
+                "classes_needed_for_required": 6,
+                "classes_needed_for_target": 6,
+                "simulated_miss_n": 0,
+                "simulated_attend_n": 0,
+                "projected_attended": 66,
+                "projected_total": 90,
+                "projected_percentage": 73.33,
+                "meets_required_after_simulation": false
+              },
+              "subject_impacts": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "current_percentage": 57.14,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 10,
+                  "classes_needed_for_target": 10,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 8,
+                  "projected_total": 14,
+                  "projected_percentage": 57.14,
+                  "meets_required_after_simulation": false
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "current_percentage": 70.59,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 3,
+                  "classes_needed_for_target": 3,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 12,
+                  "projected_total": 17,
+                  "projected_percentage": 70.59,
+                  "meets_required_after_simulation": false
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "current_percentage": 73.33,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 1,
+                  "classes_needed_for_target": 1,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 11,
+                  "projected_total": 15,
+                  "projected_percentage": 73.33,
+                  "meets_required_after_simulation": false
+                },
+                {
+                  "subject": "Data Structures & Algorithms",
+                  "subjectCode": "CS505",
+                  "attended": 11,
+                  "total": 14,
+                  "current_percentage": 78.57,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 0,
+                  "classes_needed_for_target": 0,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 11,
+                  "projected_total": 14,
+                  "projected_percentage": 78.57,
+                  "meets_required_after_simulation": true
+                },
+                {
+                  "subject": "Operating Systems",
+                  "subjectCode": "CS501",
+                  "attended": 12,
+                  "total": 15,
+                  "current_percentage": 80.0,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 1,
+                  "classes_needed_for_required": 0,
+                  "classes_needed_for_target": 0,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 12,
+                  "projected_total": 15,
+                  "projected_percentage": 80.0,
+                  "meets_required_after_simulation": true
+                },
+                {
+                  "subject": "Systems Programming Lab",
+                  "subjectCode": "CS506L",
+                  "attended": 12,
+                  "total": 15,
+                  "current_percentage": 80.0,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 1,
+                  "classes_needed_for_required": 0,
+                  "classes_needed_for_target": 0,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 12,
+                  "projected_total": 15,
+                  "projected_percentage": 80.0,
+                  "meets_required_after_simulation": true
+                }
+              ],
+              "subjects_falling_below_target": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "current_percentage": 57.14,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 10,
+                  "classes_needed_for_target": 10,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 8,
+                  "projected_total": 14,
+                  "projected_percentage": 57.14,
+                  "meets_required_after_simulation": false
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "current_percentage": 70.59,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 3,
+                  "classes_needed_for_target": 3,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 12,
+                  "projected_total": 17,
+                  "projected_percentage": 70.59,
+                  "meets_required_after_simulation": false
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "current_percentage": 73.33,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 1,
+                  "classes_needed_for_target": 1,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 11,
+                  "projected_total": 15,
+                  "projected_percentage": 73.33,
+                  "meets_required_after_simulation": false
+                }
+              ],
+              "safe_to_miss_tomorrow": null,
+              "assumptions": [
+                "Cancelled lectures are excluded from denominator.",
+                "Approved leaves are credited under institutional policy.",
+                "Projected figures represent simulations, not official recorded attendance."
+              ]
+            }
+          }
+        ],
+        "tools_invoked": [
+          "calculate_attendance_impact",
+          "get_today_timetable"
+        ]
+      }
+    ]
+  },
+  "conv-fdb85a3fe890": {
+    "conversation_id": "conv-fdb85a3fe890",
+    "user_id": "student-demo-id",
+    "title": "What are Coffman conditions for deadlock?",
+    "pinned": false,
+    "created_at": "2026-12-13T06:45:01.319189+00:00",
+    "updated_at": "2026-12-13T06:45:01.348975+00:00",
+    "messages": [
+      {
+        "message_id": "msg-9f4b66ae72fc",
+        "role": "user",
+        "content": "What are Coffman conditions for deadlock?",
+        "created_at": "2026-12-13T06:45:01.348975+00:00"
+      }
+    ]
+  },
+  "conv-2ca286a7802b": {
+    "conversation_id": "conv-2ca286a7802b",
+    "user_id": "stu-local-1",
+    "title": "What is my current attendance?",
+    "pinned": false,
+    "created_at": "2026-12-13T06:47:32.061227+00:00",
+    "updated_at": "2026-12-13T06:47:32.445631+00:00",
+    "messages": [
+      {
+        "message_id": "msg-6336c0bebfae",
+        "role": "user",
+        "content": "What is my current attendance?",
+        "created_at": "2026-12-13T06:47:32.075891+00:00"
+      },
+      {
+        "message_id": "msg-b354ec6b2624",
+        "role": "assistant",
+        "content": "**Overall Attendance:** `73.33%` (66/90 lectures)\n**Safe Miss Buffer (\u226575%):** `0` additional class(es)\n**Lowest Subject:** Database Management Systems (`57.14%` \u2014 8/14)\n**Below 75% Requirement:** Database Management Systems (57.14%), Computer Networks (70.59%), Object-Oriented Programming (73.33%)",
+        "created_at": "2026-12-13T06:47:32.445631+00:00",
+        "intent": "ATTENDANCE_SUMMARY",
+        "source_kind": "synthetic_demo",
+        "citations": [],
+        "structured_cards": [
+          {
+            "card_type": "AttendanceSummaryCard",
+            "title": "Overall Attendance Summary",
+            "data": {
+              "data_mode": "synthetic_demo",
+              "student_id": "syn-stu-0001",
+              "attended": 66,
+              "total": 90,
+              "overall_percentage": 73.33,
+              "required_percentage": 75.0,
+              "missable_overall": 0,
+              "classes_needed_overall": 6,
+              "below_threshold_subjects": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 57.14,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 10
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 70.59,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 3
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "late_count": 3,
+                  "excused_count": 1,
+                  "percentage": 73.33,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 1
+                }
+              ],
+              "lowest_subject": {
+                "subject": "Database Management Systems",
+                "subjectCode": "CS502",
+                "attended": 8,
+                "total": 14,
+                "late_count": 1,
+                "excused_count": 0,
+                "percentage": 57.14,
+                "status": "critical",
+                "missable": 0,
+                "needed_for_required": 10
+              },
+              "subjects": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 57.14,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 10
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 70.59,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 3
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "late_count": 3,
+                  "excused_count": 1,
+                  "percentage": 73.33,
+                  "status": "critical",
+                  "missable": 0,
+                  "needed_for_required": 1
+                },
+                {
+                  "subject": "Data Structures & Algorithms",
+                  "subjectCode": "CS505",
+                  "attended": 11,
+                  "total": 14,
+                  "late_count": 2,
+                  "excused_count": 1,
+                  "percentage": 78.57,
+                  "status": "warning",
+                  "missable": 0,
+                  "needed_for_required": 0
+                },
+                {
+                  "subject": "Operating Systems",
+                  "subjectCode": "CS501",
+                  "attended": 12,
+                  "total": 15,
+                  "late_count": 2,
+                  "excused_count": 0,
+                  "percentage": 80.0,
+                  "status": "safe",
+                  "missable": 1,
+                  "needed_for_required": 0
+                },
+                {
+                  "subject": "Systems Programming Lab",
+                  "subjectCode": "CS506L",
+                  "attended": 12,
+                  "total": 15,
+                  "late_count": 1,
+                  "excused_count": 0,
+                  "percentage": 80.0,
+                  "status": "safe",
+                  "missable": 1,
+                  "needed_for_required": 0
+                }
+              ],
+              "has_records": true
+            }
+          }
+        ],
+        "tools_invoked": [
+          "get_attendance_summary"
+        ]
+      }
+    ]
+  },
+  "conv-6faef8d45ddd": {
+    "conversation_id": "conv-6faef8d45ddd",
+    "user_id": "student-demo-id",
+    "title": "How many classes can I miss for 75% attendance?",
+    "pinned": false,
+    "created_at": "2026-12-13T06:49:04.919450+00:00",
+    "updated_at": "2026-12-13T06:49:06.642195+00:00",
+    "messages": [
+      {
+        "message_id": "msg-ca06fc15c9d0",
+        "role": "user",
+        "content": "How many classes can I miss for 75% attendance?",
+        "created_at": "2026-12-13T06:49:05.018766+00:00"
+      },
+      {
+        "message_id": "msg-a7f145e581a9",
+        "role": "assistant",
+        "content": "**Current Overall Attendance:** `73.33%` (66/90 lectures)\n**Maximum Additional Classes You Can Miss (at 75% threshold):** `0`\n**Consecutive Classes Needed for 75%:** `6`\n\n_Note: Projected numbers are mathematical simulations, not official recorded attendance._",
+        "created_at": "2026-12-13T06:49:06.642195+00:00",
+        "intent": "ATTENDANCE_SIMULATION",
+        "source_kind": "mathematical_simulation",
+        "citations": [],
+        "structured_cards": [
+          {
+            "card_type": "AttendanceProjectionCard",
+            "title": "Attendance Impact & Simulation",
+            "data": {
+              "data_mode": "synthetic_demo",
+              "reference_date": "2026-10-15",
+              "tomorrow_date": "2026-10-16",
+              "tomorrow_day": "Friday",
+              "tomorrow_scheduled_count": 2,
+              "tomorrow_classes": [
+                {
+                  "id": "tt-sec-cse-section-a-cs503-fri",
+                  "day": "Friday",
+                  "startTime": "11:30",
+                  "endTime": "12:30",
+                  "displayTime": "11:30\u201312:30",
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "faculty": "Prof. Harshil Kapoor",
+                  "room": "Block-3 R-303",
+                  "type": "theory"
+                },
+                {
+                  "id": "tt-sec-cse-section-a-cs505-fri",
+                  "day": "Friday",
+                  "startTime": "15:15",
+                  "endTime": "16:15",
+                  "displayTime": "15:15\u201316:15",
+                  "subject": "Data Structures & Algorithms",
+                  "subjectCode": "CS505",
+                  "faculty": "Prof. Ridhi Khatri",
+                  "room": "Block-2 R-305",
+                  "type": "theory"
+                }
+              ],
+              "overall": {
+                "attended": 66,
+                "total": 90,
+                "current_percentage": 73.33,
+                "required_percentage": 75.0,
+                "target_percentage": 75.0,
+                "missable_classes": 0,
+                "classes_needed_for_required": 6,
+                "classes_needed_for_target": 6,
+                "simulated_miss_n": 0,
+                "simulated_attend_n": 0,
+                "projected_attended": 66,
+                "projected_total": 90,
+                "projected_percentage": 73.33,
+                "meets_required_after_simulation": false
+              },
+              "subject_impacts": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "current_percentage": 57.14,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 10,
+                  "classes_needed_for_target": 10,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 8,
+                  "projected_total": 14,
+                  "projected_percentage": 57.14,
+                  "meets_required_after_simulation": false
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "current_percentage": 70.59,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 3,
+                  "classes_needed_for_target": 3,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 12,
+                  "projected_total": 17,
+                  "projected_percentage": 70.59,
+                  "meets_required_after_simulation": false
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "current_percentage": 73.33,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 1,
+                  "classes_needed_for_target": 1,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 11,
+                  "projected_total": 15,
+                  "projected_percentage": 73.33,
+                  "meets_required_after_simulation": false
+                },
+                {
+                  "subject": "Data Structures & Algorithms",
+                  "subjectCode": "CS505",
+                  "attended": 11,
+                  "total": 14,
+                  "current_percentage": 78.57,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 0,
+                  "classes_needed_for_target": 0,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 11,
+                  "projected_total": 14,
+                  "projected_percentage": 78.57,
+                  "meets_required_after_simulation": true
+                },
+                {
+                  "subject": "Operating Systems",
+                  "subjectCode": "CS501",
+                  "attended": 12,
+                  "total": 15,
+                  "current_percentage": 80.0,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 1,
+                  "classes_needed_for_required": 0,
+                  "classes_needed_for_target": 0,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 12,
+                  "projected_total": 15,
+                  "projected_percentage": 80.0,
+                  "meets_required_after_simulation": true
+                },
+                {
+                  "subject": "Systems Programming Lab",
+                  "subjectCode": "CS506L",
+                  "attended": 12,
+                  "total": 15,
+                  "current_percentage": 80.0,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 1,
+                  "classes_needed_for_required": 0,
+                  "classes_needed_for_target": 0,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 12,
+                  "projected_total": 15,
+                  "projected_percentage": 80.0,
+                  "meets_required_after_simulation": true
+                }
+              ],
+              "subjects_falling_below_target": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "current_percentage": 57.14,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 10,
+                  "classes_needed_for_target": 10,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 8,
+                  "projected_total": 14,
+                  "projected_percentage": 57.14,
+                  "meets_required_after_simulation": false
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "current_percentage": 70.59,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 3,
+                  "classes_needed_for_target": 3,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 12,
+                  "projected_total": 17,
+                  "projected_percentage": 70.59,
+                  "meets_required_after_simulation": false
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "current_percentage": 73.33,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 1,
+                  "classes_needed_for_target": 1,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 11,
+                  "projected_total": 15,
+                  "projected_percentage": 73.33,
+                  "meets_required_after_simulation": false
+                }
+              ],
+              "safe_to_miss_tomorrow": null,
+              "assumptions": [
+                "Cancelled lectures are excluded from denominator.",
+                "Approved leaves are credited under institutional policy.",
+                "Projected figures represent simulations, not official recorded attendance."
+              ]
+            }
+          }
+        ],
+        "tools_invoked": [
+          "calculate_attendance_impact",
+          "get_today_timetable"
+        ]
+      }
+    ]
+  },
+  "conv-2fd618ef3320": {
+    "conversation_id": "conv-2fd618ef3320",
+    "user_id": "student-demo-id",
+    "title": "What are Coffman conditions for deadlock?",
+    "pinned": false,
+    "created_at": "2026-12-13T06:49:06.805240+00:00",
+    "updated_at": "2026-12-13T06:49:06.924788+00:00",
+    "messages": [
+      {
+        "message_id": "msg-a40e3be49ada",
+        "role": "user",
+        "content": "What are Coffman conditions for deadlock?",
+        "created_at": "2026-12-13T06:49:06.924788+00:00"
+      }
+    ]
+  },
+  "conv-17804a84a2ee": {
+    "conversation_id": "conv-17804a84a2ee",
+    "user_id": "student-demo-id",
+    "title": "How many classes can I miss for 75% attendance?",
+    "pinned": false,
+    "created_at": "2026-12-13T06:52:15.512088+00:00",
+    "updated_at": "2026-12-13T06:52:16.165581+00:00",
+    "messages": [
+      {
+        "message_id": "msg-d61351ed808c",
+        "role": "user",
+        "content": "How many classes can I miss for 75% attendance?",
+        "created_at": "2026-12-13T06:52:15.526658+00:00"
+      },
+      {
+        "message_id": "msg-4c6371c66c10",
+        "role": "assistant",
+        "content": "**Current Overall Attendance:** `73.33%` (66/90 lectures)\n**Maximum Additional Classes You Can Miss (at 75% threshold):** `0`\n**Consecutive Classes Needed for 75%:** `6`\n\n_Note: Projected numbers are mathematical simulations, not official recorded attendance._",
+        "created_at": "2026-12-13T06:52:16.165581+00:00",
+        "intent": "ATTENDANCE_SIMULATION",
+        "source_kind": "mathematical_simulation",
+        "citations": [],
+        "structured_cards": [
+          {
+            "card_type": "AttendanceProjectionCard",
+            "title": "Attendance Impact & Simulation",
+            "data": {
+              "data_mode": "synthetic_demo",
+              "reference_date": "2026-10-15",
+              "tomorrow_date": "2026-10-16",
+              "tomorrow_day": "Friday",
+              "tomorrow_scheduled_count": 2,
+              "tomorrow_classes": [
+                {
+                  "id": "tt-sec-cse-section-a-cs503-fri",
+                  "day": "Friday",
+                  "startTime": "11:30",
+                  "endTime": "12:30",
+                  "displayTime": "11:30\u201312:30",
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "faculty": "Prof. Harshil Kapoor",
+                  "room": "Block-3 R-303",
+                  "type": "theory"
+                },
+                {
+                  "id": "tt-sec-cse-section-a-cs505-fri",
+                  "day": "Friday",
+                  "startTime": "15:15",
+                  "endTime": "16:15",
+                  "displayTime": "15:15\u201316:15",
+                  "subject": "Data Structures & Algorithms",
+                  "subjectCode": "CS505",
+                  "faculty": "Prof. Ridhi Khatri",
+                  "room": "Block-2 R-305",
+                  "type": "theory"
+                }
+              ],
+              "overall": {
+                "attended": 66,
+                "total": 90,
+                "current_percentage": 73.33,
+                "required_percentage": 75.0,
+                "target_percentage": 75.0,
+                "missable_classes": 0,
+                "classes_needed_for_required": 6,
+                "classes_needed_for_target": 6,
+                "simulated_miss_n": 0,
+                "simulated_attend_n": 0,
+                "projected_attended": 66,
+                "projected_total": 90,
+                "projected_percentage": 73.33,
+                "meets_required_after_simulation": false
+              },
+              "subject_impacts": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "current_percentage": 57.14,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 10,
+                  "classes_needed_for_target": 10,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 8,
+                  "projected_total": 14,
+                  "projected_percentage": 57.14,
+                  "meets_required_after_simulation": false
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "current_percentage": 70.59,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 3,
+                  "classes_needed_for_target": 3,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 12,
+                  "projected_total": 17,
+                  "projected_percentage": 70.59,
+                  "meets_required_after_simulation": false
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "current_percentage": 73.33,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 1,
+                  "classes_needed_for_target": 1,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 11,
+                  "projected_total": 15,
+                  "projected_percentage": 73.33,
+                  "meets_required_after_simulation": false
+                },
+                {
+                  "subject": "Data Structures & Algorithms",
+                  "subjectCode": "CS505",
+                  "attended": 11,
+                  "total": 14,
+                  "current_percentage": 78.57,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 0,
+                  "classes_needed_for_target": 0,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 11,
+                  "projected_total": 14,
+                  "projected_percentage": 78.57,
+                  "meets_required_after_simulation": true
+                },
+                {
+                  "subject": "Operating Systems",
+                  "subjectCode": "CS501",
+                  "attended": 12,
+                  "total": 15,
+                  "current_percentage": 80.0,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 1,
+                  "classes_needed_for_required": 0,
+                  "classes_needed_for_target": 0,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 12,
+                  "projected_total": 15,
+                  "projected_percentage": 80.0,
+                  "meets_required_after_simulation": true
+                },
+                {
+                  "subject": "Systems Programming Lab",
+                  "subjectCode": "CS506L",
+                  "attended": 12,
+                  "total": 15,
+                  "current_percentage": 80.0,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 1,
+                  "classes_needed_for_required": 0,
+                  "classes_needed_for_target": 0,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 12,
+                  "projected_total": 15,
+                  "projected_percentage": 80.0,
+                  "meets_required_after_simulation": true
+                }
+              ],
+              "subjects_falling_below_target": [
+                {
+                  "subject": "Database Management Systems",
+                  "subjectCode": "CS502",
+                  "attended": 8,
+                  "total": 14,
+                  "current_percentage": 57.14,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 10,
+                  "classes_needed_for_target": 10,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 8,
+                  "projected_total": 14,
+                  "projected_percentage": 57.14,
+                  "meets_required_after_simulation": false
+                },
+                {
+                  "subject": "Computer Networks",
+                  "subjectCode": "CS504",
+                  "attended": 12,
+                  "total": 17,
+                  "current_percentage": 70.59,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 3,
+                  "classes_needed_for_target": 3,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 12,
+                  "projected_total": 17,
+                  "projected_percentage": 70.59,
+                  "meets_required_after_simulation": false
+                },
+                {
+                  "subject": "Object-Oriented Programming",
+                  "subjectCode": "CS503",
+                  "attended": 11,
+                  "total": 15,
+                  "current_percentage": 73.33,
+                  "required_percentage": 75.0,
+                  "target_percentage": 75.0,
+                  "missable_classes": 0,
+                  "classes_needed_for_required": 1,
+                  "classes_needed_for_target": 1,
+                  "simulated_miss_n": 0,
+                  "simulated_attend_n": 0,
+                  "projected_attended": 11,
+                  "projected_total": 15,
+                  "projected_percentage": 73.33,
+                  "meets_required_after_simulation": false
+                }
+              ],
+              "safe_to_miss_tomorrow": null,
+              "assumptions": [
+                "Cancelled lectures are excluded from denominator.",
+                "Approved leaves are credited under institutional policy.",
+                "Projected figures represent simulations, not official recorded attendance."
+              ]
+            }
+          }
+        ],
+        "tools_invoked": [
+          "calculate_attendance_impact",
+          "get_today_timetable"
+        ]
+      }
+    ]
+  },
+  "conv-62a873fa71d0": {
+    "conversation_id": "conv-62a873fa71d0",
+    "user_id": "student-demo-id",
+    "title": "What are Coffman conditions for deadlock?",
+    "pinned": false,
+    "created_at": "2026-12-13T06:52:16.341842+00:00",
+    "updated_at": "2026-12-13T06:52:17.990137+00:00",
+    "messages": [
+      {
+        "message_id": "msg-8748714bcf61",
+        "role": "user",
+        "content": "What are Coffman conditions for deadlock?",
+        "created_at": "2026-12-13T06:52:16.395783+00:00"
+      },
+      {
+        "message_id": "msg-0a9d177420e4",
+        "role": "assistant",
+        "content": "Here are the most relevant verified excerpts from your selected study materials:\n\n- **[1]** ## 2. Deadlock Conditions & Prevention A **deadlock** occurs when a set of blocked processes each holds at least one resource and waits indefinitely to acquire another resource held by a process in the same set. Four **Coffman conditions** must hold simultaneously for deadlock: 1. **Mutual Exclusion:** At least one non-shareable resource mode exists. 2. **Ho...\n- **[2]** held by the next. Breaking any one Coffman condition prevents deadlock (e.g., imposing a global linear resource ordering eliminates Circular Wait). Deadlock avoidance algorithms such as the **Banker's Algorithm** inspect resource-allocation state safety prior to granting requests.\n- **[3]** ## 3. Disk Scheduling & Synchronization Disk arm scheduling reduces seek time across cylinders: - **SSTF (Shortest Seek Time First):** Services the pending request closest to the current disk head position, minimizing immediate head movement but risking starvation for distant tracks. - **SCAN (Elevator Algorithm):** Sweeps the head back and forth across the...\n- **[4]** future burst lengths (often estimated with exponential averaging). - **Round Robin (RR):** Preemptive scheduling designed for time-sharing systems. Each process receives a fixed **time quantum** `q` (typically 10\u2013100 ms). If `q` is too large, RR degenerates into FCFS; if `q` is too small, excessive context switches degrade throughput.\n- **[5]** # Operating Systems \u2014 Core Concepts & Process Scheduling ## 1. CPU Scheduling Algorithms CPU scheduling selects which process in the ready queue executes next on a processor core. - **FCFS (First-Come, First-Served):** Non-preemptive scheduling where processes run strictly in arrival order. Simple via FIFO queue, but suffers from the **convoy effect** when a...\n\n_Local document retrieval mode (external LLM disabled for private content or unconfigured key)._\n**Sources:**\n[1] Operating Systems \u2014 operating_systems_notes.md, Page 2\n[2] Operating Systems \u2014 operating_systems_notes.md, Page 2\n[3] Operating Systems \u2014 operating_systems_notes.md, Page 3\n[4] Operating Systems \u2014 operating_systems_notes.md, Page 1\n[5] Operating Systems \u2014 operating_systems_notes.md, Page 1",
+        "created_at": "2026-12-13T06:52:17.990137+00:00",
+        "intent": "DOCUMENT_QUESTION",
+        "source_kind": "document_grounded",
+        "citations": [
+          {
+            "index": 1,
+            "document_id": "sample-operating_systems_notes",
+            "filename": "operating_systems_notes.md",
+            "subject": "Operating Systems",
+            "page": 2,
+            "chunk_id": "sample-operating_systems_notes-chk-2",
+            "score": 0.1992,
+            "excerpt": "## 2.\nDeadlock Conditions & Prevention\nA **deadlock** occurs when a set of blocked processes each holds at least one resource and waits indefinitely to acquire another resource held by a process in the same set.\nFour **Coffman conditions**...",
+            "source_type": "document"
+          },
+          {
+            "index": 2,
+            "document_id": "sample-operating_systems_notes",
+            "filename": "operating_systems_notes.md",
+            "subject": "Operating Systems",
+            "page": 2,
+            "chunk_id": "sample-operating_systems_notes-chk-3",
+            "score": 0.1159,
+            "excerpt": "held by the next.\nBreaking any one Coffman condition prevents deadlock (e.g., imposing a global linear resource ordering eliminates Circular Wait). Deadlock avoidance algorithms such as the **Banker's Algorithm** inspect resource-allocation...",
+            "source_type": "document"
+          },
+          {
+            "index": 3,
+            "document_id": "sample-operating_systems_notes",
+            "filename": "operating_systems_notes.md",
+            "subject": "Operating Systems",
+            "page": 3,
+            "chunk_id": "sample-operating_systems_notes-chk-4",
+            "score": 0.0724,
+            "excerpt": "## 3.\nDisk Scheduling & Synchronization\nDisk arm scheduling reduces seek time across cylinders:\n- **SSTF (Shortest Seek Time First):** Services the pending request closest to the current disk head position, minimizing immediate head movemen...",
+            "source_type": "document"
+          },
+          {
+            "index": 4,
+            "document_id": "sample-operating_systems_notes",
+            "filename": "operating_systems_notes.md",
+            "subject": "Operating Systems",
+            "page": 1,
+            "chunk_id": "sample-operating_systems_notes-chk-1",
+            "score": 0.0724,
+            "excerpt": "future burst lengths (often estimated with exponential averaging).\n- **Round Robin (RR):** Preemptive scheduling designed for time-sharing systems. Each process receives a fixed **time quantum** `q` (typically 10\u2013100 ms).\nIf `q` is too larg...",
+            "source_type": "document"
+          },
+          {
+            "index": 5,
+            "document_id": "sample-operating_systems_notes",
+            "filename": "operating_systems_notes.md",
+            "subject": "Operating Systems",
+            "page": 1,
+            "chunk_id": "sample-operating_systems_notes-chk-0",
+            "score": 0.0718,
+            "excerpt": "# Operating Systems \u2014 Core Concepts & Process Scheduling\n## 1.\nCPU Scheduling Algorithms\nCPU scheduling selects which process in the ready queue executes next on a processor core.\n- **FCFS (First-Come, First-Served):** Non-preemptive schedu...",
+            "source_type": "document"
+          }
+        ],
+        "structured_cards": [
+          {
+            "card_type": "DocumentCitationCard",
+            "title": "Retrieved Document Evidence",
+            "data": {
+              "citations": [
+                {
+                  "index": 1,
+                  "document_id": "sample-operating_systems_notes",
+                  "filename": "operating_systems_notes.md",
+                  "subject": "Operating Systems",
+                  "page": 2,
+                  "chunk_id": "sample-operating_systems_notes-chk-2",
+                  "score": 0.1992,
+                  "excerpt": "## 2.\nDeadlock Conditions & Prevention\nA **deadlock** occurs when a set of blocked processes each holds at least one resource and waits indefinitely to acquire another resource held by a process in the same set.\nFour **Coffman conditions**...",
+                  "source_type": "document"
+                },
+                {
+                  "index": 2,
+                  "document_id": "sample-operating_systems_notes",
+                  "filename": "operating_systems_notes.md",
+                  "subject": "Operating Systems",
+                  "page": 2,
+                  "chunk_id": "sample-operating_systems_notes-chk-3",
+                  "score": 0.1159,
+                  "excerpt": "held by the next.\nBreaking any one Coffman condition prevents deadlock (e.g., imposing a global linear resource ordering eliminates Circular Wait). Deadlock avoidance algorithms such as the **Banker's Algorithm** inspect resource-allocation...",
+                  "source_type": "document"
+                },
+                {
+                  "index": 3,
+                  "document_id": "sample-operating_systems_notes",
+                  "filename": "operating_systems_notes.md",
+                  "subject": "Operating Systems",
+                  "page": 3,
+                  "chunk_id": "sample-operating_systems_notes-chk-4",
+                  "score": 0.0724,
+                  "excerpt": "## 3.\nDisk Scheduling & Synchronization\nDisk arm scheduling reduces seek time across cylinders:\n- **SSTF (Shortest Seek Time First):** Services the pending request closest to the current disk head position, minimizing immediate head movemen...",
+                  "source_type": "document"
+                },
+                {
+                  "index": 4,
+                  "document_id": "sample-operating_systems_notes",
+                  "filename": "operating_systems_notes.md",
+                  "subject": "Operating Systems",
+                  "page": 1,
+                  "chunk_id": "sample-operating_systems_notes-chk-1",
+                  "score": 0.0724,
+                  "excerpt": "future burst lengths (often estimated with exponential averaging).\n- **Round Robin (RR):** Preemptive scheduling designed for time-sharing systems. Each process receives a fixed **time quantum** `q` (typically 10\u2013100 ms).\nIf `q` is too larg...",
+                  "source_type": "document"
+                },
+                {
+                  "index": 5,
+                  "document_id": "sample-operating_systems_notes",
+                  "filename": "operating_systems_notes.md",
+                  "subject": "Operating Systems",
+                  "page": 1,
+                  "chunk_id": "sample-operating_systems_notes-chk-0",
+                  "score": 0.0718,
+                  "excerpt": "# Operating Systems \u2014 Core Concepts & Process Scheduling\n## 1.\nCPU Scheduling Algorithms\nCPU scheduling selects which process in the ready queue executes next on a processor core.\n- **FCFS (First-Come, First-Served):** Non-preemptive schedu...",
+                  "source_type": "document"
+                }
+              ]
+            }
+          }
+        ],
+        "tools_invoked": [
+          "search_documents"
+        ]
+      }
+    ]
+  }
+}

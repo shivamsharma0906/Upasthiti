@@ -35,9 +35,9 @@ import {
 } from '@/components/ui/dialog';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
+import { apiGet, apiPost, getErrorMessage } from '@/lib/api';
+import { getLocalYMD } from '@/lib/dateUtils';
 import { cn } from '@/lib/utils';
-
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
 
 interface RealSession {
   id: string;
@@ -80,34 +80,31 @@ export const AttendanceCorrection: React.FC = () => {
   const [subjectName, setSubjectName] = useState('');
   const [reason, setReason] = useState('');
 
-  const loadData = async () => {
+  const loadData = async (signal?: AbortSignal) => {
     setIsLoading(true);
     try {
-      const token = localStorage.getItem('ems_token');
-      const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
-
-      const [corRes, sessRes] = await Promise.all([
-        fetch(`${API_BASE}/attendance-corrections`, { headers }),
-        fetch(`${API_BASE}/sessions`, { headers }),
+      const [corData, sessData] = await Promise.all([
+        apiGet<{ corrections?: CorrectionItem[] }>('/attendance-corrections', { signal }),
+        apiGet<{ sessions?: RealSession[] }>('/sessions', { signal }),
       ]);
-
-      if (corRes.ok) {
-        const data = await corRes.json();
-        setCorrections(data.corrections || []);
-      }
-      if (sessRes.ok) {
-        const data = await sessRes.json();
-        setSessions(data.sessions || []);
-      }
+      setCorrections(corData.corrections || []);
+      setSessions(sessData.sessions || []);
     } catch (err) {
-      console.error('Failed to load correction data:', err);
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      toast({
+        title: 'Unable to Load Records',
+        description: getErrorMessage(err, 'Failed to fetch attendance corrections.'),
+        variant: 'destructive',
+      });
     } finally {
-      setIsLoading(false);
+      if (!signal?.aborted) setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    loadData();
+    const controller = new AbortController();
+    void loadData(controller.signal);
+    return () => controller.abort();
   }, [user?.id]);
 
   const handleSelectSession = (sessionId: string) => {
@@ -115,7 +112,7 @@ export const AttendanceCorrection: React.FC = () => {
     const matched = sessions.find((s) => s.id === sessionId);
     if (matched) {
       setSubjectName(matched.subject);
-      setSessionDate(matched.startDate || new Date().toISOString().split('T')[0]);
+      setSessionDate(matched.startDate || getLocalYMD());
     }
   };
 
@@ -133,44 +130,26 @@ export const AttendanceCorrection: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      const token = localStorage.getItem('ems_token');
-      const res = await fetch(`${API_BASE}/attendance-corrections`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          sessionId: selectedSessionId || 'unspecified',
-          subject: subjectName.trim(),
-          sessionDate,
-          reason: reason.trim(),
-        }),
+      await apiPost('/attendance-corrections', {
+        sessionId: selectedSessionId || 'unspecified',
+        subject: subjectName.trim(),
+        sessionDate,
+        reason: reason.trim(),
       });
-
-      if (res.ok) {
-        toast({
-          title: 'Correction Request Submitted',
-          description: 'Your request has been routed to your professor with status: Pending.',
-        });
-        setIsDialogOpen(false);
-        setSelectedSessionId('');
-        setSubjectName('');
-        setSessionDate('');
-        setReason('');
-        loadData();
-      } else {
-        toast({
-          title: 'Request Failed',
-          description: 'Failed to record attendance correction. Please try again.',
-          variant: 'destructive',
-        });
-      }
-    } catch (err) {
-      console.error(err);
       toast({
-        title: 'Network Error',
-        description: 'Unable to communicate with the academic service.',
+        title: 'Correction Request Submitted',
+        description: 'Your request has been routed to your professor with status: Pending.',
+      });
+      setIsDialogOpen(false);
+      setSelectedSessionId('');
+      setSubjectName('');
+      setSessionDate('');
+      setReason('');
+      void loadData();
+    } catch (err) {
+      toast({
+        title: 'Request Failed',
+        description: getErrorMessage(err, 'Failed to record attendance correction.'),
         variant: 'destructive',
       });
     } finally {
@@ -208,7 +187,7 @@ export const AttendanceCorrection: React.FC = () => {
           <Button
             variant="outline"
             size="sm"
-            onClick={loadData}
+            onClick={() => void loadData()}
             disabled={isLoading}
             className="gap-2 text-xs font-semibold"
           >

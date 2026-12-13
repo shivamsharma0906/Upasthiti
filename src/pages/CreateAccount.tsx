@@ -75,9 +75,9 @@ export const CreateAccount = () => {
     if (phone.trim()) extra.phone = phone.trim();
     if (avatar.trim()) extra.avatar = avatar.trim();
 
-    const success = await signup(name.trim(), email.trim(), password, role, extra);
+    const result = await signup(name.trim(), email.trim(), password, role, extra);
 
-    if (success) {
+    if (result.success) {
       toast({
         title: "Account Created Successfully",
         description: role === 'student' 
@@ -87,7 +87,7 @@ export const CreateAccount = () => {
     } else {
       toast({
         title: "Registration Failed",
-        description: "An account with this email may already exist. Please try signing in.",
+        description: result.error || "Unable to create account. Please verify your details.",
         variant: "destructive",
       });
     }
@@ -95,10 +95,10 @@ export const CreateAccount = () => {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-background flex relative overflow-hidden items-center justify-center p-4 sm:p-6">
+      <div className="min-h-screen app-canvas-bg flex relative overflow-hidden items-center justify-center p-4 sm:p-6">
         {/* Ambient background glow */}
-        <div className="absolute top-[-20%] left-[-10%] w-[70%] h-[70%] rounded-full bg-primary/10 blur-[120px] pointer-events-none mix-blend-screen" />
-        <div className="absolute bottom-[-20%] right-[-10%] w-[70%] h-[70%] rounded-full bg-indigo-600/10 blur-[120px] pointer-events-none mix-blend-screen" />
+        <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] rounded-full bg-primary/15 blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-indigo-500/15 blur-[120px] pointer-events-none" />
 
         <div className="w-full max-w-[460px] space-y-5 relative z-10 my-4">
           <motion.div
@@ -107,7 +107,7 @@ export const CreateAccount = () => {
             transition={{ duration: 0.3 }}
             className="text-center space-y-2"
           >
-            <div className="mx-auto w-16 h-16 bg-card rounded-2xl flex items-center justify-center border border-border shadow-subtle mb-4">
+            <div className="mx-auto w-16 h-16 bg-card/90 rounded-2xl flex items-center justify-center border border-primary/20 shadow-brand-soft mb-4">
               <img src="/उpasthiti_SVG.svg" alt="उpasthiti" className="w-10 h-10 object-contain" />
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold font-heading tracking-tight text-foreground">
@@ -123,7 +123,7 @@ export const CreateAccount = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, delay: 0.08 }}
           >
-            <Card className="border border-border bg-card shadow-subtle">
+            <Card className="border-border/80 bg-card/95 backdrop-blur-sm shadow-elevated rounded-2xl">
               <CardHeader className="space-y-1 pb-3">
                 <CardTitle className="text-lg">Account Registration</CardTitle>
                 <CardDescription className="text-xs">
@@ -143,9 +143,10 @@ export const CreateAccount = () => {
                       required
                     >
                       <option value="student">Student Account</option>
-                      <option value="teacher">Faculty / Teacher Account</option>
-                      <option value="admin">Administrator Account</option>
                     </select>
+                    <p className="text-[11px] text-muted-foreground">
+                      Faculty and administrator accounts are provisioned by your campus administrator.
+                    </p>
                   </div>
 
                   {/* Required: Full Name */}

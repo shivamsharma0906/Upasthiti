@@ -1,0 +1,892 @@
+{
+  "plan-1c57eac81d44": {
+    "plan_id": "plan-1c57eac81d44",
+    "horizon": "daily",
+    "start_date": "2026-10-15",
+    "days_count": 1,
+    "daily_study_hours": 3.0,
+    "preferred_slot": "evening",
+    "subjects": [
+      "Operating Systems",
+      "DBMS"
+    ],
+    "confidence_levels": {
+      "Operating Systems": "low",
+      "DBMS": "high"
+    },
+    "confidence_note": "Prioritization reflects your self-reported confidence levels alongside exam proximity (distinct from official academic marks).",
+    "completion_pct": 0.0,
+    "tasks": [
+      {
+        "task_id": "task-1-1",
+        "date": "2026-10-15",
+        "day": "Thursday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "low",
+        "completed": false
+      },
+      {
+        "task_id": "task-1-2",
+        "date": "2026-10-15",
+        "day": "Thursday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "low",
+        "completed": false
+      },
+      {
+        "task_id": "task-1-3",
+        "date": "2026-10-15",
+        "day": "Thursday",
+        "start_time": "20:30",
+        "end_time": "21:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "high",
+        "completed": false
+      }
+    ],
+    "created_at": "2026-12-13T06:32:59.232090+00:00",
+    "user_id": "stu-plan"
+  },
+  "plan-76d4481d3eba": {
+    "plan_id": "plan-76d4481d3eba",
+    "horizon": "daily",
+    "start_date": "2026-10-15",
+    "days_count": 1,
+    "daily_study_hours": 3.0,
+    "preferred_slot": "evening",
+    "subjects": [
+      "Operating Systems",
+      "DBMS"
+    ],
+    "confidence_levels": {
+      "Operating Systems": "low",
+      "DBMS": "high"
+    },
+    "confidence_note": "Prioritization reflects your self-reported confidence levels alongside exam proximity (distinct from official academic marks).",
+    "completion_pct": 0.0,
+    "tasks": [
+      {
+        "task_id": "task-1-1",
+        "date": "2026-10-15",
+        "day": "Thursday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "low",
+        "completed": false
+      },
+      {
+        "task_id": "task-1-2",
+        "date": "2026-10-15",
+        "day": "Thursday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "low",
+        "completed": false
+      },
+      {
+        "task_id": "task-1-3",
+        "date": "2026-10-15",
+        "day": "Thursday",
+        "start_time": "20:30",
+        "end_time": "21:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "high",
+        "completed": false
+      }
+    ],
+    "created_at": "2026-12-13T06:34:02.863013+00:00",
+    "user_id": "stu-plan"
+  },
+  "plan-9e088b344173": {
+    "plan_id": "plan-9e088b344173",
+    "horizon": "daily",
+    "start_date": "2026-10-15",
+    "days_count": 1,
+    "daily_study_hours": 3.0,
+    "preferred_slot": "evening",
+    "subjects": [
+      "Operating Systems",
+      "DBMS"
+    ],
+    "confidence_levels": {
+      "Operating Systems": "low",
+      "DBMS": "high"
+    },
+    "confidence_note": "Prioritization reflects your self-reported confidence levels alongside exam proximity (distinct from official academic marks).",
+    "completion_pct": 0.0,
+    "tasks": [
+      {
+        "task_id": "task-1-1",
+        "date": "2026-10-15",
+        "day": "Thursday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "low",
+        "completed": false
+      },
+      {
+        "task_id": "task-1-2",
+        "date": "2026-10-15",
+        "day": "Thursday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "low",
+        "completed": false
+      },
+      {
+        "task_id": "task-1-3",
+        "date": "2026-10-15",
+        "day": "Thursday",
+        "start_time": "20:30",
+        "end_time": "21:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "high",
+        "completed": false
+      }
+    ],
+    "created_at": "2026-12-13T06:34:59.273335+00:00",
+    "user_id": "stu-plan"
+  },
+  "plan-c62623a2ac80": {
+    "plan_id": "plan-c62623a2ac80",
+    "horizon": "daily",
+    "start_date": "2026-10-15",
+    "days_count": 1,
+    "daily_study_hours": 3.0,
+    "preferred_slot": "evening",
+    "subjects": [
+      "Operating Systems",
+      "DBMS"
+    ],
+    "confidence_levels": {
+      "Operating Systems": "low",
+      "DBMS": "high"
+    },
+    "confidence_note": "Prioritization reflects your self-reported confidence levels alongside exam proximity (distinct from official academic marks).",
+    "completion_pct": 0.0,
+    "tasks": [
+      {
+        "task_id": "task-1-1",
+        "date": "2026-10-15",
+        "day": "Thursday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "low",
+        "completed": false
+      },
+      {
+        "task_id": "task-1-2",
+        "date": "2026-10-15",
+        "day": "Thursday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "low",
+        "completed": false
+      },
+      {
+        "task_id": "task-1-3",
+        "date": "2026-10-15",
+        "day": "Thursday",
+        "start_time": "20:30",
+        "end_time": "21:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "high",
+        "completed": false
+      }
+    ],
+    "created_at": "2026-12-13T06:39:54.331720+00:00",
+    "user_id": "stu-plan"
+  },
+  "plan-36824646200f": {
+    "plan_id": "plan-36824646200f",
+    "horizon": "daily",
+    "start_date": "2026-10-15",
+    "days_count": 1,
+    "daily_study_hours": 3.0,
+    "preferred_slot": "evening",
+    "subjects": [
+      "Operating Systems",
+      "DBMS"
+    ],
+    "confidence_levels": {
+      "Operating Systems": "low",
+      "DBMS": "high"
+    },
+    "confidence_note": "Prioritization reflects your self-reported confidence levels alongside exam proximity (distinct from official academic marks).",
+    "completion_pct": 0.0,
+    "tasks": [
+      {
+        "task_id": "task-1-1",
+        "date": "2026-10-15",
+        "day": "Thursday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "low",
+        "completed": false
+      },
+      {
+        "task_id": "task-1-2",
+        "date": "2026-10-15",
+        "day": "Thursday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "low",
+        "completed": false
+      },
+      {
+        "task_id": "task-1-3",
+        "date": "2026-10-15",
+        "day": "Thursday",
+        "start_time": "20:30",
+        "end_time": "21:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "high",
+        "completed": false
+      }
+    ],
+    "created_at": "2026-12-13T06:43:07.108947+00:00",
+    "user_id": "stu-plan"
+  },
+  "plan-419e8cfb3a0a": {
+    "plan_id": "plan-419e8cfb3a0a",
+    "horizon": "daily",
+    "start_date": "2026-10-15",
+    "days_count": 1,
+    "daily_study_hours": 3.0,
+    "preferred_slot": "evening",
+    "subjects": [
+      "Operating Systems",
+      "DBMS"
+    ],
+    "confidence_levels": {
+      "Operating Systems": "low",
+      "DBMS": "high"
+    },
+    "confidence_note": "Prioritization reflects your self-reported confidence levels alongside exam proximity (distinct from official academic marks).",
+    "completion_pct": 0.0,
+    "tasks": [
+      {
+        "task_id": "task-1-1",
+        "date": "2026-10-15",
+        "day": "Thursday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "low",
+        "completed": false
+      },
+      {
+        "task_id": "task-1-2",
+        "date": "2026-10-15",
+        "day": "Thursday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "low",
+        "completed": false
+      },
+      {
+        "task_id": "task-1-3",
+        "date": "2026-10-15",
+        "day": "Thursday",
+        "start_time": "20:30",
+        "end_time": "21:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "high",
+        "completed": false
+      }
+    ],
+    "created_at": "2026-12-13T06:47:36.339609+00:00",
+    "user_id": "stu-plan"
+  },
+  "plan-fb472ce04951": {
+    "plan_id": "plan-fb472ce04951",
+    "horizon": "7_day",
+    "start_date": "2026-12-13",
+    "days_count": 7,
+    "daily_study_hours": 3.0,
+    "preferred_slot": "evening",
+    "subjects": [
+      "Operating Systems",
+      "DBMS"
+    ],
+    "confidence_levels": {},
+    "confidence_note": "Prioritization reflects your self-reported confidence levels alongside exam proximity (distinct from official academic marks).",
+    "completion_pct": 0.0,
+    "tasks": [
+      {
+        "task_id": "task-1-1",
+        "date": "2026-12-13",
+        "day": "Sunday",
+        "start_time": "17:30",
+        "end_time": "18:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-1-2",
+        "date": "2026-12-13",
+        "day": "Sunday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-1-3",
+        "date": "2026-12-13",
+        "day": "Sunday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-2-4",
+        "date": "2026-12-14",
+        "day": "Monday",
+        "start_time": "17:30",
+        "end_time": "18:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-2-5",
+        "date": "2026-12-14",
+        "day": "Monday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-2-6",
+        "date": "2026-12-14",
+        "day": "Monday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-3-7",
+        "date": "2026-12-15",
+        "day": "Tuesday",
+        "start_time": "17:30",
+        "end_time": "18:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Spaced Repetition Review",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-3-8",
+        "date": "2026-12-15",
+        "day": "Tuesday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Spaced Repetition Review",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-3-9",
+        "date": "2026-12-15",
+        "day": "Tuesday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Spaced Repetition Review",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-4-10",
+        "date": "2026-12-16",
+        "day": "Wednesday",
+        "start_time": "17:30",
+        "end_time": "18:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-4-11",
+        "date": "2026-12-16",
+        "day": "Wednesday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-4-12",
+        "date": "2026-12-16",
+        "day": "Wednesday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-5-13",
+        "date": "2026-12-17",
+        "day": "Thursday",
+        "start_time": "17:30",
+        "end_time": "18:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-5-14",
+        "date": "2026-12-17",
+        "day": "Thursday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-5-15",
+        "date": "2026-12-17",
+        "day": "Thursday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-6-16",
+        "date": "2026-12-18",
+        "day": "Friday",
+        "start_time": "17:30",
+        "end_time": "18:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Spaced Repetition Review",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-6-17",
+        "date": "2026-12-18",
+        "day": "Friday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Spaced Repetition Review",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-6-18",
+        "date": "2026-12-18",
+        "day": "Friday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Spaced Repetition Review",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-7-19",
+        "date": "2026-12-19",
+        "day": "Saturday",
+        "start_time": "17:30",
+        "end_time": "18:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-7-20",
+        "date": "2026-12-19",
+        "day": "Saturday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-7-21",
+        "date": "2026-12-19",
+        "day": "Saturday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      }
+    ],
+    "created_at": "2026-12-13T06:50:11.956002+00:00",
+    "user_id": "student-demo-id"
+  },
+  "plan-2fab4be4b15e": {
+    "plan_id": "plan-2fab4be4b15e",
+    "horizon": "7_day",
+    "start_date": "2026-12-13",
+    "days_count": 7,
+    "daily_study_hours": 3.0,
+    "preferred_slot": "evening",
+    "subjects": [
+      "Operating Systems",
+      "DBMS"
+    ],
+    "confidence_levels": {},
+    "confidence_note": "Prioritization reflects your self-reported confidence levels alongside exam proximity (distinct from official academic marks).",
+    "completion_pct": 0.0,
+    "tasks": [
+      {
+        "task_id": "task-1-1",
+        "date": "2026-12-13",
+        "day": "Sunday",
+        "start_time": "17:30",
+        "end_time": "18:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-1-2",
+        "date": "2026-12-13",
+        "day": "Sunday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-1-3",
+        "date": "2026-12-13",
+        "day": "Sunday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-2-4",
+        "date": "2026-12-14",
+        "day": "Monday",
+        "start_time": "17:30",
+        "end_time": "18:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-2-5",
+        "date": "2026-12-14",
+        "day": "Monday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-2-6",
+        "date": "2026-12-14",
+        "day": "Monday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-3-7",
+        "date": "2026-12-15",
+        "day": "Tuesday",
+        "start_time": "17:30",
+        "end_time": "18:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Spaced Repetition Review",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-3-8",
+        "date": "2026-12-15",
+        "day": "Tuesday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Spaced Repetition Review",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-3-9",
+        "date": "2026-12-15",
+        "day": "Tuesday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Spaced Repetition Review",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-4-10",
+        "date": "2026-12-16",
+        "day": "Wednesday",
+        "start_time": "17:30",
+        "end_time": "18:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-4-11",
+        "date": "2026-12-16",
+        "day": "Wednesday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-4-12",
+        "date": "2026-12-16",
+        "day": "Wednesday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-5-13",
+        "date": "2026-12-17",
+        "day": "Thursday",
+        "start_time": "17:30",
+        "end_time": "18:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-5-14",
+        "date": "2026-12-17",
+        "day": "Thursday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-5-15",
+        "date": "2026-12-17",
+        "day": "Thursday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-6-16",
+        "date": "2026-12-18",
+        "day": "Friday",
+        "start_time": "17:30",
+        "end_time": "18:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Spaced Repetition Review",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-6-17",
+        "date": "2026-12-18",
+        "day": "Friday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Spaced Repetition Review",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-6-18",
+        "date": "2026-12-18",
+        "day": "Friday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Spaced Repetition Review",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-7-19",
+        "date": "2026-12-19",
+        "day": "Saturday",
+        "start_time": "17:30",
+        "end_time": "18:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-7-20",
+        "date": "2026-12-19",
+        "day": "Saturday",
+        "start_time": "18:30",
+        "end_time": "19:20",
+        "duration_minutes": 50,
+        "subject": "DBMS",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      },
+      {
+        "task_id": "task-7-21",
+        "date": "2026-12-19",
+        "day": "Saturday",
+        "start_time": "19:30",
+        "end_time": "20:20",
+        "duration_minutes": 50,
+        "subject": "Operating Systems",
+        "focus": "Active Practice & Revision",
+        "user_confidence": "medium",
+        "completed": false
+      }
+    ],
+    "created_at": "2026-12-13T06:52:18.260599+00:00",
+    "user_id": "student-demo-id"
+  }
+}

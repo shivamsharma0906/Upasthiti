@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   GraduationCap, 
@@ -94,7 +94,7 @@ export const StudentProfile: React.FC = () => {
   const [academicSession, setAcademicSession] = useState(user?.academicSession || '');
 
   // Keep state synced when user prop updates
-  const resetForm = () => {
+  const syncFromUser = useCallback(() => {
     setName(user?.name || '');
     setPersonalEmail(user?.personalEmail || '');
     setPhone(user?.phone || '');
@@ -106,6 +106,16 @@ export const StudentProfile: React.FC = () => {
     setSemester(user?.semester || '');
     setSection(user?.section || '');
     setAcademicSession(user?.academicSession || '');
+  }, [user]);
+
+  useEffect(() => {
+    if (!isEditing) {
+      syncFromUser();
+    }
+  }, [isEditing, syncFromUser]);
+
+  const resetForm = () => {
+    syncFromUser();
     setErrorMessage('');
     setIsEditing(false);
   };
@@ -214,9 +224,9 @@ export const StudentProfile: React.FC = () => {
       } else {
         setErrorMessage(result.error || 'Failed to update academic profile. Please try again.');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Profile update error:', err);
-      setErrorMessage(err?.message || 'Network error occurred while saving profile.');
+      setErrorMessage(err instanceof Error ? err.message : 'Network error occurred while saving profile.');
     } finally {
       setIsSubmitting(false);
     }

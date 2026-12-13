@@ -17,9 +17,9 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
+import { apiGet, getErrorMessage } from '@/lib/api';
+import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
 
 interface CourseMaterialItem {
   id: string;
@@ -45,26 +45,27 @@ export const Materials: React.FC = () => {
   const [search, setSearch] = useState('');
   const [selectedSubject, setSelectedSubject] = useState('ALL');
 
-  const fetchMaterials = async () => {
+  const fetchMaterials = async (signal?: AbortSignal) => {
     setIsLoading(true);
     try {
-      const token = localStorage.getItem('ems_token');
-      const res = await fetch(`${API_BASE}/materials`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setMaterials(data.materials || []);
-      }
+      const data = await apiGet<{ materials?: CourseMaterialItem[] }>('/materials', { signal });
+      setMaterials(data.materials || []);
     } catch (err) {
-      console.error('Failed to load course materials:', err);
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      toast({
+        title: 'Failed to Load Materials',
+        description: getErrorMessage(err, 'Unable to fetch course materials.'),
+        variant: 'destructive',
+      });
     } finally {
-      setIsLoading(false);
+      if (!signal?.aborted) setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchMaterials();
+    const controller = new AbortController();
+    void fetchMaterials(controller.signal);
+    return () => controller.abort();
   }, [user?.id]);
 
   const uniqueSubjects = useMemo(() => {
@@ -115,7 +116,7 @@ export const Materials: React.FC = () => {
           <Button
             variant="outline"
             size="sm"
-            onClick={fetchMaterials}
+            onClick={() => void fetchMaterials()}
             disabled={isLoading}
             className="gap-2 text-xs font-semibold"
           >

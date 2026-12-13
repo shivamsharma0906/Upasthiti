@@ -1,126 +1,391 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Role, UserRecord } from '@/server/server/src/types';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { Role, UserRecord } from '../../server/src/types';
+import {
+  ApiError,
+  UNAUTHORIZED_EVENT,
+  apiGet,
+  apiPatch,
+  apiPost,
+  apiPut,
+  getErrorMessage,
+} from '@/lib/api';
 
-// Align with types.ts
 export type UserRole = Role;
 
-// Ensure User interface matches UserRecord without passwordHash
-export interface User extends Omit<UserRecord, 'passwordHash'> {}
+export type User = Omit<UserRecord, 'passwordHash'>;
 
 export const isStudentProfileComplete = (user: User | null | undefined): boolean => {
   if (!user || user.role !== 'student') return true;
   return Boolean(
     user.rollNumber?.trim() &&
-    user.department?.trim() &&
-    user.program?.trim() &&
-    user.year?.trim() &&
-    user.semester?.trim() &&
-    user.section?.trim() &&
-    user.academicSession?.trim()
+      user.department?.trim() &&
+      user.program?.trim() &&
+      user.year?.trim() &&
+      user.semester?.trim() &&
+      user.section?.trim() &&
+      user.academicSession?.trim()
   );
 };
+
+export interface LoginResult {
+  success: boolean;
+  error?: string;
+  isOfflineFallback?: boolean;
+}
+
+export interface SignupResult {
+  success: boolean;
+  error?: string;
+}
 
 export interface UpdateProfileResult {
   success: boolean;
   error?: string;
 }
 
+export interface OtpResult {
+  success: boolean;
+  error?: string;
+  code?: string;
+}
+
+const ENABLE_DEV_OFFLINE_DEMO =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_LOGIN === 'true';
+
+export const DEMO_ACCOUNTS: Record<string, { pass: string; user: User }> = {
+  'student@edu.com': {
+    pass: 'student123',
+    user: {
+      id: 'student-demo-id',
+      name: 'Student Demo',
+      email: 'student@edu.com',
+      role: 'student',
+      personalEmail: 'shivam17sharma2004@gmail.com',
+      phone: '9330087464',
+      avatar: '',
+      rollNumber: '13030824051',
+      department: 'Computer Science & Engineering',
+      program: 'B.Tech',
+      year: '3rd Year',
+      semester: 'Semester 5',
+      section: 'Section A',
+      academicSession: '2024-2025',
+    },
+  },
+  'teacher@edu.com': {
+    pass: 'teacher123',
+    user: {
+      id: 'teacher-demo-id',
+      name: 'Teacher Demo',
+      email: 'teacher@edu.com',
+      role: 'teacher',
+      employeeId: 'EMP-CSE-1042',
+      department: 'Computer Science & Engineering',
+      designation: 'Associate Professor',
+      program: 'B.Tech Computer Science & Engineering',
+      academicSession: '2024-2025',
+      joiningDate: '2021-08-16',
+    },
+  },
+  'admin@edu.com': {
+    pass: 'admin123',
+    user: {
+      id: 'admin-demo-id',
+      name: 'Admin Demo',
+      email: 'admin@edu.com',
+      role: 'admin',
+    },
+  },
+};
+
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<LoginResult>;
+  sendOtp: (contact: string) => Promise<OtpResult>;
+  verifyOtp: (contact: string, code: string) => Promise<LoginResult>;
   signup: (
-    name: string, 
-    email: string, 
-    password: string, 
-    role: Role, 
+    name: string,
+    email: string,
+    password: string,
+    role: Role,
     extra?: { personalEmail?: string; phone?: string; avatar?: string }
-  ) => Promise<boolean>;
+  ) => Promise<SignupResult>;
   updateProfile: (profileData: Partial<User>) => Promise<UpdateProfileResult>;
+  updateFacultyProfile: (profileData: {
+    name?: string;
+    personalEmail?: string;
+    phone?: string;
+    avatar?: string;
+  }) => Promise<UpdateProfileResult>;
+  refreshFacultyProfile: () => Promise<User | null>;
+  changePassword: (
+    currentPassword: string,
+    newPassword: string
+  ) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
   isLoading: boolean;
+  isOfflineMode: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
-
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isOfflineMode, setIsOfflineMode] = useState(false);
 
-  useEffect(() => {
-    const storedUser = localStorage.getItem('ems_user');
-    const token = localStorage.getItem('ems_token');
-    if (storedUser && token) {
-      try {
-        const parsedUser = JSON.parse(storedUser);
-        setUser(parsedUser);
-      } catch (error) {
-        console.error('Failed to parse stored user:', error);
-        localStorage.removeItem('ems_user');
-        localStorage.removeItem('ems_token');
-      }
-    }
-    setIsLoading(false);
+  const logout = useCallback(() => {
+    setUser(null);
+    setIsOfflineMode(false);
+    localStorage.removeItem('ems_user');
+    localStorage.removeItem('ems_token');
   }, []);
 
-  const login = async (email: string, password: string): Promise<boolean> => {
-    setIsLoading(true);
-    try {
-      const res = await fetch(`${API_BASE}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.toLowerCase().trim(), password })
-      });
-      if (!res.ok) {
-        return false;
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      logout();
+    };
+    window.addEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
+    return () => {
+      window.removeEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
+    };
+  }, [logout]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function hydrateAuth() {
+      const storedUser = localStorage.getItem('ems_user');
+      const token = localStorage.getItem('ems_token');
+
+      if (!storedUser || !token) {
+        setIsLoading(false);
+        return;
       }
-      const data = await res.json();
-      const { token, user: loggedIn } = data as { token: string; user: User };
-      localStorage.setItem('ems_token', token);
-      localStorage.setItem('ems_user', JSON.stringify(loggedIn));
-      setUser(loggedIn);
-      return true;
-    } catch (error) {
-      console.error('Login error:', error);
-      return false;
+
+      if (token.startsWith('mock-token') && !ENABLE_DEV_OFFLINE_DEMO) {
+        logout();
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        const parsedUser = JSON.parse(storedUser) as User;
+        setUser(parsedUser);
+
+        if (token.startsWith('mock-token')) {
+          setIsOfflineMode(true);
+          setIsLoading(false);
+          return;
+        }
+
+        // Unblock initial render immediately with cached verified user while validating token in background
+        setIsLoading(false);
+
+        // Verify token validity and hydrate fresh server profile
+        const data = await apiGet<{ user?: User }>('/auth/me', {
+          signal: controller.signal,
+          emitUnauthorizedEvent: false,
+          timeoutMs: 5000,
+        });
+
+        if (data?.user) {
+          localStorage.setItem('ems_user', JSON.stringify(data.user));
+          setUser(data.user);
+          setIsOfflineMode(false);
+        }
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        if (err instanceof ApiError && err.isUnauthorized) {
+          logout();
+        } else if (err instanceof ApiError && err.isNetworkError) {
+          // Keep cached state momentarily while backend is unreachable
+          setIsOfflineMode(false);
+        } else {
+          logout();
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void hydrateAuth();
+    return () => {
+      controller.abort();
+    };
+  }, [logout]);
+
+  const findDemoUser = (identifier: string): { pass: string; user: User } | null => {
+    if (!ENABLE_DEV_OFFLINE_DEMO) return null;
+    const query = identifier.trim().toLowerCase();
+    for (const [key, demo] of Object.entries(DEMO_ACCOUNTS)) {
+      if (
+        key.toLowerCase() === query ||
+        demo.user.email.toLowerCase() === query ||
+        demo.user.personalEmail?.toLowerCase() === query ||
+        demo.user.rollNumber?.toLowerCase() === query ||
+        demo.user.phone?.trim() === identifier.trim()
+      ) {
+        return demo;
+      }
+    }
+    return null;
+  };
+
+  const login = async (identifier: string, password: string): Promise<LoginResult> => {
+    setIsLoading(true);
+    const trimmedId = identifier.trim();
+
+    try {
+      const data = await apiPost<{ token: string; user: User }>(
+        '/auth/login',
+        { email: trimmedId, password },
+        { skipAuth: true, emitUnauthorizedEvent: false }
+      );
+
+      localStorage.setItem('ems_token', data.token);
+      localStorage.setItem('ems_user', JSON.stringify(data.user));
+      setUser(data.user);
+      setIsOfflineMode(false);
+      return { success: true };
+    } catch (err) {
+      if (err instanceof ApiError && !err.isNetworkError) {
+        return {
+          success: false,
+          error: err.message || 'Invalid credentials. Please verify your details.',
+        };
+      }
+
+      // Offline demo fallback ONLY in local development when backend is unreachable
+      if (ENABLE_DEV_OFFLINE_DEMO) {
+        const demo = findDemoUser(trimmedId);
+        if (demo && demo.pass === password) {
+          const fallbackToken = `mock-token-${demo.user.id}-${Date.now()}`;
+          localStorage.setItem('ems_token', fallbackToken);
+          localStorage.setItem('ems_user', JSON.stringify(demo.user));
+          setUser(demo.user);
+          setIsOfflineMode(true);
+          return { success: true, isOfflineFallback: true };
+        }
+      }
+
+      return {
+        success: false,
+        error: getErrorMessage(err, 'Unable to connect to authentication server.'),
+      };
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const sendOtp = async (contact: string): Promise<OtpResult> => {
+    const trimmed = contact.trim();
+    if (!trimmed) {
+      return { success: false, error: 'Mobile number or email is required.' };
+    }
+
+    try {
+      const data = await apiPost<{ ok: boolean; code?: string }>(
+        '/auth/otp/send',
+        { contact: trimmed },
+        { skipAuth: true, emitUnauthorizedEvent: false }
+      );
+      return { success: true, code: data.code };
+    } catch (err) {
+      if (err instanceof ApiError && !err.isNetworkError) {
+        return { success: false, error: err.message || 'Failed to send OTP.' };
+      }
+
+      if (ENABLE_DEV_OFFLINE_DEMO) {
+        const demo = findDemoUser(trimmed);
+        if (demo) {
+          return { success: true, code: '123456' };
+        }
+      }
+
+      return {
+        success: false,
+        error: getErrorMessage(err, 'Unable to reach OTP service.'),
+      };
+    }
+  };
+
+  const verifyOtp = async (contact: string, code: string): Promise<LoginResult> => {
+    setIsLoading(true);
+    const trimmedContact = contact.trim();
+    const trimmedCode = code.trim();
+
+    try {
+      const data = await apiPost<{ token: string; user: User }>(
+        '/auth/otp/verify',
+        { contact: trimmedContact, code: trimmedCode },
+        { skipAuth: true, emitUnauthorizedEvent: false }
+      );
+
+      localStorage.setItem('ems_token', data.token);
+      localStorage.setItem('ems_user', JSON.stringify(data.user));
+      setUser(data.user);
+      setIsOfflineMode(false);
+      return { success: true };
+    } catch (err) {
+      if (err instanceof ApiError && !err.isNetworkError) {
+        return { success: false, error: err.message || 'Invalid or expired OTP code.' };
+      }
+
+      if (ENABLE_DEV_OFFLINE_DEMO) {
+        const demo = findDemoUser(trimmedContact);
+        if (demo && trimmedCode === '123456') {
+          const fallbackToken = `mock-token-${demo.user.id}-${Date.now()}`;
+          localStorage.setItem('ems_token', fallbackToken);
+          localStorage.setItem('ems_user', JSON.stringify(demo.user));
+          setUser(demo.user);
+          setIsOfflineMode(true);
+          return { success: true, isOfflineFallback: true };
+        }
+      }
+
+      return {
+        success: false,
+        error: getErrorMessage(err, 'Failed to verify OTP code.'),
+      };
     } finally {
       setIsLoading(false);
     }
   };
 
   const signup = async (
-    name: string, 
-    email: string, 
-    password: string, 
+    name: string,
+    email: string,
+    password: string,
     role: Role,
     extra?: { personalEmail?: string; phone?: string; avatar?: string }
-  ): Promise<boolean> => {
+  ): Promise<SignupResult> => {
     setIsLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/auth/signup`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          name: name.trim(), 
-          email: email.toLowerCase().trim(), 
-          password, 
-          role, 
-          ...extra 
-        })
-      });
-      if (!res.ok) {
-        return false;
-      }
-      const data = await res.json();
-      const { token, user: registered } = data as { token: string; user: User };
-      localStorage.setItem('ems_token', token);
-      localStorage.setItem('ems_user', JSON.stringify(registered));
-      setUser(registered);
-      return true;
-    } catch (error) {
-      console.error('Signup error:', error);
-      return false;
+      const data = await apiPost<{ token: string; user: User }>(
+        '/auth/signup',
+        {
+          name: name.trim(),
+          email: email.toLowerCase().trim(),
+          password,
+          role,
+          ...extra,
+        },
+        { skipAuth: true, emitUnauthorizedEvent: false }
+      );
+
+      localStorage.setItem('ems_token', data.token);
+      localStorage.setItem('ems_user', JSON.stringify(data.user));
+      setUser(data.user);
+      setIsOfflineMode(false);
+      return { success: true };
+    } catch (err) {
+      return {
+        success: false,
+        error: getErrorMessage(err, 'Registration failed. Please verify your details.'),
+      };
     } finally {
       setIsLoading(false);
     }
@@ -135,51 +400,134 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { success: false, error: 'Session expired. Please log in again.' };
       }
 
-      const res = await fetch(`${API_BASE}/auth/profile`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify(profileData)
-      });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        if (res.status === 401) {
-          logout();
-          return { success: false, error: 'Session expired. Please sign in again.' };
-        }
-        return { 
-          success: false, 
-          error: data?.error || `Failed to update profile (status: ${res.status})` 
-        };
+      if ((isOfflineMode || token.startsWith('mock-token')) && ENABLE_DEV_OFFLINE_DEMO) {
+        const updated = { ...(user || {}), ...profileData } as User;
+        localStorage.setItem('ems_user', JSON.stringify(updated));
+        setUser(updated);
+        return { success: true };
       }
 
-      const updatedUser = data.user as User;
-      localStorage.setItem('ems_user', JSON.stringify(updatedUser));
-      setUser(updatedUser);
+      const data = await apiPut<{ user: User }>('/auth/profile', profileData);
+      localStorage.setItem('ems_user', JSON.stringify(data.user));
+      setUser(data.user);
       return { success: true };
-    } catch (error: any) {
-      console.error('Update profile network error:', error);
-      return { 
-        success: false, 
-        error: error?.message || 'Network error communicating with the authentication service.' 
+    } catch (err) {
+      if (err instanceof ApiError && err.isUnauthorized) {
+        logout();
+        return { success: false, error: 'Session expired. Please sign in again.' };
+      }
+      return {
+        success: false,
+        error: getErrorMessage(err, 'Failed to update profile on server.'),
       };
     } finally {
       setIsLoading(false);
     }
   };
 
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem('ems_user');
-    localStorage.removeItem('ems_token');
+  const refreshFacultyProfile = async (): Promise<User | null> => {
+    try {
+      const token = localStorage.getItem('ems_token');
+      if (!token || token.startsWith('mock-token')) {
+        return user;
+      }
+      const data = await apiGet<{ faculty?: User }>('/faculty/me');
+      if (data?.faculty) {
+        localStorage.setItem('ems_user', JSON.stringify(data.faculty));
+        setUser(data.faculty);
+        return data.faculty;
+      }
+      return null;
+    } catch (err) {
+      if (err instanceof ApiError && err.isUnauthorized) {
+        logout();
+        return null;
+      }
+      return user;
+    }
+  };
+
+  const updateFacultyProfile = async (profileData: {
+    name?: string;
+    personalEmail?: string;
+    phone?: string;
+    avatar?: string;
+  }): Promise<UpdateProfileResult> => {
+    setIsLoading(true);
+    try {
+      const token = localStorage.getItem('ems_token');
+      if (!token) {
+        logout();
+        return { success: false, error: 'Session expired. Please log in again.' };
+      }
+
+      if ((isOfflineMode || token.startsWith('mock-token')) && ENABLE_DEV_OFFLINE_DEMO) {
+        const updated = { ...(user || {}), ...profileData } as User;
+        localStorage.setItem('ems_user', JSON.stringify(updated));
+        setUser(updated);
+        return { success: true };
+      }
+
+      const data = await apiPatch<{ faculty: User }>('/faculty/me', profileData);
+      localStorage.setItem('ems_user', JSON.stringify(data.faculty));
+      setUser(data.faculty);
+      return { success: true };
+    } catch (err) {
+      if (err instanceof ApiError && err.isUnauthorized) {
+        logout();
+        return { success: false, error: 'Session expired. Please sign in again.' };
+      }
+      return {
+        success: false,
+        error: getErrorMessage(err, 'Failed to update faculty profile on server.'),
+      };
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const changePassword = async (
+    currentPassword: string,
+    newPassword: string
+  ): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const token = localStorage.getItem('ems_token');
+      if (!token) {
+        logout();
+        return { success: false, error: 'Session expired. Please log in again.' };
+      }
+
+      if ((isOfflineMode || token.startsWith('mock-token')) && ENABLE_DEV_OFFLINE_DEMO) {
+        return { success: true };
+      }
+
+      await apiPut('/auth/change-password', { currentPassword, newPassword });
+      return { success: true };
+    } catch (err) {
+      return {
+        success: false,
+        error: getErrorMessage(err, 'Failed to update password.'),
+      };
+    }
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, signup, updateProfile, logout, isLoading }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        login,
+        sendOtp,
+        verifyOtp,
+        signup,
+        updateProfile,
+        updateFacultyProfile,
+        refreshFacultyProfile,
+        changePassword,
+        logout,
+        isLoading,
+        isOfflineMode,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

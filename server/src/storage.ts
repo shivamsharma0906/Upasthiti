@@ -1,9 +1,9 @@
 import fs from "fs";
 import path from "path";
-import { 
-  AttendanceLogRecord, 
-  SessionRecord, 
-  TimetableRecord, 
+import {
+  AttendanceLogRecord,
+  SessionRecord,
+  TimetableRecord,
   UserRecord,
   NotificationRecord,
   PerformanceRecord,
@@ -13,23 +13,91 @@ import {
   AnnouncementRecord,
   LeaveRequestRecord,
   AttendanceCorrectionRecord,
-  UserSettingsRecord
+  UserSettingsRecord,
+  ClassRecord,
 } from "./types";
 
-const DATA_DIR = path.join(process.cwd(), "server", "data");
-const USERS_FILE = path.join(DATA_DIR, "users.json");
-const SESSIONS_FILE = path.join(DATA_DIR, "sessions.json");
-const ATTENDANCE_FILE = path.join(DATA_DIR, "attendance.json");
-const TIMETABLES_FILE = path.join(DATA_DIR, "timetables.json");
-const NOTIFICATIONS_FILE = path.join(DATA_DIR, "notifications.json");
-const PERFORMANCE_FILE = path.join(DATA_DIR, "performance.json");
-const ASSIGNMENTS_FILE = path.join(DATA_DIR, "assignments.json");
-const SUBMISSIONS_FILE = path.join(DATA_DIR, "submissions.json");
-const MATERIALS_FILE = path.join(DATA_DIR, "materials.json");
-const ANNOUNCEMENTS_FILE = path.join(DATA_DIR, "announcements.json");
-const LEAVE_REQUESTS_FILE = path.join(DATA_DIR, "leave_requests.json");
-const CORRECTIONS_FILE = path.join(DATA_DIR, "attendance_corrections.json");
-const SETTINGS_FILE = path.join(DATA_DIR, "settings.json");
+export function getDataDir(): string {
+  return process.env.UPASTHITI_DATA_DIR
+    ? path.resolve(process.env.UPASTHITI_DATA_DIR)
+    : path.join(process.cwd(), "server", "data");
+}
+
+function getFilePath(filename: string): string {
+  return path.join(getDataDir(), filename);
+}
+
+export const DEFAULT_FACULTY_CLASSES: ClassRecord[] = [
+  {
+    id: "cls-os-aiml-a",
+    facultyId: "teacher-demo-id",
+    facultyName: "Teacher Demo",
+    subject: "Operating Systems",
+    subjectCode: "CS301",
+    program: "B.Tech Computer Science & Engineering",
+    department: "Computer Science & Engineering",
+    year: "3rd Year",
+    semester: "5th Semester",
+    section: "AIML-A",
+    academicSession: "2024-2025",
+    type: "theory",
+    room: "7009",
+    schedule: "Tuesday, Friday 14:00 - 15:40",
+    day: "Tuesday",
+    startTime: "14:00",
+    endTime: "15:40",
+    slots: [
+      { day: "Tuesday", startTime: "14:00", endTime: "15:40", room: "7009" },
+      { day: "Friday", startTime: "14:00", endTime: "15:40", room: "7009" },
+    ],
+    createdAt: 1727913600000,
+  },
+  {
+    id: "cls-oop-aiml-a",
+    facultyId: "teacher-demo-id",
+    facultyName: "Teacher Demo",
+    subject: "Object Oriented Programming",
+    subjectCode: "CS501",
+    program: "B.Tech Computer Science & Engineering",
+    department: "Computer Science & Engineering",
+    year: "3rd Year",
+    semester: "5th Semester",
+    section: "AIML-A",
+    academicSession: "2024-2025",
+    type: "theory",
+    room: "7009",
+    schedule: "Tuesday 15:40 - 17:20, Friday 11:30 - 13:10",
+    day: "Tuesday",
+    startTime: "15:40",
+    endTime: "17:20",
+    slots: [
+      { day: "Tuesday", startTime: "15:40", endTime: "17:20", room: "7009" },
+      { day: "Friday", startTime: "11:30", endTime: "13:10", room: "7009" },
+    ],
+    createdAt: 1727913600000,
+  },
+  {
+    id: "cls-ooplab-aiml-a",
+    facultyId: "teacher-demo-id",
+    facultyName: "Teacher Demo",
+    subject: "Object Oriented Programming Lab",
+    subjectCode: "CS501L",
+    program: "B.Tech Computer Science & Engineering",
+    department: "Computer Science & Engineering",
+    year: "3rd Year",
+    semester: "5th Semester",
+    section: "AIML-A",
+    academicSession: "2024-2025",
+    type: "lab",
+    room: "13013",
+    schedule: "Tuesday 09:00 - 11:30",
+    day: "Tuesday",
+    startTime: "09:00",
+    endTime: "11:30",
+    slots: [{ day: "Tuesday", startTime: "09:00", endTime: "11:30", room: "13013" }],
+    createdAt: 1727913600000,
+  },
+];
 
 export const DEFAULT_AIML_A_TIMETABLE: TimetableRecord = {
   id: "initial-aiml-a-5th-sem",
@@ -40,7 +108,6 @@ export const DEFAULT_AIML_A_TIMETABLE: TimetableRecord = {
   section: "AIML A",
   academicSession: "2024-2025",
   classes: [
-    // Monday
     { id: "mon-1", day: "Monday", startTime: "09:00", endTime: "10:40", displayTime: "09:00–10:40", subject: "Intro to ML", subjectCode: "AIML501", faculty: "UKS", room: "6010", type: "theory" },
     { id: "mon-2", day: "Monday", startTime: "10:40", endTime: "12:20", displayTime: "10:40–12:20", subject: "IM", subjectCode: "AIML502", faculty: "VFI", room: "6010", type: "theory" },
     { id: "mon-3", day: "Monday", startTime: "12:20", endTime: "13:10", displayTime: "12:20–01:10", subject: "Free Period", faculty: "", room: "", type: "free" },
@@ -48,7 +115,6 @@ export const DEFAULT_AIML_A_TIMETABLE: TimetableRecord = {
     { id: "mon-4", day: "Monday", startTime: "14:00", endTime: "15:40", displayTime: "02:00–03:40", subject: "Pattern Recognition", subjectCode: "AIML503", faculty: "SC", room: "6010", type: "theory" },
     { id: "mon-5", day: "Monday", startTime: "15:40", endTime: "17:20", displayTime: "03:40–05:20", subject: "MATH", subjectCode: "MTH501", faculty: "AP", room: "6010", type: "theory" },
 
-    // Tuesday
     { id: "tue-1", day: "Tuesday", startTime: "09:00", endTime: "11:30", displayTime: "09:00–11:30", subject: "OOP Lab", subjectCode: "CS501L", faculty: "HB, Sourav, Ritwika", room: "13013", type: "lab" },
     { id: "tue-2", day: "Tuesday", startTime: "11:30", endTime: "13:10", displayTime: "11:30–01:10", subject: "Cloud Computing", subjectCode: "CS502", faculty: "SD1", room: "13014", type: "theory" },
     { id: "tue-recess", day: "Tuesday", startTime: "13:10", endTime: "14:00", displayTime: "01:10–02:00", subject: "RECESS", faculty: "", room: "Campus Break", type: "recess" },
@@ -56,190 +122,214 @@ export const DEFAULT_AIML_A_TIMETABLE: TimetableRecord = {
     { id: "tue-4", day: "Tuesday", startTime: "14:50", endTime: "15:40", displayTime: "02:50–03:40", subject: "MATH", subjectCode: "MTH501", faculty: "AP", room: "7009", type: "theory" },
     { id: "tue-5", day: "Tuesday", startTime: "15:40", endTime: "17:20", displayTime: "03:40–05:20", subject: "OOP", subjectCode: "CS501", faculty: "HB", room: "7009", type: "theory" },
 
-    // Wednesday
     { id: "wed-1", day: "Wednesday", startTime: "09:00", endTime: "11:30", displayTime: "09:00–11:30", subject: "Free Period", faculty: "", room: "", type: "free" },
     { id: "wed-2", day: "Wednesday", startTime: "11:30", endTime: "12:20", displayTime: "11:30–12:20", subject: "Pattern Recognition", subjectCode: "AIML503", faculty: "SC", room: "6002", type: "theory" },
     { id: "wed-3", day: "Wednesday", startTime: "12:20", endTime: "13:10", displayTime: "12:20–01:10", subject: "Intro to ML", subjectCode: "AIML501", faculty: "UKS", room: "LAB 13", type: "theory" },
     { id: "wed-recess", day: "Wednesday", startTime: "13:10", endTime: "14:00", displayTime: "01:10–02:00", subject: "RECESS", faculty: "", room: "Campus Break", type: "recess" },
     { id: "wed-4", day: "Wednesday", startTime: "14:00", endTime: "17:20", displayTime: "02:00–05:20", subject: "OS Lab", subjectCode: "CS503L", faculty: "SD, PM, Avik", room: "LAB 13", type: "lab" },
 
-    // Thursday
     { id: "thu-1", day: "Thursday", startTime: "09:00", endTime: "13:10", displayTime: "09:00–01:10", subject: "Free Period", faculty: "", room: "", type: "free" },
     { id: "thu-recess", day: "Thursday", startTime: "13:10", endTime: "14:00", displayTime: "01:10–02:00", subject: "RECESS", faculty: "", room: "Campus Break", type: "recess" },
     { id: "thu-2", day: "Thursday", startTime: "14:00", endTime: "17:20", displayTime: "02:00–05:20", subject: "ML Lab", subjectCode: "AIML501L", faculty: "New Faculty 2, Avik, Sourav", room: "13013", type: "lab" },
 
-    // Friday
     { id: "fri-1", day: "Friday", startTime: "09:00", endTime: "11:30", displayTime: "09:00–11:30", subject: "Free Period", faculty: "", room: "", type: "free" },
     { id: "fri-2", day: "Friday", startTime: "11:30", endTime: "13:10", displayTime: "11:30–01:10", subject: "OOP", subjectCode: "CS501", faculty: "HB", room: "LAB 13", type: "theory" },
     { id: "fri-recess", day: "Friday", startTime: "13:10", endTime: "14:00", displayTime: "01:10–02:00", subject: "RECESS", faculty: "", room: "Campus Break", type: "recess" },
     { id: "fri-3", day: "Friday", startTime: "14:00", endTime: "15:40", displayTime: "02:00–03:40", subject: "OS", subjectCode: "CS503", faculty: "SD", room: "LAB 13", type: "theory" },
-    { id: "fri-4", day: "Friday", startTime: "15:40", endTime: "17:20", displayTime: "03:40–05:20", subject: "Cloud Computing", subjectCode: "CS502", faculty: "SD1", room: "LAB 13", type: "theory" }
+    { id: "fri-4", day: "Friday", startTime: "15:40", endTime: "17:20", displayTime: "03:40–05:20", subject: "Cloud Computing", subjectCode: "CS502", faculty: "SD1", room: "LAB 13", type: "theory" },
   ],
   createdAt: 1727913600000,
-  updatedAt: 1727913600000
+  updatedAt: 1727913600000,
 };
 
-function ensureFile(filePath: string, defaultContent = "[]") {
+function atomicWriteSync(filePath: string, content: string): void {
+  const dir = path.dirname(filePath);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  const tmpFile = `${filePath}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}.tmp`;
+  fs.writeFileSync(tmpFile, content, "utf8");
+  fs.renameSync(tmpFile, filePath);
+}
+
+function ensureFile(filePath: string, defaultContent = "[]"): void {
   if (!fs.existsSync(filePath)) {
-    fs.writeFileSync(filePath, defaultContent);
+    atomicWriteSync(filePath, defaultContent);
   }
 }
 
-function ensureDataDir() {
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-  ensureFile(USERS_FILE, "[]");
-  ensureFile(SESSIONS_FILE, "[]");
-  ensureFile(ATTENDANCE_FILE, "[]");
-  ensureFile(NOTIFICATIONS_FILE, "[]");
-  ensureFile(PERFORMANCE_FILE, "[]");
-  ensureFile(ASSIGNMENTS_FILE, "[]");
-  ensureFile(SUBMISSIONS_FILE, "[]");
-  ensureFile(MATERIALS_FILE, "[]");
-  ensureFile(ANNOUNCEMENTS_FILE, "[]");
-  ensureFile(LEAVE_REQUESTS_FILE, "[]");
-  ensureFile(CORRECTIONS_FILE, "[]");
-  ensureFile(SETTINGS_FILE, "[]");
+function ensureDataDir(): void {
+  const dataDir = getDataDir();
+  if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir, { recursive: true });
+  }
+  ensureFile(getFilePath("users.json"));
+  ensureFile(getFilePath("sessions.json"));
+  ensureFile(getFilePath("attendance.json"));
+  ensureFile(getFilePath("timetables.json"), "[]");
+  ensureFile(getFilePath("notifications.json"));
+  ensureFile(getFilePath("performance.json"));
+  ensureFile(getFilePath("assignments.json"));
+  ensureFile(getFilePath("submissions.json"));
+  ensureFile(getFilePath("materials.json"));
+  ensureFile(getFilePath("announcements.json"));
+  ensureFile(getFilePath("leave_requests.json"));
+  ensureFile(getFilePath("attendance_corrections.json"));
+  ensureFile(getFilePath("settings.json"));
+  ensureFile(getFilePath("classes.json"), "[]");
+}
 
-  if (!fs.existsSync(TIMETABLES_FILE)) {
-    fs.writeFileSync(TIMETABLES_FILE, JSON.stringify([DEFAULT_AIML_A_TIMETABLE], null, 2));
+function readJsonArray<T>(filename: string, defaultSeed?: T[]): T[] {
+  ensureDataDir();
+  const filePath = getFilePath(filename);
+  const raw = fs.readFileSync(filePath, "utf8").trim();
+  if (!raw) {
+    if (defaultSeed && defaultSeed.length > 0) {
+      atomicWriteSync(filePath, JSON.stringify(defaultSeed, null, 2));
+      return [...defaultSeed];
+    }
+    return [];
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    // Never overwrite existing file on parse error — preserve user data!
+    throw new Error(`Corrupted JSON in ${filename}: ${err instanceof Error ? err.message : String(err)}`);
+  }
+
+  if (!Array.isArray(parsed)) {
+    throw new Error(`Invalid JSON root in ${filename}: expected an array.`);
+  }
+
+  if (parsed.length === 0 && defaultSeed && defaultSeed.length > 0 && process.env.ENABLE_DEMO_SEED === "true") {
+    atomicWriteSync(filePath, JSON.stringify(defaultSeed, null, 2));
+    return [...defaultSeed];
+  }
+
+  return parsed as T[];
+}
+
+function writeJsonArray<T>(filename: string, items: T[]): void {
+  ensureDataDir();
+  atomicWriteSync(getFilePath(filename), JSON.stringify(items, null, 2));
+}
+
+// Async lock queue to prevent concurrent read-modify-write race conditions
+let lockChain: Promise<void> = Promise.resolve();
+
+export async function withStorageLock<T>(fn: () => T | Promise<T>): Promise<T> {
+  let release!: () => void;
+  const nextLock = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const prev = lockChain;
+  lockChain = nextLock;
+  await prev;
+  try {
+    return await fn();
+  } finally {
+    release();
   }
 }
 
 export function readUsers(): UserRecord[] {
-  ensureDataDir();
-  return JSON.parse(fs.readFileSync(USERS_FILE, "utf8"));
+  return readJsonArray<UserRecord>("users.json");
 }
-export function writeUsers(users: UserRecord[]) {
-  ensureDataDir();
-  fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
+export function writeUsers(users: UserRecord[]): void {
+  writeJsonArray("users.json", users);
 }
 
 export function readSessions(): SessionRecord[] {
-  ensureDataDir();
-  return JSON.parse(fs.readFileSync(SESSIONS_FILE, "utf8"));
+  return readJsonArray<SessionRecord>("sessions.json");
 }
-export function writeSessions(sessions: SessionRecord[]) {
-  ensureDataDir();
-  fs.writeFileSync(SESSIONS_FILE, JSON.stringify(sessions, null, 2));
+export function writeSessions(sessions: SessionRecord[]): void {
+  writeJsonArray("sessions.json", sessions);
 }
 
 export function readAttendance(): AttendanceLogRecord[] {
-  ensureDataDir();
-  return JSON.parse(fs.readFileSync(ATTENDANCE_FILE, "utf8"));
+  return readJsonArray<AttendanceLogRecord>("attendance.json");
 }
-export function writeAttendance(entries: AttendanceLogRecord[]) {
-  ensureDataDir();
-  fs.writeFileSync(ATTENDANCE_FILE, JSON.stringify(entries, null, 2));
+export function writeAttendance(logs: AttendanceLogRecord[]): void {
+  writeJsonArray("attendance.json", logs);
 }
 
 export function readTimetables(): TimetableRecord[] {
-  ensureDataDir();
-  const raw = fs.readFileSync(TIMETABLES_FILE, "utf8");
-  try {
-    const list = JSON.parse(raw);
-    if (Array.isArray(list) && list.length > 0) {
-      return list;
-    }
-  } catch (e) {
-    // corrupted or empty
-  }
-  const initial = [DEFAULT_AIML_A_TIMETABLE];
-  fs.writeFileSync(TIMETABLES_FILE, JSON.stringify(initial, null, 2));
-  return initial;
+  const seed = process.env.NODE_ENV !== "production" ? [DEFAULT_AIML_A_TIMETABLE] : undefined;
+  return readJsonArray<TimetableRecord>("timetables.json", seed);
+}
+export function writeTimetables(timetables: TimetableRecord[]): void {
+  writeJsonArray("timetables.json", timetables);
 }
 
-export function writeTimetables(timetables: TimetableRecord[]) {
-  ensureDataDir();
-  fs.writeFileSync(TIMETABLES_FILE, JSON.stringify(timetables, null, 2));
+export function readClasses(): ClassRecord[] {
+  const seed = process.env.NODE_ENV !== "production" ? DEFAULT_FACULTY_CLASSES : undefined;
+  return readJsonArray<ClassRecord>("classes.json", seed);
+}
+export function writeClasses(classes: ClassRecord[]): void {
+  writeJsonArray("classes.json", classes);
 }
 
-// Notifications
 export function readNotifications(): NotificationRecord[] {
-  ensureDataDir();
-  return JSON.parse(fs.readFileSync(NOTIFICATIONS_FILE, "utf8"));
+  return readJsonArray<NotificationRecord>("notifications.json");
 }
-export function writeNotifications(notifications: NotificationRecord[]) {
-  ensureDataDir();
-  fs.writeFileSync(NOTIFICATIONS_FILE, JSON.stringify(notifications, null, 2));
+export function writeNotifications(notifications: NotificationRecord[]): void {
+  writeJsonArray("notifications.json", notifications);
 }
 
-// Performance
 export function readPerformance(): PerformanceRecord[] {
-  ensureDataDir();
-  return JSON.parse(fs.readFileSync(PERFORMANCE_FILE, "utf8"));
+  return readJsonArray<PerformanceRecord>("performance.json");
 }
-export function writePerformance(records: PerformanceRecord[]) {
-  ensureDataDir();
-  fs.writeFileSync(PERFORMANCE_FILE, JSON.stringify(records, null, 2));
+export function writePerformance(records: PerformanceRecord[]): void {
+  writeJsonArray("performance.json", records);
 }
 
-// Assignments & Submissions
 export function readAssignments(): AssignmentRecord[] {
-  ensureDataDir();
-  return JSON.parse(fs.readFileSync(ASSIGNMENTS_FILE, "utf8"));
+  return readJsonArray<AssignmentRecord>("assignments.json");
 }
-export function writeAssignments(assignments: AssignmentRecord[]) {
-  ensureDataDir();
-  fs.writeFileSync(ASSIGNMENTS_FILE, JSON.stringify(assignments, null, 2));
+export function writeAssignments(assignments: AssignmentRecord[]): void {
+  writeJsonArray("assignments.json", assignments);
 }
 
 export function readSubmissions(): SubmissionRecord[] {
-  ensureDataDir();
-  return JSON.parse(fs.readFileSync(SUBMISSIONS_FILE, "utf8"));
+  return readJsonArray<SubmissionRecord>("submissions.json");
 }
-export function writeSubmissions(submissions: SubmissionRecord[]) {
-  ensureDataDir();
-  fs.writeFileSync(SUBMISSIONS_FILE, JSON.stringify(submissions, null, 2));
+export function writeSubmissions(submissions: SubmissionRecord[]): void {
+  writeJsonArray("submissions.json", submissions);
 }
 
-// Materials
 export function readMaterials(): MaterialRecord[] {
-  ensureDataDir();
-  return JSON.parse(fs.readFileSync(MATERIALS_FILE, "utf8"));
+  return readJsonArray<MaterialRecord>("materials.json");
 }
-export function writeMaterials(materials: MaterialRecord[]) {
-  ensureDataDir();
-  fs.writeFileSync(MATERIALS_FILE, JSON.stringify(materials, null, 2));
+export function writeMaterials(materials: MaterialRecord[]): void {
+  writeJsonArray("materials.json", materials);
 }
 
-// Announcements
 export function readAnnouncements(): AnnouncementRecord[] {
-  ensureDataDir();
-  return JSON.parse(fs.readFileSync(ANNOUNCEMENTS_FILE, "utf8"));
+  return readJsonArray<AnnouncementRecord>("announcements.json");
 }
-export function writeAnnouncements(announcements: AnnouncementRecord[]) {
-  ensureDataDir();
-  fs.writeFileSync(ANNOUNCEMENTS_FILE, JSON.stringify(announcements, null, 2));
+export function writeAnnouncements(announcements: AnnouncementRecord[]): void {
+  writeJsonArray("announcements.json", announcements);
 }
 
-// Leave Requests
 export function readLeaveRequests(): LeaveRequestRecord[] {
-  ensureDataDir();
-  return JSON.parse(fs.readFileSync(LEAVE_REQUESTS_FILE, "utf8"));
+  return readJsonArray<LeaveRequestRecord>("leave_requests.json");
 }
-export function writeLeaveRequests(requests: LeaveRequestRecord[]) {
-  ensureDataDir();
-  fs.writeFileSync(LEAVE_REQUESTS_FILE, JSON.stringify(requests, null, 2));
+export function writeLeaveRequests(requests: LeaveRequestRecord[]): void {
+  writeJsonArray("leave_requests.json", requests);
 }
 
-// Attendance Corrections
 export function readAttendanceCorrections(): AttendanceCorrectionRecord[] {
-  ensureDataDir();
-  return JSON.parse(fs.readFileSync(CORRECTIONS_FILE, "utf8"));
+  return readJsonArray<AttendanceCorrectionRecord>("attendance_corrections.json");
 }
-export function writeAttendanceCorrections(corrections: AttendanceCorrectionRecord[]) {
-  ensureDataDir();
-  fs.writeFileSync(CORRECTIONS_FILE, JSON.stringify(corrections, null, 2));
+export function writeAttendanceCorrections(corrections: AttendanceCorrectionRecord[]): void {
+  writeJsonArray("attendance_corrections.json", corrections);
 }
 
-// Settings
 export function readSettings(): UserSettingsRecord[] {
-  ensureDataDir();
-  return JSON.parse(fs.readFileSync(SETTINGS_FILE, "utf8"));
+  return readJsonArray<UserSettingsRecord>("settings.json");
 }
-export function writeSettings(settings: UserSettingsRecord[]) {
-  ensureDataDir();
-  fs.writeFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2));
+export function writeSettings(settings: UserSettingsRecord[]): void {
+  writeJsonArray("settings.json", settings);
 }
-
-

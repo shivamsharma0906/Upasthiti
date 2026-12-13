@@ -27,5 +27,13 @@ dist-ssr
 .env
 .env.*
 !.env.example
+!server/.env.example
+!ai-service/.env.example
+ai-service/.env
+ai-service/.venv/
+__pycache__/
+*.py[cod]
+ai-service/data/vector_indexes/*.faiss
+ai-service/data/vector_indexes/*.json
 scratch/
 powershell.cmd
